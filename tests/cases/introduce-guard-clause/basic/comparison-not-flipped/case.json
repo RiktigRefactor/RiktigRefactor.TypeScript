@@ -1,0 +1,8 @@
+{
+  "options": {},
+  "spec": [
+    "ECMAScript §14.6 The if Statement",
+    "ECMAScript §13.10 Relational Operators"
+  ],
+  "notes": "The comparison is negated with !(...) rather than flipped to >=, which differs for NaN."
+}

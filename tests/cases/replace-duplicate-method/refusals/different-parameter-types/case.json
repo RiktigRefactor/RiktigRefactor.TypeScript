@@ -1,0 +1,10 @@
+{
+  "options": {
+    "keep": "show"
+  },
+  "spec": [
+    "TypeScript feature: type annotations"
+  ],
+  "notes": "Parameter types differ, so the signatures are not identical.",
+  "refuse": "not-a-duplicate"
+}

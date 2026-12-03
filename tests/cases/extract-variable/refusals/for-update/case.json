@@ -1,0 +1,10 @@
+{
+  "options": {
+    "newName": "step"
+  },
+  "refuse": "not-evaluated-once",
+  "spec": [
+    "ECMAScript §14.7.4 The for Statement"
+  ],
+  "notes": "The update of a for statement runs after every iteration."
+}

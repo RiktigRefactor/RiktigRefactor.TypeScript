@@ -1,0 +1,9 @@
+{
+  "options": {},
+  "spec": [
+    "ECMAScript §14.6 The if Statement",
+    "ECMAScript §14.7 Iteration Statements",
+    "ECMAScript §14.8 The continue Statement"
+  ],
+  "notes": "An if that ends a loop body becomes a continue."
+}

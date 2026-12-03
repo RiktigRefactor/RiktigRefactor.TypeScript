@@ -1,0 +1,10 @@
+{
+  "options": {
+    "name": "START"
+  },
+  "spec": [
+    "ECMAScript §16.2.1.5 Module Evaluation",
+    "ECMAScript §14.3.1 Let and Const Declarations"
+  ],
+  "notes": "A load-time use after the constant works because it is the first statement."
+}

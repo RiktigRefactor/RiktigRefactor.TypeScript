@@ -1,0 +1,8 @@
+{
+  "options": {},
+  "refuse": "not-a-branch-assignment",
+  "spec": [
+    "ECMAScript §14.6 The if Statement"
+  ],
+  "notes": "An else block holding another if is not followed."
+}

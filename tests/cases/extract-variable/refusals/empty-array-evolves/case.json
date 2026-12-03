@@ -1,0 +1,10 @@
+{
+  "options": {
+    "newName": "empty"
+  },
+  "refuse": "would-introduce-errors",
+  "spec": [
+    "TypeScript feature: contextual typing"
+  ],
+  "notes": "An empty array literal is never[] in context but a const would be an evolving any[] that no longer fits the parameter."
+}

@@ -1,0 +1,8 @@
+{
+  "options": {},
+  "refuse": "not-inlinable",
+  "spec": [
+    "ECMAScript §10.4.4 Arguments Exotic Objects"
+  ],
+  "notes": "`arguments` would be the caller's."
+}

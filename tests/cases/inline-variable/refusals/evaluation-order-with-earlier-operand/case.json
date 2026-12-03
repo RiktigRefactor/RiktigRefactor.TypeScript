@@ -1,0 +1,9 @@
+{
+  "options": {},
+  "refuse": "evaluation-order",
+  "spec": [
+    "ECMAScript §13.3.6 Function Calls",
+    "ECMAScript §13.15 Assignment Operators"
+  ],
+  "notes": "An earlier operand in the use statement might depend on the call."
+}

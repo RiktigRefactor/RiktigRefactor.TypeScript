@@ -1,0 +1,9 @@
+{
+  "options": {
+    "name": "FLOOR"
+  },
+  "spec": [
+    "ECMAScript §13.5.4 Unary - Operator"
+  ],
+  "notes": "A signed number is one literal."
+}

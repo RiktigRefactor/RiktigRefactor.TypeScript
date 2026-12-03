@@ -1,0 +1,8 @@
+{
+  "options": {},
+  "refuse": "not-a-parameter",
+  "spec": [
+    "ECMAScript §15.1 Parameter Lists"
+  ],
+  "notes": "A defaulted parameter is not replaced."
+}

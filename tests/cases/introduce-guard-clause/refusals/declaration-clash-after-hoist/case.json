@@ -1,0 +1,9 @@
+{
+  "options": {},
+  "refuse": "would-introduce-errors",
+  "spec": [
+    "ECMAScript §14.6 The if Statement",
+    "ECMAScript §8.2 Scopes"
+  ],
+  "notes": "Moving a const from the else block into the function scope clashes with a later declaration of the same name."
+}

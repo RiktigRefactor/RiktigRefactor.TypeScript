@@ -1,0 +1,9 @@
+{
+  "options": {},
+  "refuse": "would-introduce-errors",
+  "spec": [
+    "ECMAScript §14.3.2 Variable Statement",
+    "ECMAScript §10.2.11 FunctionDeclarationInstantiation"
+  ],
+  "notes": "A var with the parameter name in the body is legal, but a let of the same name would be a redeclaration, so the change would not compile."
+}

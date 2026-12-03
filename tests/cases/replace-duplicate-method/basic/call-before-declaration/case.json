@@ -1,0 +1,10 @@
+{
+  "options": {
+    "keep": "double"
+  },
+  "spec": [
+    "ECMAScript §10.2 ECMAScript Function Objects",
+    "ECMAScript §10.2.11 FunctionDeclarationInstantiation"
+  ],
+  "notes": "Function declarations are hoisted, so a call above the duplicate is still a plain call."
+}

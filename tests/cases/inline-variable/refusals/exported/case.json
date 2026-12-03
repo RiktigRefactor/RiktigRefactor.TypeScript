@@ -1,0 +1,8 @@
+{
+  "options": {},
+  "refuse": "not-inlinable",
+  "spec": [
+    "ECMAScript §16.2.3 Exports"
+  ],
+  "notes": "Other modules may import it."
+}

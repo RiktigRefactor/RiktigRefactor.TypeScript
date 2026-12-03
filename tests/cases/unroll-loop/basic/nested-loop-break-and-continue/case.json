@@ -1,0 +1,9 @@
+{
+  "options": {},
+  "spec": [
+    "ECMAScript §14.7.4 The for Statement",
+    "ECMAScript §14.9 The break Statement",
+    "ECMAScript §14.8 The continue Statement"
+  ],
+  "notes": "break and continue that target a loop or switch nested in the body are fine."
+}

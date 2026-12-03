@@ -1,0 +1,8 @@
+{
+  "options": {},
+  "refuse": "not-inlinable",
+  "spec": [
+    "ECMAScript §10.2.11 FunctionDeclarationInstantiation"
+  ],
+  "notes": "The call passes an extra argument, which the body could observe or evaluate."
+}

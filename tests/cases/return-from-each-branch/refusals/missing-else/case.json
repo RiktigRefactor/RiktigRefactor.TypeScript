@@ -1,0 +1,8 @@
+{
+  "options": {},
+  "refuse": "not-a-branch-assignment",
+  "spec": [
+    "ECMAScript §14.6 The if Statement"
+  ],
+  "notes": "Without else the variable keeps its earlier value on one path."
+}

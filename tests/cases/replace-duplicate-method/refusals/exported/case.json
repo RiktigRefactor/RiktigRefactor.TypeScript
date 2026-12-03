@@ -1,0 +1,10 @@
+{
+  "options": {
+    "keep": "keep"
+  },
+  "spec": [
+    "ECMAScript §16.2.3 Exports"
+  ],
+  "notes": "An exported function may be used where the tool cannot see it.",
+  "refuse": "not-a-duplicate"
+}

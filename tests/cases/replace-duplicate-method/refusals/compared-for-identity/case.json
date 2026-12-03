@@ -1,0 +1,10 @@
+{
+  "options": {
+    "keep": "keep"
+  },
+  "spec": [
+    "ECMAScript §7.2.14 IsStrictlyEqual"
+  ],
+  "notes": "Comparing the duplicate with the kept function is true only for itself; retargeting would change it.",
+  "refuse": "method-used-as-value"
+}

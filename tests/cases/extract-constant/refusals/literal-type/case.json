@@ -1,0 +1,10 @@
+{
+  "options": {
+    "name": "LIMIT"
+  },
+  "refuse": "literal-position",
+  "spec": [
+    "TypeScript feature: literal types"
+  ],
+  "notes": "A literal type is a type, not an expression."
+}

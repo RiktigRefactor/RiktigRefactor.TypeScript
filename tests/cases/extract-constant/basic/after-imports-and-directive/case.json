@@ -1,0 +1,10 @@
+{
+  "options": {
+    "name": "SUFFIX"
+  },
+  "spec": [
+    "ECMAScript §11.2.1 Directive Prologues and the Use Strict Directive",
+    "ECMAScript §16.2.1 Modules"
+  ],
+  "notes": "The constant goes after the directive prologue and imports, before the first other statement."
+}

@@ -1,0 +1,8 @@
+{
+  "options": {},
+  "refuse": "not-a-dead-assignment",
+  "spec": [
+    "ECMAScript §14.3.1 Let and Const Declarations"
+  ],
+  "notes": "A declaration without a value has no assignment to remove."
+}

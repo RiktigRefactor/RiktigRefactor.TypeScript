@@ -1,0 +1,8 @@
+{
+  "options": {},
+  "spec": [
+    "ECMAScript §13.3.6 Function Calls",
+    "ECMAScript §13.2.5 Object Initializer"
+  ],
+  "notes": "An object literal initializer used as an argument."
+}

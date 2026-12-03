@@ -1,0 +1,8 @@
+{
+  "options": {},
+  "refuse": "binding-is-used",
+  "spec": [
+    "ECMAScript §10.2 ECMAScript Function Objects"
+  ],
+  "notes": "A closure assigning the variable might run in any order relative to the statement."
+}

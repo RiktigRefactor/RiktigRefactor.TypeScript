@@ -1,0 +1,8 @@
+{
+  "options": {},
+  "spec": [
+    "ECMAScript §14.6 The if Statement",
+    "ECMAScript §15.2 Function Definitions"
+  ],
+  "notes": "An if that ends a function body becomes an early return."
+}

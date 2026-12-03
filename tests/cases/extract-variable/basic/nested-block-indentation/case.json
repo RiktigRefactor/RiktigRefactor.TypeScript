@@ -1,0 +1,10 @@
+{
+  "options": {
+    "newName": "doubled"
+  },
+  "spec": [
+    "ECMAScript §14.2 Block",
+    "ECMAScript §15.2 Function Definitions"
+  ],
+  "notes": "The new statement takes the indentation of the statement it precedes."
+}

@@ -1,0 +1,8 @@
+{
+  "options": {},
+  "refuse": "not-an-unrollable-loop",
+  "spec": [
+    "ECMAScript §14.7.5 The for-in, for-of, and for-await-of Statements"
+  ],
+  "notes": "An element that is a call could have effects."
+}

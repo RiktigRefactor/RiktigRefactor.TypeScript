@@ -1,0 +1,10 @@
+{
+  "options": {
+    "name": "LIMIT"
+  },
+  "refuse": "literal-position",
+  "spec": [
+    "ECMAScript §13.3.11 Tagged Templates"
+  ],
+  "notes": "A literal inside a tagged template's substitutions is not replaced."
+}

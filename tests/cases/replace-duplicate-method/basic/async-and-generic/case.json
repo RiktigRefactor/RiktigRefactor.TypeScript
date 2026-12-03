@@ -1,0 +1,10 @@
+{
+  "options": {
+    "keep": "first"
+  },
+  "spec": [
+    "ECMAScript §15.8 Async Function Definitions",
+    "TypeScript feature: generics"
+  ],
+  "notes": "Async modifier, type parameters and annotations are identical; calls are awaited as before."
+}

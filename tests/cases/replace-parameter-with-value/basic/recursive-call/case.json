@@ -1,0 +1,7 @@
+{
+  "options": {},
+  "spec": [
+    "ECMAScript §13.3.6 Function Calls"
+  ],
+  "notes": "The recursive call inside the body passes the same literal and is updated too."
+}

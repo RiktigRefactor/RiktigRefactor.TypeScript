@@ -1,0 +1,8 @@
+{
+  "options": {},
+  "refuse": "not-inlinable",
+  "spec": [
+    "ECMAScript §14.3.2 Variable Statement"
+  ],
+  "notes": "A var is not a const."
+}

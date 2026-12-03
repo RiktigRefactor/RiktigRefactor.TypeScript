@@ -1,0 +1,8 @@
+{
+  "options": {},
+  "refuse": "not-inlinable",
+  "spec": [
+    "ECMAScript §13.3.6 Function Calls"
+  ],
+  "notes": "The cursor is on a plain reference, not a call."
+}

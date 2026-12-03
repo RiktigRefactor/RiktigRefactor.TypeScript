@@ -1,0 +1,7 @@
+{
+  "options": {},
+  "spec": [
+    "ECMAScript §9.1 Environment Records"
+  ],
+  "notes": "Module-level constants, functions, types and globals are not captures."
+}

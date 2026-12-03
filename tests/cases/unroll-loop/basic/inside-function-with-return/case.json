@@ -1,0 +1,8 @@
+{
+  "options": {},
+  "spec": [
+    "ECMAScript §14.7.4 The for Statement",
+    "ECMAScript §14.10 The return Statement"
+  ],
+  "notes": "return in the body is fine; it leaves the function, not just the loop."
+}

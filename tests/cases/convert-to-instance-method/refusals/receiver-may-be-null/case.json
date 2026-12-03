@@ -1,0 +1,10 @@
+{
+  "refuse": "receiver-may-be-null",
+  "options": {
+    "receiver": "order"
+  },
+  "spec": [
+    "ECMAScript §13.3.6 Function Calls"
+  ],
+  "notes": "With an undefined receiver, the function call runs the argument first; the method call would fail first."
+}

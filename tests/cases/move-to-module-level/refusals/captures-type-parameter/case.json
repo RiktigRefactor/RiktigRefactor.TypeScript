@@ -1,0 +1,8 @@
+{
+  "options": {},
+  "spec": [
+    "TypeScript feature: generics"
+  ],
+  "notes": "Uses the enclosing function's type parameter.",
+  "refuse": "captures-variable"
+}

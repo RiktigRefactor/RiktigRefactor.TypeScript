@@ -1,0 +1,10 @@
+{
+  "options": {
+    "newName": "second"
+  },
+  "refuse": "evaluation-order",
+  "spec": [
+    "ECMAScript §13.3.8.1 Runtime Semantics: ArgumentListEvaluation"
+  ],
+  "notes": "Arguments are evaluated left to right."
+}

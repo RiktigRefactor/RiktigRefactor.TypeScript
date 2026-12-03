@@ -1,0 +1,11 @@
+{
+  "options": {
+    "newName": "second"
+  },
+  "refuse": "evaluation-order",
+  "spec": [
+    "ECMAScript §13.15.2 Runtime Semantics: Evaluation",
+    "ECMAScript §13.8 Additive Operators"
+  ],
+  "notes": "The first call would run after the second, reordering the trace."
+}

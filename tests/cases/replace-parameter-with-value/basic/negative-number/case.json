@@ -1,0 +1,7 @@
+{
+  "options": {},
+  "spec": [
+    "ECMAScript §13.5.4 Unary - Operator"
+  ],
+  "notes": "A signed number is a literal; the sign is kept."
+}

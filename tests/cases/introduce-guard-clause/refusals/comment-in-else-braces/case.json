@@ -1,0 +1,9 @@
+{
+  "options": {},
+  "refuse": "comment-would-be-lost",
+  "spec": [
+    "ECMAScript §14.6 The if Statement",
+    "ECMAScript §15.2 Function Definitions"
+  ],
+  "notes": "A comment right after the else brace would be deleted."
+}

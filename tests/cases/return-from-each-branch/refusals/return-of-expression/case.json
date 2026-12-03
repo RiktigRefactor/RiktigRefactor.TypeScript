@@ -1,0 +1,8 @@
+{
+  "options": {},
+  "refuse": "not-a-branch-assignment",
+  "spec": [
+    "ECMAScript §14.10 The return Statement"
+  ],
+  "notes": "The statement after the if returns more than the variable."
+}

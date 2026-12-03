@@ -1,0 +1,8 @@
+{
+  "options": {},
+  "refuse": "not-inlinable",
+  "spec": [
+    "ECMAScript §15.1 Parameter Lists"
+  ],
+  "notes": "A rest parameter collects the arguments into an array."
+}

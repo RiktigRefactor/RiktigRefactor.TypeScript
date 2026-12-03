@@ -1,0 +1,9 @@
+{
+  "options": {
+    "name": "NOTHING"
+  },
+  "spec": [
+    "ECMAScript §13.2.3 Literals"
+  ],
+  "notes": "The null literal."
+}

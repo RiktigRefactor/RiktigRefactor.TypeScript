@@ -1,0 +1,8 @@
+{
+  "options": {},
+  "spec": [
+    "ECMAScript §12.4 Comments"
+  ],
+  "refuse": "comment-would-be-lost",
+  "notes": "Rewriting the clause would delete a comment within it."
+}

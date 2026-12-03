@@ -1,0 +1,10 @@
+{
+  "options": {
+    "name": "LIMIT"
+  },
+  "refuse": "not-a-literal",
+  "spec": [
+    "ECMAScript §13.2.4 Array Initializer"
+  ],
+  "notes": "An array literal would be shared and could be mutated."
+}

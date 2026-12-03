@@ -1,0 +1,11 @@
+{
+  "options": {
+    "newName": "change"
+  },
+  "refuse": "evaluation-order",
+  "spec": [
+    "ECMAScript §13.8 Additive Operators",
+    "ECMAScript §10.2 ECMAScript Function Objects"
+  ],
+  "notes": "A closure called by the selection assigns the local that was read first."
+}

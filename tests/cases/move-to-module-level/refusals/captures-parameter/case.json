@@ -1,0 +1,8 @@
+{
+  "options": {},
+  "spec": [
+    "ECMAScript §10.2.11 FunctionDeclarationInstantiation"
+  ],
+  "notes": "Reads the enclosing function's parameter.",
+  "refuse": "captures-variable"
+}

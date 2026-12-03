@@ -1,0 +1,8 @@
+{
+  "options": {},
+  "refuse": "direct-eval",
+  "spec": [
+    "ECMAScript §19.2.1.1 PerformEval"
+  ],
+  "notes": "A direct eval anywhere in the file could see the new locals by name."
+}

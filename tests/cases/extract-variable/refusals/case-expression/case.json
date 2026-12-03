@@ -1,0 +1,10 @@
+{
+  "options": {
+    "newName": "label"
+  },
+  "refuse": "not-evaluated-once",
+  "spec": [
+    "ECMAScript §14.12 The switch Statement"
+  ],
+  "notes": "A case selector runs only until one matches."
+}

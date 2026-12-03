@@ -1,0 +1,10 @@
+{
+  "options": {
+    "target": "main.ts"
+  },
+  "refuse": "target-not-found",
+  "spec": [
+    "ECMAScript §16.2.2 Imports"
+  ],
+  "notes": "The target is the function's own file."
+}

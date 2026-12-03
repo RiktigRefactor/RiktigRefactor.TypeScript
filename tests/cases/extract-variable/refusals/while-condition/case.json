@@ -1,0 +1,10 @@
+{
+  "options": {
+    "newName": "more"
+  },
+  "refuse": "not-evaluated-once",
+  "spec": [
+    "ECMAScript §14.7.3 The while Statement"
+  ],
+  "notes": "A loop condition runs on every iteration."
+}

@@ -1,0 +1,9 @@
+{
+  "options": {
+    "target": "pricing.ts"
+  },
+  "spec": [
+    "ECMAScript §10.2 ECMAScript Function Objects"
+  ],
+  "notes": "The function's own name inside its body is moved with it."
+}

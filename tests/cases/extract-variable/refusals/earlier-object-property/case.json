@@ -1,0 +1,10 @@
+{
+  "options": {
+    "newName": "second"
+  },
+  "refuse": "evaluation-order",
+  "spec": [
+    "ECMAScript §13.2.5 Object Initializer"
+  ],
+  "notes": "Earlier property values are evaluated first."
+}

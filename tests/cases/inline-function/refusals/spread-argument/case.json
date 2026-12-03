@@ -1,0 +1,8 @@
+{
+  "options": {},
+  "refuse": "not-inlinable",
+  "spec": [
+    "ECMAScript §13.3.8 Argument Lists"
+  ],
+  "notes": "A spread argument does not match the parameters one to one."
+}

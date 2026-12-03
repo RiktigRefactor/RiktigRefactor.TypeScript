@@ -1,0 +1,8 @@
+{
+  "options": {},
+  "refuse": "argument-not-same-literal",
+  "spec": [
+    "ECMAScript §13.2.4 Literals"
+  ],
+  "notes": "Different string values."
+}

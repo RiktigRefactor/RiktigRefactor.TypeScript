@@ -1,0 +1,8 @@
+{
+  "options": {},
+  "refuse": "not-a-dead-assignment",
+  "spec": [
+    "ECMAScript §16.1 Scripts and Modules"
+  ],
+  "notes": "A top-level variable is not local to a function."
+}

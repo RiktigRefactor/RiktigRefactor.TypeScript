@@ -1,0 +1,8 @@
+{
+  "options": {},
+  "spec": [
+    "ECMAScript §14.7.4 The for Statement",
+    "ECMAScript §14.2.2 Block: Runtime Semantics"
+  ],
+  "notes": "A nested block may declare its own name; the copy blocks keep scopes separate."
+}

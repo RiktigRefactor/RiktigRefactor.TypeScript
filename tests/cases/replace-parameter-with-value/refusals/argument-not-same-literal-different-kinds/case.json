@@ -1,0 +1,9 @@
+{
+  "options": {},
+  "refuse": "argument-not-same-literal",
+  "spec": [
+    "ECMAScript §6.1.6.1 The Number Type",
+    "ECMAScript §6.1.4 The String Type"
+  ],
+  "notes": "The number 1 and the string \"1\" are different literals."
+}

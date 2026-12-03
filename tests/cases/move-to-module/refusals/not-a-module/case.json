@@ -1,0 +1,10 @@
+{
+  "options": {
+    "target": "legacy.d.ts"
+  },
+  "refuse": "not-a-module",
+  "spec": [
+    "ECMAScript §16.1 Scripts"
+  ],
+  "notes": "legacy.d.ts has no import or export, so it is a script."
+}

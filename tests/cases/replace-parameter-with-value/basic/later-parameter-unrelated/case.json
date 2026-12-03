@@ -1,0 +1,7 @@
+{
+  "options": {},
+  "spec": [
+    "ECMAScript §15.1 Parameter Lists"
+  ],
+  "notes": "Cursor on a parameter before one with a default that does not read it."
+}

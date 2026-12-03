@@ -1,0 +1,10 @@
+{
+  "options": {
+    "target": "pricing.ts"
+  },
+  "refuse": "not-movable",
+  "spec": [
+    "ECMAScript §16.2.2 Imports"
+  ],
+  "notes": "Only function declarations move."
+}

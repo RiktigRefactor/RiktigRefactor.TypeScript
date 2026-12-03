@@ -1,0 +1,10 @@
+{
+  "refuse": "not-convertible",
+  "options": {
+    "receiver": "order"
+  },
+  "spec": [
+    "ECMAScript §15.7 Class Definitions"
+  ],
+  "notes": "The receiver's type is an interface, not a class."
+}

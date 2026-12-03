@@ -1,0 +1,8 @@
+{
+  "options": {},
+  "refuse": "not-inlinable",
+  "spec": [
+    "ECMAScript §14.10 The return Statement"
+  ],
+  "notes": "A return before the last statement would leave the inlined code."
+}

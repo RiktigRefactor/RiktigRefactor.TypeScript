@@ -1,0 +1,8 @@
+{
+  "options": {},
+  "spec": [
+    "TypeScript feature: type aliases"
+  ],
+  "notes": "Uses a type alias declared inside the enclosing function.",
+  "refuse": "captures-variable"
+}

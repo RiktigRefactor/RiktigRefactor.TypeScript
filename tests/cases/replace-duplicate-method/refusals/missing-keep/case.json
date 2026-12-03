@@ -1,0 +1,10 @@
+{
+  "options": {
+    "keep": "missing"
+  },
+  "spec": [
+    "ECMAScript §15.2 Function Definitions"
+  ],
+  "notes": "No function named missing is declared next to the duplicate.",
+  "refuse": "not-a-duplicate"
+}

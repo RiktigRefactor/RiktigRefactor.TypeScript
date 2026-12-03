@@ -1,0 +1,9 @@
+{
+  "options": {},
+  "refuse": "direct-eval",
+  "spec": [
+    "ECMAScript §19.2.1.1 PerformEval",
+    "ECMAScript §13.3.6.1 Runtime Semantics: Evaluation"
+  ],
+  "notes": "A direct eval can read the variable by name."
+}

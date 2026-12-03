@@ -1,0 +1,8 @@
+{
+  "options": {},
+  "refuse": "value-has-effects",
+  "spec": [
+    "ECMAScript §14.3.1 Let and Const Declarations"
+  ],
+  "notes": "Reading a const in its temporal dead zone throws, so the statement is observable."
+}

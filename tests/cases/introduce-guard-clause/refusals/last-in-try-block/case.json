@@ -1,0 +1,9 @@
+{
+  "options": {},
+  "refuse": "no-guard-form",
+  "spec": [
+    "ECMAScript §14.6 The if Statement",
+    "ECMAScript §14.15 The try Statement"
+  ],
+  "notes": "A return inside try would skip nothing here but a finally still must run; try blocks are not looked through."
+}

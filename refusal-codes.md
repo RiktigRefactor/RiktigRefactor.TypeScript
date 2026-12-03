@@ -48,4 +48,31 @@ A new code is listed in the release notes.
 | `import-would-be-removed` | A file's import would be left unused, so the compiler would drop it and its module would stop running there. |
 | `initializer-has-effects` | Move static member: the field's initializer, or the target's static initialization, is not a literal. |
 | `this-in-static-member` | Move static member: the member uses `this` or `super`. |
+| `not-evaluated-once` | Extract variable, Inline variable: the expression might be evaluated zero or several times, or in a place with no statement before it (after a short-circuit operator, in a conditional's branch, a loop condition, a nested function, an optional chain, or an `else if`). |
+| `evaluation-order` | Extract variable, Inline variable: something evaluated before the expression in its statement is not provably independent of it. |
+| `not-a-literal` | Extract constant: the selection is not exactly one number, string, template without substitutions, boolean, or `null` literal. |
+| `literal-position` | Extract constant: the literal is where a name would not mean the same, such as a directive, a property name, a type, a module specifier, a case label, or a template. |
+| `not-a-module` | Extract constant: the file is a script, so the constant would become a global. |
+| `not-inlinable` | Inline variable: the symbol is not a `const` with one declarator, an initializer and no type annotation, or a use can't be replaced by the value, or the variable has no use. |
+| `initializer-not-stable` | Inline variable: the initializer has effects or might change, and is not used exactly once in the statement right after its declaration. |
+| `comment-would-be-lost` | Inline variable, Remove unused import: deleting the declaration or import would delete a comment. |
+| `binding-is-used` | Remove unused import: the name the import binds is used. |
+| `not-an-import` | Remove unused import: the cursor is not on a name that an import declaration binds, or the import has attributes. |
+| `import-has-side-effects` | Remove unused import: the compiler options keep imports as written, so removing one would stop its module from running. |
+| `not-a-dead-assignment` | Remove dead assignment: the cursor is not on the name of a single-variable declaration with a value or on the target of a plain assignment statement, or it is not a local variable, or the statement is not directly in a block. |
+| `value-has-effects` | Remove dead assignment: evaluating the value might have an effect, throw, or depend on state. |
+| `not-a-branch-assignment` | Return from each branch: the cursor, the if chain, or the return after it does not have the supported shape: every branch, with a final else, ends with a plain `name = value;`, and a bare `return name;` follows the if. |
+| `variable-may-be-observed` | Return from each branch: the variable is not local to the function, is used by a nested function, or the if is inside a `try` with `finally` or a `with`. |
+| `no-guard-form` | Introduce guard clause: no supported form applies: the if is not directly in a block, is not the last statement of a function or loop body without an else, or its if branch does not end with a jump when it has an else. |
+| `not-an-unrollable-loop` | Unroll loop: the cursor is not on the header of a `for` over an array literal of literals or a counting loop over integer literals, or the loop is too long, empty, or its body assigns or redeclares the loop variable. |
+| `iteration-may-be-patched` | Unroll loop: the workspace mentions `Symbol.iterator` or `Array.prototype`, which could change how the array literal is iterated. |
+| `not-a-parameter` | Replace parameter with value: the cursor is not on a plain parameter of a called function declaration, or the parameter is optional, defaulted, rest, or read by a later parameter's default. |
+| `argument-not-same-literal` | Replace parameter with value: a call spreads its arguments, leaves the argument out, or passes something other than the same literal as every other call. |
+| `not-a-nested-function` | Move to module level: the cursor is not on a nested function declaration that is defined once, outside the module level. |
+| `captures-variable` | Move to module level: the function uses a variable, type, `super`, or other name from an enclosing scope. |
+| `not-a-function` | Extract object from arguments: the cursor is not on a function declaration with a body, or it has overloads. |
+| `not-a-duplicate` | Replace duplicate method: the cursor is not on a function declaration, the function to keep is not declared next to it, either is exported, or the two are not identical apart from their names. |
+| `not-convertible` | Convert to instance method: the cursor is not on a same-file, top-level, non-exported function declaration whose first parameter is the receiver, typed as a top-level class of the same file; or the body uses `this`, `super`, or uses the receiver where `this` would differ. |
+| `depends-on-module` | Move to module: the function uses a name declared in the workspace, which the target would need an import for. |
+| `import-would-change-load-order` | Move to module: the function's file does not already import the target, the target imports it back, or the existing import would be dropped by the compiler as type-only. |
 | `internal-verification-failed` | The tool's own check of its result failed. This is a bug in the tool; please report it. |

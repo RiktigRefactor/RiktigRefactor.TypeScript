@@ -1,0 +1,8 @@
+{
+  "options": {},
+  "spec": [
+    "TypeScript feature: function overloads"
+  ],
+  "notes": "Overload signatures make the symbol have several declarations.",
+  "refuse": "not-a-nested-function"
+}

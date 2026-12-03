@@ -1,0 +1,10 @@
+{
+  "options": {
+    "newName": "found"
+  },
+  "refuse": "not-evaluated-once",
+  "spec": [
+    "ECMAScript §13.13 Binary Logical Operators"
+  ],
+  "notes": "The right operand of && may not run, so evaluating it first would add an effect."
+}

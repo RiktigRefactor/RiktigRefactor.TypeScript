@@ -1,0 +1,9 @@
+{
+  "options": {
+    "newName": "tripled"
+  },
+  "spec": [
+    "ECMAScript §14.12 The switch Statement"
+  ],
+  "notes": "A case clause holds a statement list, so the new statement goes inside it."
+}

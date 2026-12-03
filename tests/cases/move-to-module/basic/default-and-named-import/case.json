@@ -1,0 +1,9 @@
+{
+  "options": {
+    "target": "pricing.ts"
+  },
+  "spec": [
+    "ECMAScript §16.2.2 Imports"
+  ],
+  "notes": "A default import with named bindings gains another specifier."
+}

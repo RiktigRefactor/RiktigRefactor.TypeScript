@@ -1,0 +1,9 @@
+{
+  "options": {
+    "newName": "area"
+  },
+  "spec": [
+    "ECMAScript §15.7 Class Definitions"
+  ],
+  "notes": "A method body is a block; this-based expressions can be extracted."
+}

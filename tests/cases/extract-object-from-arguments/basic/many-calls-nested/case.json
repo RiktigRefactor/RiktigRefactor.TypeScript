@@ -1,0 +1,14 @@
+{
+  "options": {
+    "parameters": [
+      "x",
+      "y"
+    ],
+    "typeName": "Point"
+  },
+  "spec": [
+    "ECMAScript §13.3.6 Function Calls",
+    "ECMAScript §13.2.5 Object Initializer"
+  ],
+  "notes": "A call nested in another call to the same function is rewritten too, as is a call inside the body (recursion)."
+}

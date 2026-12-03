@@ -1,0 +1,10 @@
+{
+  "options": {
+    "newName": "qty"
+  },
+  "refuse": "conflicting-declaration",
+  "spec": [
+    "ECMAScript §10.2.11 FunctionDeclarationInstantiation"
+  ],
+  "notes": "The name of a parameter would be redeclared."
+}

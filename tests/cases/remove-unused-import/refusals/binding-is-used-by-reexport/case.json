@@ -1,0 +1,8 @@
+{
+  "options": {},
+  "spec": [
+    "ECMAScript §16.2.3 Exports"
+  ],
+  "refuse": "binding-is-used",
+  "notes": "Re-exported by the same file with export { name }."
+}

@@ -1,0 +1,10 @@
+{
+  "options": {
+    "target": "pricing.ts"
+  },
+  "refuse": "binding-would-change",
+  "spec": [
+    "ECMAScript §9.1 Environment Records"
+  ],
+  "notes": "The global Math would be hidden by a module-level Math in pricing.ts."
+}

@@ -1,0 +1,9 @@
+{
+  "options": {},
+  "refuse": "conflicting-declaration",
+  "spec": [
+    "ECMAScript §14.2.1 Static Semantics: Early Errors",
+    "ECMAScript §9.1 Environment Records"
+  ],
+  "notes": "The caller already has a variable named like the parameter; a second const would be a redeclaration (or, in a nested block, shadow it)."
+}

@@ -1,0 +1,8 @@
+{
+  "options": {},
+  "spec": [
+    "ECMAScript §14.2 Block",
+    "ECMAScript §B.3.2 Block-Level Function Declarations Web Legacy Compatibility Semantics"
+  ],
+  "notes": "A function declared in a block moves out of the block too."
+}

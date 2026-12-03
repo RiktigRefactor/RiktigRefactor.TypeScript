@@ -1,0 +1,9 @@
+{
+  "options": {
+    "name": "KIND"
+  },
+  "spec": [
+    "TypeScript feature: literal types and const widening"
+  ],
+  "notes": "The const keeps the literal type, so assigning to a union of literals still checks."
+}

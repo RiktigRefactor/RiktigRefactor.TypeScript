@@ -3,7 +3,22 @@ import * as fs from "node:fs";
 import { parseArgs } from "node:util";
 import { unifiedDiff } from "./diff.js";
 import { applyProtocolEdits, toTextEdits } from "./edits.js";
+import { extractConstant } from "./extractConstant.js";
 import { extractIife } from "./extractIife.js";
+import { extractVariable } from "./extractVariable.js";
+import { inlineVariable } from "./inlineVariable.js";
+import { removeUnusedImport } from "./removeUnusedImport.js";
+import { introduceGuardClause } from "./introduceGuardClause.js";
+import { moveToModule } from "./moveToModule.js";
+import { moveToModuleLevel } from "./moveToModuleLevel.js";
+import { removeDeadAssignment } from "./removeDeadAssignment.js";
+import { replaceParameterWithValue } from "./replaceParameterWithValue.js";
+import { returnFromEachBranch } from "./returnFromEachBranch.js";
+import { unrollLoop } from "./unrollLoop.js";
+import { extractObjectFromArguments } from "./extractObjectFromArguments.js";
+import { convertToInstanceMethod } from "./convertToInstanceMethod.js";
+import { inlineFunction } from "./inlineFunction.js";
+import { replaceDuplicateFunction } from "./replaceDuplicateFunction.js";
 import { makeMethodStatic } from "./makeMethodStatic.js";
 import { moveStaticMember } from "./moveStaticMember.js";
 import type { Position, Result } from "./protocol.js";
@@ -21,6 +36,22 @@ const usage = `Usage:
   riktig-ts make-method-static --workspace tsconfig.json --file src/foo.ts --at 12:5 [--receiver-name order] [--apply] [--json]
   riktig-ts move-static-member --workspace tsconfig.json --file src/foo.ts --at 12:5 --target src/pricing.ts#Pricing [--apply] [--json]
 
+  riktig-ts extract-variable --workspace tsconfig.json --file src/foo.ts --from 12:19 --to 12:30 --new-name subtotal [--apply] [--json]
+  riktig-ts extract-constant --workspace tsconfig.json --file src/foo.ts --from 12:19 --to 12:30 --name TAX_RATE [--apply] [--json]
+  riktig-ts inline-variable --workspace tsconfig.json --file src/foo.ts --at 12:11 [--apply] [--json]
+  riktig-ts remove-unused-import --workspace tsconfig.json --file src/foo.ts --at 1:10 [--apply] [--json]
+  riktig-ts introduce-guard-clause --workspace tsconfig.json --file src/foo.ts --at 12:5 [--apply] [--json]
+  riktig-ts move-to-module-level --workspace tsconfig.json --file src/foo.ts --at 12:5 [--apply] [--json]
+  riktig-ts remove-dead-assignment --workspace tsconfig.json --file src/foo.ts --at 12:5 [--apply] [--json]
+  riktig-ts replace-parameter-with-value --workspace tsconfig.json --file src/foo.ts --at 12:5 [--apply] [--json]
+  riktig-ts return-from-each-branch --workspace tsconfig.json --file src/foo.ts --at 12:5 [--apply] [--json]
+  riktig-ts unroll-loop --workspace tsconfig.json --file src/foo.ts --at 12:5 [--apply] [--json]
+  riktig-ts convert-to-instance-method --workspace tsconfig.json --file src/foo.ts --at 12:10 --receiver order [--apply] [--json]
+  riktig-ts move-to-module --workspace tsconfig.json --file src/foo.ts --at 12:10 --target src/pricing.ts [--apply] [--json]
+  riktig-ts inline-function --workspace tsconfig.json --file src/foo.ts --at 12:5 [--apply] [--json]
+  riktig-ts extract-object-from-arguments --workspace tsconfig.json --file src/foo.ts --at 12:10 --parameters price,qty --type-name QuoteLine [--apply] [--json]
+  riktig-ts replace-duplicate-method --workspace tsconfig.json --file src/foo.ts --at 12:10 --keep total [--apply] [--json]
+
 Positions are line:column, 1-based; columns count Unicode scalar values.
 --to is the position just after the selection.
 Without --apply, prints a unified diff. With --json, prints the protocol result instead.
@@ -33,6 +64,11 @@ interface OptionValues {
     from?: string;
     to?: string;
     "new-name"?: string;
+    name?: string;
+    parameters?: string;
+    "type-name"?: string;
+    keep?: string;
+    receiver?: string;
     "receiver-name"?: string;
     target?: string;
 }
@@ -49,6 +85,63 @@ const commands: Record<string, (workspace: Workspace, file: string, values: Opti
             file,
             start: parsePosition(values.from, "from"),
             end: parsePosition(values.to, "to"),
+        }),
+    "extract-variable": (workspace, file, values) =>
+        extractVariable(workspace, {
+            file,
+            start: parsePosition(values.from, "from"),
+            end: parsePosition(values.to, "to"),
+            newName: required(values["new-name"], "new-name"),
+        }),
+    "extract-constant": (workspace, file, values) =>
+        extractConstant(workspace, {
+            file,
+            start: parsePosition(values.from, "from"),
+            end: parsePosition(values.to, "to"),
+            name: required(values.name, "name"),
+        }),
+    "inline-variable": (workspace, file, values) =>
+        inlineVariable(workspace, { file, position: parsePosition(values.at, "at") }),
+    "remove-unused-import": (workspace, file, values) =>
+        removeUnusedImport(workspace, { file, position: parsePosition(values.at, "at") }),
+    "introduce-guard-clause": (workspace, file, values) =>
+        introduceGuardClause(workspace, { file, position: parsePosition(values.at, "at") }),
+    "move-to-module-level": (workspace, file, values) =>
+        moveToModuleLevel(workspace, { file, position: parsePosition(values.at, "at") }),
+    "remove-dead-assignment": (workspace, file, values) =>
+        removeDeadAssignment(workspace, { file, position: parsePosition(values.at, "at") }),
+    "replace-parameter-with-value": (workspace, file, values) =>
+        replaceParameterWithValue(workspace, { file, position: parsePosition(values.at, "at") }),
+    "return-from-each-branch": (workspace, file, values) =>
+        returnFromEachBranch(workspace, { file, position: parsePosition(values.at, "at") }),
+    "unroll-loop": (workspace, file, values) =>
+        unrollLoop(workspace, { file, position: parsePosition(values.at, "at") }),
+    "convert-to-instance-method": (workspace, file, values) =>
+        convertToInstanceMethod(workspace, {
+            file,
+            position: parsePosition(values.at, "at"),
+            receiver: required(values.receiver, "receiver"),
+        }),
+    "move-to-module": (workspace, file, values) =>
+        moveToModule(workspace, {
+            file,
+            position: parsePosition(values.at, "at"),
+            target: required(values.target, "target"),
+        }),
+    "inline-function": (workspace, file, values) =>
+        inlineFunction(workspace, { file, position: parsePosition(values.at, "at") }),
+    "extract-object-from-arguments": (workspace, file, values) =>
+        extractObjectFromArguments(workspace, {
+            file,
+            position: parsePosition(values.at, "at"),
+            parameters: required(values.parameters, "parameters").split(","),
+            typeName: required(values["type-name"], "type-name"),
+        }),
+    "replace-duplicate-method": (workspace, file, values) =>
+        replaceDuplicateFunction(workspace, {
+            file,
+            position: parsePosition(values.at, "at"),
+            keep: required(values.keep, "keep"),
         }),
     "make-method-static": (workspace, file, values) =>
         makeMethodStatic(workspace, {
@@ -87,6 +180,11 @@ export function main(argv: readonly string[], output: Output): number {
                 from: { type: "string" },
                 to: { type: "string" },
                 "new-name": { type: "string" },
+                name: { type: "string" },
+                parameters: { type: "string" },
+                "type-name": { type: "string" },
+                keep: { type: "string" },
+                receiver: { type: "string" },
                 "receiver-name": { type: "string" },
                 target: { type: "string" },
                 apply: { type: "boolean", default: false },

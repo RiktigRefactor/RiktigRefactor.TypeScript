@@ -1,0 +1,10 @@
+{
+  "options": {
+    "newName": "third"
+  },
+  "spec": [
+    "ECMAScript §13.3.6 Function Calls",
+    "ECMAScript §13.3.8.1 Runtime Semantics: ArgumentListEvaluation"
+  ],
+  "notes": "The callee is a function declaration nothing rebinds and the earlier argument is a const, so nothing observable is evaluated before the selection."
+}

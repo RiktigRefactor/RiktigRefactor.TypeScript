@@ -1,0 +1,8 @@
+{
+  "options": {},
+  "refuse": "not-inlinable",
+  "spec": [
+    "ECMAScript §14.3.3 Destructuring Binding Patterns"
+  ],
+  "notes": "A destructuring local is not supported."
+}

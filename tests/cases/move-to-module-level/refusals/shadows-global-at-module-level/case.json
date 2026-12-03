@@ -1,0 +1,8 @@
+{
+  "options": {},
+  "spec": [
+    "ECMAScript §9.1.2.1 GetIdentifierReference"
+  ],
+  "notes": "The moved function would shadow a global the module can see, so the tool refuses even when nothing else uses it.",
+  "refuse": "conflicting-declaration"
+}

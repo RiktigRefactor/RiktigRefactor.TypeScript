@@ -1,0 +1,13 @@
+{
+  "options": {
+    "parameters": [
+      "a"
+    ],
+    "typeName": "QuoteLine"
+  },
+  "spec": [
+    "ECMAScript §13.3.6 Function Calls"
+  ],
+  "notes": "The function is passed as a value, so call sites cannot all be rewritten.",
+  "refuse": "method-used-as-value"
+}

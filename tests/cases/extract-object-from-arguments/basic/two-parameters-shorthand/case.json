@@ -1,0 +1,15 @@
+{
+  "options": {
+    "parameters": [
+      "price",
+      "qty"
+    ],
+    "typeName": "QuoteLine"
+  },
+  "spec": [
+    "ECMAScript §13.3.6 Function Calls",
+    "ECMAScript §13.2.5 Object Initializer",
+    "ECMAScript §8.6.2 Runtime Semantics: BindingInitialization"
+  ],
+  "notes": "Arguments that are the same-named identifier become shorthand properties."
+}

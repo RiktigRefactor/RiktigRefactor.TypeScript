@@ -1,0 +1,8 @@
+{
+  "options": {},
+  "refuse": "not-inlinable",
+  "spec": [
+    "ECMAScript §13.2.5 Object Initializer"
+  ],
+  "notes": "{ size } cannot become { 3 }."
+}

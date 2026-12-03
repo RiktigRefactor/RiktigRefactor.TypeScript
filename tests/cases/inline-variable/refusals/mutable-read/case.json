@@ -1,0 +1,8 @@
+{
+  "options": {},
+  "refuse": "initializer-not-stable",
+  "spec": [
+    "ECMAScript §13.15 Assignment Operators"
+  ],
+  "notes": "Reading a let can see a later assignment, so it is not stable and is not used right after."
+}

@@ -1,0 +1,9 @@
+{
+  "options": {
+    "name": "TEN"
+  },
+  "spec": [
+    "ECMAScript §13.3.2 Property Accessors"
+  ],
+  "notes": "A method call on a number literal works the same on the const."
+}

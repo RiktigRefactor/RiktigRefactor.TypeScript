@@ -1,0 +1,8 @@
+{
+  "options": {},
+  "spec": [
+    "ECMAScript §14.6 The if Statement",
+    "ECMAScript §14.10 The return Statement"
+  ],
+  "notes": "Cursor on the target of the last assignment of a branch."
+}

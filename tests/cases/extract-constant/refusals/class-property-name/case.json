@@ -1,0 +1,10 @@
+{
+  "options": {
+    "name": "LIMIT"
+  },
+  "refuse": "literal-position",
+  "spec": [
+    "ECMAScript §15.7 Class Definitions"
+  ],
+  "notes": "A class member name."
+}

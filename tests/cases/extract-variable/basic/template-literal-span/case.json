@@ -1,0 +1,9 @@
+{
+  "options": {
+    "newName": "name"
+  },
+  "spec": [
+    "ECMAScript §13.2.8 Template Literals"
+  ],
+  "notes": "The first substitution of a template is evaluated before later ones."
+}

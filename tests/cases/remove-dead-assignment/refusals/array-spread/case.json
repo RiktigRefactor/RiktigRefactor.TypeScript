@@ -1,0 +1,8 @@
+{
+  "options": {},
+  "refuse": "value-has-effects",
+  "spec": [
+    "ECMAScript §13.2.4 Array Initializer"
+  ],
+  "notes": "Spread runs the iterator protocol."
+}

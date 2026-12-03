@@ -1,0 +1,8 @@
+{
+  "options": {},
+  "refuse": "argument-not-same-literal",
+  "spec": [
+    "ECMAScript §13.3.6 Function Calls"
+  ],
+  "notes": "A variable is refused even when it holds the same value."
+}

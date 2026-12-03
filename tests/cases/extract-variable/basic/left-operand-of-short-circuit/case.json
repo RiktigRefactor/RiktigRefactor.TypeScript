@@ -1,0 +1,9 @@
+{
+  "options": {
+    "newName": "found"
+  },
+  "spec": [
+    "ECMAScript §13.13 Binary Logical Operators"
+  ],
+  "notes": "The first operand of && is always evaluated, so it can move out; the right operand stays conditional."
+}

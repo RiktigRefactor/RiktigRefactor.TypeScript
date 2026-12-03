@@ -1,0 +1,10 @@
+{
+  "options": {
+    "newName": "fallback"
+  },
+  "refuse": "not-evaluated-once",
+  "spec": [
+    "ECMAScript §13.13 Binary Logical Operators"
+  ],
+  "notes": "The right operand of ?? runs only for null or undefined."
+}

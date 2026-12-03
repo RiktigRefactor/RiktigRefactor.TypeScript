@@ -1,0 +1,10 @@
+{
+  "options": {
+    "target": "pricing.ts"
+  },
+  "refuse": "import-would-change-load-order",
+  "spec": [
+    "ECMAScript §16.2.2 Imports"
+  ],
+  "notes": "main.ts does not import pricing.ts; a new import would make pricing.ts run, changing the log."
+}

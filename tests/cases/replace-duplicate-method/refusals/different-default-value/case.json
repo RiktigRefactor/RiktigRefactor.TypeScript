@@ -1,0 +1,10 @@
+{
+  "options": {
+    "keep": "base"
+  },
+  "spec": [
+    "ECMAScript §15.1 Parameter Lists"
+  ],
+  "notes": "Default values differ, so calls without an argument behave differently.",
+  "refuse": "not-a-duplicate"
+}

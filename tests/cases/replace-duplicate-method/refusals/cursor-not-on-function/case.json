@@ -1,0 +1,10 @@
+{
+  "options": {
+    "keep": "kept"
+  },
+  "spec": [
+    "ECMAScript §15.2 Function Definitions"
+  ],
+  "notes": "The cursor is on a const arrow function, not a function declaration.",
+  "refuse": "not-a-duplicate"
+}

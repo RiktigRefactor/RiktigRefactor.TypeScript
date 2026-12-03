@@ -1,0 +1,8 @@
+{
+  "options": {},
+  "spec": [
+    "ECMAScript §14.7.5 The for-in, for-of, and for-await-of Statements",
+    "TypeScript feature: union types"
+  ],
+  "notes": "A mixed array gives the variable a union annotation."
+}

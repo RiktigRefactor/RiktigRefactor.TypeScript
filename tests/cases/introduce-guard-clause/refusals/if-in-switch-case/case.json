@@ -1,0 +1,9 @@
+{
+  "options": {},
+  "refuse": "no-guard-form",
+  "spec": [
+    "ECMAScript §14.12 The switch Statement",
+    "ECMAScript §14.6 The if Statement"
+  ],
+  "notes": "The if is in a case clause, not directly in a block."
+}

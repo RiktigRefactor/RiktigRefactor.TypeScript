@@ -1,0 +1,10 @@
+{
+  "options": {
+    "newName": "chosen"
+  },
+  "refuse": "not-evaluated-once",
+  "spec": [
+    "ECMAScript §13.14 Conditional Operator ( ? : )"
+  ],
+  "notes": "Only one branch of a conditional runs."
+}

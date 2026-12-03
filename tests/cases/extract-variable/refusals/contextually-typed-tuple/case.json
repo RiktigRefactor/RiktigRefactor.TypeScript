@@ -1,0 +1,10 @@
+{
+  "options": {
+    "newName": "pair"
+  },
+  "refuse": "would-introduce-errors",
+  "spec": [
+    "TypeScript feature: contextual typing"
+  ],
+  "notes": "An array literal in a tuple context would become an array type."
+}

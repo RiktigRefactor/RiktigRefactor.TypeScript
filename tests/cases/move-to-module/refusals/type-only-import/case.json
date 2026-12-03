@@ -1,0 +1,10 @@
+{
+  "options": {
+    "target": "pricing.ts"
+  },
+  "refuse": "import-would-change-load-order",
+  "spec": [
+    "TypeScript feature: type-only imports"
+  ],
+  "notes": "An `import type` can not carry the function."
+}

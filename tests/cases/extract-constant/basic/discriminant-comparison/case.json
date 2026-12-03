@@ -1,0 +1,9 @@
+{
+  "options": {
+    "name": "CIRCLE"
+  },
+  "spec": [
+    "TypeScript feature: narrowing by equality"
+  ],
+  "notes": "Equality against a const of unit type still narrows a discriminated union."
+}

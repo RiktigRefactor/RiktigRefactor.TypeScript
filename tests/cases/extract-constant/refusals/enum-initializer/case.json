@@ -1,0 +1,10 @@
+{
+  "options": {
+    "name": "LIMIT"
+  },
+  "refuse": "literal-position",
+  "spec": [
+    "TypeScript feature: enums"
+  ],
+  "notes": "An enum member initializer."
+}

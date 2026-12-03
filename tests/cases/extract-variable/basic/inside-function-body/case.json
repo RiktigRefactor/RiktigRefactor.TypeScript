@@ -1,0 +1,9 @@
+{
+  "options": {
+    "newName": "result"
+  },
+  "spec": [
+    "ECMAScript §15.2 Function Definitions"
+  ],
+  "notes": "A call in a function body's return statement stays inside that body, so it still runs once per call, not at definition time."
+}

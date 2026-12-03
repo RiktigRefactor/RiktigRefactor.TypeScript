@@ -1,0 +1,10 @@
+{
+  "options": {
+    "name": "LIMIT"
+  },
+  "refuse": "literal-position",
+  "spec": [
+    "ECMAScript §13.3.2 Property Accessors"
+  ],
+  "notes": "obj[\"x\"] is narrowed by name, so the key is not replaced."
+}

@@ -1,0 +1,10 @@
+{
+  "options": {
+    "newName": "loaded"
+  },
+  "spec": [
+    "ECMAScript §15.8 Async Function Definitions",
+    "ECMAScript §13.3 Left-Hand-Side Expressions"
+  ],
+  "notes": "The operand of await is evaluated first, then awaited at the same point."
+}

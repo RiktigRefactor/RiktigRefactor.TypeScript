@@ -1,0 +1,7 @@
+{
+  "options": {},
+  "spec": [
+    "ECMAScript §13.15 Assignment Operators"
+  ],
+  "notes": "The cursor on the target of an assignment statement removes that statement; the other assignment stays."
+}

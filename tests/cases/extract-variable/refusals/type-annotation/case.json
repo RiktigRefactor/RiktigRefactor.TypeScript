@@ -1,0 +1,10 @@
+{
+  "options": {
+    "newName": "part"
+  },
+  "refuse": "invalid-selection",
+  "spec": [
+    "TypeScript feature: type annotations"
+  ],
+  "notes": "A type is not a value."
+}

@@ -1,0 +1,8 @@
+{
+  "options": {},
+  "spec": [
+    "ECMAScript §15.3 Arrow Function Definitions",
+    "ECMAScript §14.3.1 Let and Const Declarations"
+  ],
+  "notes": "Stable constants inline into a nested arrow, since the arrow does not bind this differently for literals."
+}

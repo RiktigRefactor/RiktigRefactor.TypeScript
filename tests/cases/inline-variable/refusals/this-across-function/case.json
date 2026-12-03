@@ -1,0 +1,9 @@
+{
+  "options": {},
+  "refuse": "initializer-not-stable",
+  "spec": [
+    "ECMAScript §13.2.1 The this Keyword",
+    "ECMAScript §15.2 Function Definitions"
+  ],
+  "notes": "this is not stable, and the only use is inside a nested function with its own this, not in the next statement."
+}

@@ -1,0 +1,10 @@
+{
+  "options": {
+    "name": "LIMIT"
+  },
+  "refuse": "not-a-literal",
+  "spec": [
+    "ECMAScript §13.8 Additive Operators"
+  ],
+  "notes": "Not a single literal."
+}

@@ -1,0 +1,10 @@
+{
+  "options": {
+    "target": "pricing.ts"
+  },
+  "refuse": "depends-on-module",
+  "spec": [
+    "ECMAScript §16.2.2 Imports"
+  ],
+  "notes": "The function uses a constant declared in main.ts; moving it would need an import."
+}

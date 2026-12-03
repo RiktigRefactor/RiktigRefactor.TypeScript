@@ -1,0 +1,8 @@
+{
+  "options": {},
+  "refuse": "method-used-as-value",
+  "spec": [
+    "ECMAScript §13.3.6 Function Calls"
+  ],
+  "notes": "The function is passed as a callback, whose calls cannot be updated."
+}

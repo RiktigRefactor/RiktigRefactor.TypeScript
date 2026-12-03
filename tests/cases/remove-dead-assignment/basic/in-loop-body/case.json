@@ -1,0 +1,7 @@
+{
+  "options": {},
+  "spec": [
+    "ECMAScript §14.7.4 The for Statement"
+  ],
+  "notes": "A dead assignment inside a loop body block is removed; the loop still runs."
+}

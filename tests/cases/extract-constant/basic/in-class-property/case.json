@@ -1,0 +1,9 @@
+{
+  "options": {
+    "name": "START"
+  },
+  "spec": [
+    "ECMAScript §15.7.14 Runtime Semantics: ClassDefinitionEvaluation"
+  ],
+  "notes": "A literal in a class field initializer."
+}

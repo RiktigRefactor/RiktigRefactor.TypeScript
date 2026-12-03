@@ -1,0 +1,8 @@
+{
+  "options": {},
+  "refuse": "not-inlinable",
+  "spec": [
+    "ECMAScript §15.3 Arrow Function Definitions"
+  ],
+  "notes": "The arrow function would capture the caller's scope."
+}

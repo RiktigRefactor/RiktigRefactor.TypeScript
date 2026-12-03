@@ -1,0 +1,14 @@
+{
+  "options": {
+    "parameters": [
+      "a",
+      "b"
+    ],
+    "typeName": "Config"
+  },
+  "spec": [
+    "TypeScript feature: declaration merging"
+  ],
+  "notes": "The interface name is already used where it would be declared.",
+  "refuse": "conflicting-declaration"
+}

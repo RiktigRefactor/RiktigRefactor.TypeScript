@@ -1,0 +1,14 @@
+{
+  "options": {
+    "parameters": [
+      "a",
+      "b"
+    ],
+    "typeName": "not valid"
+  },
+  "spec": [
+    "ECMAScript §12.7 Names and Keywords"
+  ],
+  "notes": "The type name is not an identifier.",
+  "refuse": "invalid-identifier"
+}

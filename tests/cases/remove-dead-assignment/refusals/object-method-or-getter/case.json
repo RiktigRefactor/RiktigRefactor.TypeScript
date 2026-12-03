@@ -1,0 +1,8 @@
+{
+  "options": {},
+  "refuse": "value-has-effects",
+  "spec": [
+    "ECMAScript §13.2.5 Object Initializer"
+  ],
+  "notes": "Only plain property assignments are accepted in an object literal; a spread of a getter-bearing object runs getters."
+}

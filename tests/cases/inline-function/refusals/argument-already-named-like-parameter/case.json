@@ -1,0 +1,8 @@
+{
+  "options": {},
+  "refuse": "conflicting-declaration",
+  "spec": [
+    "ECMAScript §14.2.1 Static Semantics: Early Errors"
+  ],
+  "notes": "Over-refusal: the argument is the caller's own variable of the same name, so \"const amount = amount\" is the only issue; the specification would allow using it as it is, but the tool refuses."
+}

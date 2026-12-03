@@ -1,0 +1,7 @@
+{
+  "options": {},
+  "spec": [
+    "ECMAScript §13.15 Assignment Operators"
+  ],
+  "notes": "Every reference besides the cursor is a plain assignment statement, so any one can be deleted."
+}

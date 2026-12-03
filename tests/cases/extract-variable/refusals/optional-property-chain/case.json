@@ -1,0 +1,10 @@
+{
+  "options": {
+    "newName": "key"
+  },
+  "refuse": "not-evaluated-once",
+  "spec": [
+    "ECMAScript §13.3.9 Optional Chains"
+  ],
+  "notes": "An element access inside an optional chain is skipped when the object is nullish."
+}

@@ -1,0 +1,8 @@
+{
+  "options": {},
+  "spec": [
+    "ECMAScript §13.6 Exponentiation Operator",
+    "ECMAScript §13.5 Unary Operators"
+  ],
+  "notes": "-1 ** 2 is a syntax error, so the unary expression needs parentheses."
+}

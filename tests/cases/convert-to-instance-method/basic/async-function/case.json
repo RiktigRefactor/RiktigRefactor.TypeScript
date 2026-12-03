@@ -1,0 +1,10 @@
+{
+  "options": {
+    "receiver": "order"
+  },
+  "spec": [
+    "ECMAScript §15.7 Class Definitions",
+    "ECMAScript §15.8 Async Function Definitions"
+  ],
+  "notes": "The async modifier moves to the method."
+}

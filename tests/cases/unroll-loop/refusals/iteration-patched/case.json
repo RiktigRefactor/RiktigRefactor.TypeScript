@@ -1,0 +1,9 @@
+{
+  "options": {},
+  "refuse": "iteration-may-be-patched",
+  "spec": [
+    "ECMAScript §23.1.5 Array Iterator Objects",
+    "ECMAScript §7.4.1 Iterator Records"
+  ],
+  "notes": "The workspace patches Array.prototype[Symbol.iterator], so the loop would not visit the literal elements."
+}

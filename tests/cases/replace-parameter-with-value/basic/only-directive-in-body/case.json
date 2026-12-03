@@ -1,0 +1,7 @@
+{
+  "options": {},
+  "spec": [
+    "ECMAScript §11.2.1 Directive Prologues and the Use Strict Directive"
+  ],
+  "notes": "The body is only a directive; the declaration goes after it."
+}

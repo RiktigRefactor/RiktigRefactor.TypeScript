@@ -1,0 +1,9 @@
+{
+  "options": {},
+  "refuse": "evaluation-order",
+  "spec": [
+    "ECMAScript §13.15.4 EvaluateStringOrNumericBinaryExpression",
+    "ECMAScript §13.3.8 Argument Lists"
+  ],
+  "notes": "The left operand is evaluated before the call and the arguments would be evaluated before it; the order of effects would change."
+}

@@ -1,0 +1,10 @@
+{
+  "options": {
+    "newName": "kind"
+  },
+  "refuse": "invalid-selection",
+  "spec": [
+    "ECMAScript §13.5.3 The typeof Operator"
+  ],
+  "notes": "typeof of an undeclared name is safe; a variable holding its value would throw."
+}

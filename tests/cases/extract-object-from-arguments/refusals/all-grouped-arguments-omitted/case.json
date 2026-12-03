@@ -1,0 +1,14 @@
+{
+  "options": {
+    "parameters": [
+      "b",
+      "c"
+    ],
+    "typeName": "QuoteLine"
+  },
+  "spec": [
+    "ECMAScript §8.6.3 Runtime Semantics: IteratorBindingInitialization"
+  ],
+  "notes": "A call that passes none of the grouped arguments would need an object the caller never wrote.",
+  "refuse": "not-a-parameter"
+}

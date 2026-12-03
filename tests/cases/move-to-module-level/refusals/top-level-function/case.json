@@ -1,0 +1,8 @@
+{
+  "options": {},
+  "spec": [
+    "ECMAScript §16.2 Modules"
+  ],
+  "notes": "Already module level.",
+  "refuse": "not-a-nested-function"
+}

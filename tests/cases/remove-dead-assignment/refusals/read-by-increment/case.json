@@ -1,0 +1,8 @@
+{
+  "options": {},
+  "refuse": "binding-is-used",
+  "spec": [
+    "ECMAScript §13.4 Update Expressions"
+  ],
+  "notes": "x++ reads the variable."
+}

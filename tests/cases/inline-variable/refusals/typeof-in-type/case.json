@@ -1,0 +1,8 @@
+{
+  "options": {},
+  "refuse": "not-inlinable",
+  "spec": [
+    "TypeScript feature: typeof type queries"
+  ],
+  "notes": "A type query needs a name, not a value."
+}

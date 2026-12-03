@@ -1,0 +1,8 @@
+{
+  "options": {},
+  "refuse": "comment-would-be-lost",
+  "spec": [
+    "ECMAScript §12.4 Comments"
+  ],
+  "notes": "A trailing comment on the declaration line would be deleted."
+}

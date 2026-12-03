@@ -1,0 +1,10 @@
+{
+  "options": {
+    "newName": "offset"
+  },
+  "spec": [
+    "ECMAScript §13.3.6 Function Calls",
+    "ECMAScript §6.2.5 The Reference Record Specification Type"
+  ],
+  "notes": "A parameter that nothing assigns and a literal are stable, so evaluating the call first changes nothing."
+}

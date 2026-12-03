@@ -1,0 +1,7 @@
+{
+  "options": {},
+  "spec": [
+    "ECMAScript §14.6 The if Statement"
+  ],
+  "notes": "Inside an arrow function with a block body."
+}

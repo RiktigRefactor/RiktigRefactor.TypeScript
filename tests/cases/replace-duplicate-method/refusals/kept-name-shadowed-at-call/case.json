@@ -1,0 +1,11 @@
+{
+  "options": {
+    "keep": "kept"
+  },
+  "spec": [
+    "ECMAScript §8.2 Scope Analysis",
+    "ECMAScript §10.2.11 FunctionDeclarationInstantiation"
+  ],
+  "notes": "A local variable named like the kept function would capture the retargeted call. IMPLEMENTATION BUG: the tool succeeds and run() changes from 102 to 200.",
+  "refuse": "binding-would-change"
+}

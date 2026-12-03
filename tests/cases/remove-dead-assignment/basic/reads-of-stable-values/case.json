@@ -1,0 +1,7 @@
+{
+  "options": {},
+  "spec": [
+    "ECMAScript §13.1 Identifier Reference"
+  ],
+  "notes": "Reading a parameter or a const that nothing assigns has no effect."
+}

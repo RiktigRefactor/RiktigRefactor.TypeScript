@@ -1,0 +1,8 @@
+{
+  "options": {},
+  "spec": [
+    "ECMAScript §15.1 Parameter Lists",
+    "ECMAScript §9.1.2.1 GetIdentifierReference"
+  ],
+  "notes": "The cursor is on a use of the parameter in the body."
+}

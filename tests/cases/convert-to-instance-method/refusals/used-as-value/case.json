@@ -1,0 +1,10 @@
+{
+  "refuse": "method-used-as-value",
+  "options": {
+    "receiver": "order"
+  },
+  "spec": [
+    "ECMAScript §15.7 Class Definitions"
+  ],
+  "notes": "The function is passed as a value."
+}

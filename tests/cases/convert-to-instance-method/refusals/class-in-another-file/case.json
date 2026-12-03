@@ -1,0 +1,11 @@
+{
+  "refuse": "not-convertible",
+  "options": {
+    "receiver": "order"
+  },
+  "spec": [
+    "ECMAScript §15.7 Class Definitions",
+    "ECMAScript §16.2 Modules"
+  ],
+  "notes": "The method would have to be added to a class in another file."
+}

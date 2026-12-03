@@ -1,0 +1,10 @@
+{
+  "options": {
+    "keep": "keepMe"
+  },
+  "spec": [
+    "ECMAScript §15.2 Function Definitions",
+    "ECMAScript §16.2 Modules"
+  ],
+  "notes": "Another module has its own function with the duplicate's name; it is untouched."
+}

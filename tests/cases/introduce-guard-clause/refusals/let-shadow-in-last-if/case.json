@@ -1,0 +1,9 @@
+{
+  "options": {},
+  "refuse": "would-introduce-errors",
+  "spec": [
+    "ECMAScript §14.6 The if Statement",
+    "ECMAScript §8.2 Scopes"
+  ],
+  "notes": "Dedenting a let that shadows a parameter into the function body would redeclare it."
+}

@@ -1,0 +1,10 @@
+{
+  "options": {
+    "newName": "fallback"
+  },
+  "refuse": "not-evaluated-once",
+  "spec": [
+    "ECMAScript §15.1 Parameter Lists"
+  ],
+  "notes": "A default value runs per call, only when the argument is missing."
+}

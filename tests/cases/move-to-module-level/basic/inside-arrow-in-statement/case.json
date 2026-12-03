@@ -1,0 +1,7 @@
+{
+  "options": {},
+  "spec": [
+    "ECMAScript §15.3 Arrow Function Definitions"
+  ],
+  "notes": "The top-level statement is a const initialized with an arrow function."
+}

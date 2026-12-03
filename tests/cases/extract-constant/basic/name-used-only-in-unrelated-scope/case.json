@@ -1,0 +1,9 @@
+{
+  "options": {
+    "name": "limit"
+  },
+  "spec": [
+    "ECMAScript §9.1 Environment Records"
+  ],
+  "notes": "A local of the same name in a function that does not contain the selection is not a conflict."
+}

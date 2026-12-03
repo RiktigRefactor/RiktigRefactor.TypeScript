@@ -1,0 +1,8 @@
+{
+  "options": {},
+  "refuse": "conflicting-declaration",
+  "spec": [
+    "ECMAScript §14.2.1 Static Semantics: Early Errors"
+  ],
+  "notes": "A local of the body has the name of a variable the caller already has."
+}

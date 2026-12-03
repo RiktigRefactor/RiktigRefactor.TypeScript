@@ -1,0 +1,14 @@
+{
+  "options": {
+    "parameters": [
+      "value",
+      "other"
+    ],
+    "typeName": "QuoteLine"
+  },
+  "spec": [
+    "TypeScript feature: generics"
+  ],
+  "notes": "A member typed with the function's type parameter cannot be named by a module-level interface.",
+  "refuse": "type-not-nameable"
+}

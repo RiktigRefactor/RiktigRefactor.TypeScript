@@ -1,0 +1,8 @@
+{
+  "options": {},
+  "spec": [
+    "ECMAScript §13.2.4 Array Initializer",
+    "ECMAScript §13.2.5 Object Initializer"
+  ],
+  "notes": "Array and object literals of stable values have no effect."
+}

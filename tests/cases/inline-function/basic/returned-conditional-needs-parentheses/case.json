@@ -1,0 +1,7 @@
+{
+  "options": {},
+  "spec": [
+    "ECMAScript §13.14 Conditional Operator"
+  ],
+  "notes": "A returned conditional used as an operand needs parentheses."
+}

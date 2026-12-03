@@ -1,0 +1,10 @@
+{
+  "options": {
+    "receiver": "order"
+  },
+  "spec": [
+    "ECMAScript §15.7 Class Definitions",
+    "ECMAScript §13.2.5 Object Initializer"
+  ],
+  "notes": "Suspected implementation bug, left failing: the shorthand {order} is not rewritten to {order: this}, so it silently captures the module-level order. The expected output is written by hand."
+}

@@ -1,0 +1,10 @@
+{
+  "options": {
+    "newName": "inner"
+  },
+  "refuse": "not-evaluated-once",
+  "spec": [
+    "ECMAScript §15.3 Arrow Function Definitions"
+  ],
+  "notes": "The arrow body runs zero or many times, not once with its statement."
+}

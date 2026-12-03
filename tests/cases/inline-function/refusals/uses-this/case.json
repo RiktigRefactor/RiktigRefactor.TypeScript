@@ -1,0 +1,8 @@
+{
+  "options": {},
+  "refuse": "not-inlinable",
+  "spec": [
+    "ECMAScript §13.2.1 The this Keyword"
+  ],
+  "notes": "`this` would refer to the caller's receiver."
+}

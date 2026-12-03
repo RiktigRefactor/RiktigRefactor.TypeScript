@@ -1,0 +1,8 @@
+{
+  "options": {},
+  "spec": [
+    "ECMAScript §13.3.9 Optional Chains",
+    "ECMAScript §13.3.2 Property Accessors"
+  ],
+  "notes": "A returned optional chain must not continue into the caller's member access: (o?.p).q throws for undefined, o?.p.q does not."
+}

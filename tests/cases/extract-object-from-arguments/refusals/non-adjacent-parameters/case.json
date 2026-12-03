@@ -1,0 +1,14 @@
+{
+  "options": {
+    "parameters": [
+      "a",
+      "c"
+    ],
+    "typeName": "QuoteLine"
+  },
+  "spec": [
+    "ECMAScript §13.3.6 Function Calls"
+  ],
+  "notes": "Grouping a and c would move b relative to them.",
+  "refuse": "not-a-parameter"
+}

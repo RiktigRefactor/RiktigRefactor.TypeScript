@@ -1,0 +1,10 @@
+{
+  "refuse": "conflicting-declaration",
+  "options": {
+    "receiver": "order"
+  },
+  "spec": [
+    "ECMAScript §15.7 Class Definitions"
+  ],
+  "notes": "The class already has a member with the function's name."
+}

@@ -1,0 +1,8 @@
+{
+  "options": {},
+  "spec": [
+    "ECMAScript §13.3.6 Function Calls",
+    "ECMAScript §16.2 Modules"
+  ],
+  "notes": "The function is exported from one file and called from main.ts; both files are edited."
+}

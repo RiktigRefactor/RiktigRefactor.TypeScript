@@ -1,0 +1,10 @@
+{
+  "options": {
+    "name": "LIMIT"
+  },
+  "refuse": "literal-position",
+  "spec": [
+    "ECMAScript §13.2.5 Object Initializer"
+  ],
+  "notes": "A property name is not an expression."
+}

@@ -1,0 +1,9 @@
+{
+  "options": {},
+  "spec": [
+    "ECMAScript §9.1.2.1 GetIdentifierReference",
+    "ECMAScript §14.2 Block"
+  ],
+  "notes": "Probe name is a global used outside the block; the block-scoped function would capture it, so the tool sees it as already visible.",
+  "refuse": "conflicting-declaration"
+}

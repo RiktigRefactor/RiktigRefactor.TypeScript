@@ -1,0 +1,8 @@
+{
+  "options": {},
+  "refuse": "not-inlinable",
+  "spec": [
+    "ECMAScript §15.1 Parameter Lists"
+  ],
+  "notes": "A parameter is not a const declaration."
+}

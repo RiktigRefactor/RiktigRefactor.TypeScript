@@ -1,0 +1,10 @@
+{
+  "options": {
+    "newName": "part"
+  },
+  "refuse": "invalid-selection",
+  "spec": [
+    "ECMAScript §13.8 Additive Operators"
+  ],
+  "notes": "a + b is not a node of a + b + c; the tree is (a + b) + c, but here the selection is b + c."
+}

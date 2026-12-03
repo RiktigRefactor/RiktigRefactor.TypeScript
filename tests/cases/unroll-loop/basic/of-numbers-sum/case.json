@@ -1,0 +1,8 @@
+{
+  "options": {},
+  "spec": [
+    "ECMAScript §14.7.5 The for-in, for-of, and for-await-of Statements",
+    "ECMAScript §14.3.1 Let and Const Declarations"
+  ],
+  "notes": "Each element becomes a block with its own const."
+}

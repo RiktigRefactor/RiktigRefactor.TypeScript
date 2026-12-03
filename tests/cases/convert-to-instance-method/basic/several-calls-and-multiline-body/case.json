@@ -1,0 +1,10 @@
+{
+  "options": {
+    "receiver": "order"
+  },
+  "spec": [
+    "ECMAScript §15.7 Class Definitions",
+    "ECMAScript §13.2.1 The this Keyword"
+  ],
+  "notes": "The body is re-indented to the class; every call is rewritten."
+}

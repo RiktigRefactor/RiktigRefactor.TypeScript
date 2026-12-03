@@ -1,0 +1,7 @@
+{
+  "options": {},
+  "spec": [
+    "ECMAScript §14.12 The switch Statement"
+  ],
+  "notes": "A statement directly in a case clause can be deleted."
+}

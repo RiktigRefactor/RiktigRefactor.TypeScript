@@ -1,0 +1,8 @@
+{
+  "options": {},
+  "refuse": "not-inlinable",
+  "spec": [
+    "ECMAScript §15.8 Async Function Definitions"
+  ],
+  "notes": "An async function returns a promise."
+}

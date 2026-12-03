@@ -1,0 +1,7 @@
+{
+  "options": {},
+  "spec": [
+    "ECMAScript §16.2 Modules"
+  ],
+  "notes": "The statement is directly in the module body, so the new consts are module-scoped."
+}

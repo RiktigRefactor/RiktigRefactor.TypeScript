@@ -1,0 +1,13 @@
+{
+  "options": {
+    "parameters": [
+      "rest"
+    ],
+    "typeName": "Rest"
+  },
+  "spec": [
+    "ECMAScript §15.1 Parameter Lists (rest parameter)"
+  ],
+  "notes": "A rest parameter is not grouped.",
+  "refuse": "not-a-parameter"
+}

@@ -1,0 +1,10 @@
+{
+  "options": {
+    "newName": "amount"
+  },
+  "refuse": "evaluation-order",
+  "spec": [
+    "ECMAScript §13.15.2 Runtime Semantics: Evaluation"
+  ],
+  "notes": "The target of += is read before the right side runs."
+}

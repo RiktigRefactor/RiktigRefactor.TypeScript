@@ -1,0 +1,8 @@
+{
+  "options": {},
+  "spec": [
+    "ECMAScript §13.3.2 Property Accessors",
+    "ECMAScript §6.2.5 Reference Record"
+  ],
+  "notes": "A property access or object key with the same name does not reference the import."
+}

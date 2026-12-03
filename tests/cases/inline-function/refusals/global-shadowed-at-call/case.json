@@ -1,0 +1,9 @@
+{
+  "options": {},
+  "refuse": "binding-would-change",
+  "spec": [
+    "ECMAScript §9.1.2.1 GetIdentifierReference",
+    "ECMAScript §14.3.1 Let and Const Declarations"
+  ],
+  "notes": "The body reads the module-level rate; at the call a local rate would be read instead."
+}

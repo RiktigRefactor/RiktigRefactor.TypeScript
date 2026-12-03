@@ -1,0 +1,8 @@
+{
+  "options": {},
+  "refuse": "initializer-not-stable",
+  "spec": [
+    "ECMAScript §10.4.4 Arguments Exotic Objects"
+  ],
+  "notes": "arguments is not stable, and the only use is inside a nested function with its own arguments."
+}

@@ -1,0 +1,8 @@
+{
+  "options": {},
+  "refuse": "value-has-effects",
+  "spec": [
+    "ECMAScript §13.1 Identifier Reference"
+  ],
+  "notes": "A variable that is assigned elsewhere may be uninitialized or change, so the read is not stable."
+}

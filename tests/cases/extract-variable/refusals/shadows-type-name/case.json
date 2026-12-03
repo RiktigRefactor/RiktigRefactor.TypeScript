@@ -1,0 +1,10 @@
+{
+  "options": {
+    "newName": "Point"
+  },
+  "refuse": "conflicting-declaration",
+  "spec": [
+    "TypeScript feature: declaration spaces"
+  ],
+  "notes": "A type of that name is declared in the scope; the refusal avoids merging meanings."
+}

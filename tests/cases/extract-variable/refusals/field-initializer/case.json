@@ -1,0 +1,10 @@
+{
+  "options": {
+    "newName": "created"
+  },
+  "refuse": "not-evaluated-once",
+  "spec": [
+    "ECMAScript §15.7 Class Definitions"
+  ],
+  "notes": "A field initializer is not a statement."
+}

@@ -1,0 +1,10 @@
+{
+  "options": {
+    "name": "LIMIT"
+  },
+  "refuse": "literal-position",
+  "spec": [
+    "ECMAScript §14.12 The switch Statement"
+  ],
+  "notes": "A case label would be evaluated at a different time and the name could stop being constant."
+}

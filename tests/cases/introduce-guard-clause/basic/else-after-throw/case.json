@@ -1,0 +1,8 @@
+{
+  "options": {},
+  "spec": [
+    "ECMAScript §14.6 The if Statement",
+    "ECMAScript §14.14 The throw Statement"
+  ],
+  "notes": "A throw ends the if branch, so the else can follow it."
+}

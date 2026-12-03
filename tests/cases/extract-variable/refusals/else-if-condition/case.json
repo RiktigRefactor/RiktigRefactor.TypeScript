@@ -1,0 +1,10 @@
+{
+  "options": {
+    "newName": "second"
+  },
+  "refuse": "not-evaluated-once",
+  "spec": [
+    "ECMAScript §14.6 The if Statement"
+  ],
+  "notes": "No statement can be placed before an else-if condition without changing when it runs."
+}

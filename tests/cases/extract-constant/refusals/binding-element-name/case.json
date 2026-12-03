@@ -1,0 +1,10 @@
+{
+  "options": {
+    "name": "LIMIT"
+  },
+  "refuse": "literal-position",
+  "spec": [
+    "ECMAScript §14.3.3 Destructuring Binding Patterns"
+  ],
+  "notes": "The property name in a destructuring pattern is a name, not an expression. The implementation does not recognize it as a position (it checks only the binding's own name) and only the type check after the edit refuses it."
+}

@@ -1,0 +1,8 @@
+{
+  "options": {},
+  "spec": [
+    "ECMAScript §14.6 The if Statement",
+    "ECMAScript §15.2 Function Definitions"
+  ],
+  "notes": "The else of an if that returns is removed and its statements follow the if."
+}

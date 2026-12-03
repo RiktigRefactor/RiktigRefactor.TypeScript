@@ -1,0 +1,9 @@
+{
+  "options": {
+    "keep": "area"
+  },
+  "spec": [
+    "ECMAScript §12.4 Comments"
+  ],
+  "notes": "Comments inside the bodies and layout differ; the tree is the same."
+}

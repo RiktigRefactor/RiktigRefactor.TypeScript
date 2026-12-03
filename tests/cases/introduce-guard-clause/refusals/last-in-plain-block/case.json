@@ -1,0 +1,9 @@
+{
+  "options": {},
+  "refuse": "no-guard-form",
+  "spec": [
+    "ECMAScript §14.6 The if Statement",
+    "ECMAScript §15.2 Function Definitions"
+  ],
+  "notes": "The if ends a nested if-block, not a function or loop body, so continuing after the block would change flow."
+}

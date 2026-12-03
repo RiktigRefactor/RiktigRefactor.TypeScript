@@ -1,0 +1,8 @@
+{
+  "options": {},
+  "spec": [
+    "ECMAScript §14.7 Iteration Statements",
+    "ECMAScript §14.3.1 Let and Const Declarations"
+  ],
+  "notes": "Each iteration gets fresh const bindings because the block is re-entered."
+}

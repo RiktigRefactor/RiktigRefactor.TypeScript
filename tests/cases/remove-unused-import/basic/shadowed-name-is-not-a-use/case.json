@@ -1,0 +1,7 @@
+{
+  "options": {},
+  "spec": [
+    "ECMAScript §9.1 Environment Records"
+  ],
+  "notes": "A parameter with the same name shadows the import, so the import is unused."
+}

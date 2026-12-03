@@ -1,0 +1,8 @@
+{
+  "options": {},
+  "spec": [
+    "ECMAScript §16.2.2 Imports"
+  ],
+  "notes": "An imported name is already in module scope.",
+  "refuse": "conflicting-declaration"
+}

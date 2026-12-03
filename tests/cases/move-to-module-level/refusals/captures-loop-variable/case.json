@@ -1,0 +1,8 @@
+{
+  "options": {},
+  "spec": [
+    "ECMAScript §14.7.4 The for Statement"
+  ],
+  "notes": "Uses a loop variable of the enclosing block.",
+  "refuse": "captures-variable"
+}

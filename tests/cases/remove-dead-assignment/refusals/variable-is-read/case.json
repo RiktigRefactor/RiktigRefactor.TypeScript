@@ -1,0 +1,8 @@
+{
+  "options": {},
+  "refuse": "binding-is-used",
+  "spec": [
+    "ECMAScript §13.1 Identifier Reference"
+  ],
+  "notes": "The variable is read."
+}

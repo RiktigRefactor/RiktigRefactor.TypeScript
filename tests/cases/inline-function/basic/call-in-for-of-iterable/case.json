@@ -1,0 +1,7 @@
+{
+  "options": {},
+  "spec": [
+    "ECMAScript §14.7.5 The for-in, for-of, and for-await-of Statements"
+  ],
+  "notes": "The iterable of a for-of is evaluated once."
+}

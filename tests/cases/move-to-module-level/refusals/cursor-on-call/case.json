@@ -1,0 +1,8 @@
+{
+  "options": {},
+  "spec": [
+    "ECMAScript §13.3.6 Function Calls"
+  ],
+  "notes": "Cursor is on a use, not the declaration name.",
+  "refuse": "not-a-nested-function"
+}

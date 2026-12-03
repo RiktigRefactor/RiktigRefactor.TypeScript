@@ -1,0 +1,14 @@
+{
+  "options": {
+    "parameters": [
+      "price",
+      "qty"
+    ],
+    "typeName": "QuoteLine"
+  },
+  "spec": [
+    "ECMAScript §16.2 Modules",
+    "ECMAScript §13.3.6 Function Calls"
+  ],
+  "notes": "An exported function gets an exported interface; calls in another file are rewritten."
+}

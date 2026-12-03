@@ -1,0 +1,8 @@
+{
+  "options": {},
+  "spec": [
+    "ECMAScript §15.5 Generator Function Definitions",
+    "ECMAScript §15.8 Async Function Definitions"
+  ],
+  "notes": "Async and generator functions move unchanged."
+}

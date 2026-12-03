@@ -1,0 +1,10 @@
+{
+  "options": {
+    "newName": "second"
+  },
+  "refuse": "evaluation-order",
+  "spec": [
+    "ECMAScript §13.2.4 Array Initializer"
+  ],
+  "notes": "Earlier array elements are evaluated first."
+}

@@ -1,0 +1,8 @@
+{
+  "options": {},
+  "refuse": "not-an-unrollable-loop",
+  "spec": [
+    "ECMAScript §14.7.4 The for Statement"
+  ],
+  "notes": "A loop that never runs is refused, not deleted."
+}

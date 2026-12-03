@@ -1,0 +1,10 @@
+{
+  "options": {
+    "receiver": "order"
+  },
+  "spec": [
+    "ECMAScript §15.7 Class Definitions",
+    "ECMAScript §13.2.5 Object Initializer"
+  ],
+  "notes": "Suspected implementation over-refusal: reading description.order, the property the shorthand {order} declares, is reported as binding-would-change. Left failing."
+}

@@ -1,0 +1,8 @@
+{
+  "options": {},
+  "refuse": "not-inlinable",
+  "spec": [
+    "ECMAScript §14.10 The return Statement"
+  ],
+  "notes": "A function without a final return of a value has no expression to put at the call."
+}

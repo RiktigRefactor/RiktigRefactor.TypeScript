@@ -1,0 +1,8 @@
+{
+  "options": {},
+  "refuse": "value-has-effects",
+  "spec": [
+    "ECMAScript §13.3.6 Function Calls"
+  ],
+  "notes": "The call might have effects."
+}

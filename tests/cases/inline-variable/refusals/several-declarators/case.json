@@ -1,0 +1,8 @@
+{
+  "options": {},
+  "refuse": "not-inlinable",
+  "spec": [
+    "ECMAScript §14.3.1 Let and Const Declarations"
+  ],
+  "notes": "The statement declares two variables."
+}

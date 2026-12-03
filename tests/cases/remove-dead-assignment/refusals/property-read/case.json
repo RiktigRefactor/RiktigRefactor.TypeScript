@@ -1,0 +1,8 @@
+{
+  "options": {},
+  "refuse": "value-has-effects",
+  "spec": [
+    "ECMAScript §13.3.2 Property Accessors"
+  ],
+  "notes": "A property read can run a getter."
+}

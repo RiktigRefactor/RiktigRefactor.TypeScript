@@ -1,0 +1,10 @@
+{
+  "options": {
+    "keep": "inc"
+  },
+  "spec": [
+    "ECMAScript §15.2 Function Definitions"
+  ],
+  "notes": "The bodies differ (+ 1 versus + 2).",
+  "refuse": "not-a-duplicate"
+}

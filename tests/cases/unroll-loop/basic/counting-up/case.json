@@ -1,0 +1,8 @@
+{
+  "options": {},
+  "spec": [
+    "ECMAScript §14.7.4 The for Statement",
+    "ECMAScript §14.3.1 Let and Const Declarations"
+  ],
+  "notes": "Basic i < n loop."
+}

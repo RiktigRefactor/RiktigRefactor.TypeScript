@@ -1,0 +1,10 @@
+{
+  "options": {
+    "target": "pricing.ts"
+  },
+  "refuse": "import-would-change-load-order",
+  "spec": [
+    "TypeScript feature: import elision"
+  ],
+  "notes": "The compiler drops main.ts's import of pricing.ts because only a type uses it; a value use would load pricing.ts."
+}

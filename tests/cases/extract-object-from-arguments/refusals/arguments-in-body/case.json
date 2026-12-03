@@ -1,0 +1,14 @@
+{
+  "options": {
+    "parameters": [
+      "a",
+      "b"
+    ],
+    "typeName": "QuoteLine"
+  },
+  "spec": [
+    "ECMAScript §10.4.4 Arguments Exotic Objects"
+  ],
+  "notes": "The body reads the arguments object, whose contents would change.",
+  "refuse": "arguments-in-body"
+}

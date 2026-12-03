@@ -1,0 +1,10 @@
+{
+  "options": {
+    "keep": "kept"
+  },
+  "spec": [
+    "ECMAScript §12.4 Comments"
+  ],
+  "notes": "The comment above the duplicate would be deleted with it.",
+  "refuse": "comment-would-be-lost"
+}

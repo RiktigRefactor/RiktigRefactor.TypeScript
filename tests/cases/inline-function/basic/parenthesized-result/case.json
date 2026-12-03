@@ -1,0 +1,8 @@
+{
+  "options": {},
+  "spec": [
+    "ECMAScript §13.15 Operator Precedence (Expressions)",
+    "ECMAScript §13.3.6 Function Calls"
+  ],
+  "notes": "A returned sum used as an operand of * needs parentheses."
+}

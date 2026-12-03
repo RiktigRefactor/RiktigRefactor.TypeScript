@@ -1,0 +1,14 @@
+{
+  "options": {
+    "parameters": [
+      "a",
+      "b"
+    ],
+    "typeName": "QuoteLine"
+  },
+  "spec": [
+    "ECMAScript §13.3.6 Function Calls"
+  ],
+  "notes": "A call (type error, but runnable) omits a required grouped argument.",
+  "refuse": "not-a-parameter"
+}

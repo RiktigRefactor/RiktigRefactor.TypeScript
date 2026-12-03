@@ -1,0 +1,10 @@
+{
+  "refuse": "argument-not-same-literal",
+  "options": {
+    "receiver": "order"
+  },
+  "spec": [
+    "ECMAScript §13.3.8.1 Runtime Semantics: ArgumentListEvaluation"
+  ],
+  "notes": "A call that spreads its arguments has no visible receiver argument."
+}

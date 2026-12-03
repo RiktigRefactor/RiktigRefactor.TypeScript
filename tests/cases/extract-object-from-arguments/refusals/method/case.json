@@ -1,0 +1,13 @@
+{
+  "options": {
+    "parameters": [
+      "a"
+    ],
+    "typeName": "QuoteLine"
+  },
+  "spec": [
+    "ECMAScript §15.4 Method Definitions"
+  ],
+  "notes": "Methods are not supported.",
+  "refuse": "not-a-function"
+}

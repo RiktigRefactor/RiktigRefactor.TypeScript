@@ -1,0 +1,9 @@
+{
+  "options": {},
+  "spec": [
+    "ECMAScript §14.6 The if Statement",
+    "ECMAScript §14.9 The break Statement",
+    "ECMAScript §14.8 The continue Statement"
+  ],
+  "notes": "break and continue end the if branch too; the else statements follow it in the loop body."
+}

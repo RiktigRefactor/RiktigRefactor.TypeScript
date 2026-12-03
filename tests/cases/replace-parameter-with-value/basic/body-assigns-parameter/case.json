@@ -1,0 +1,8 @@
+{
+  "options": {},
+  "spec": [
+    "ECMAScript §10.2.11 FunctionDeclarationInstantiation",
+    "ECMAScript §13.15 Assignment Operators"
+  ],
+  "notes": "The body reassigns the parameter, so a mutable local with the same name is declared rather than substituting the value."
+}

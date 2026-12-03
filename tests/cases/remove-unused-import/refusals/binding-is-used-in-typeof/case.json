@@ -1,0 +1,8 @@
+{
+  "options": {},
+  "spec": [
+    "TypeScript feature: typeof type queries"
+  ],
+  "refuse": "binding-is-used",
+  "notes": "Used only through typeof in a type position."
+}

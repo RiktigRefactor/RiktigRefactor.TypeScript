@@ -1,0 +1,10 @@
+{
+  "options": {
+    "newName": "target"
+  },
+  "refuse": "selection-is-reference",
+  "spec": [
+    "ECMAScript §13.5.1 The delete Operator"
+  ],
+  "notes": "delete needs the reference, not its value."
+}

@@ -1,0 +1,7 @@
+{
+  "options": {},
+  "spec": [
+    "ECMAScript §14.3.1 Let and Const Declarations"
+  ],
+  "notes": "A let local declared without a value and assigned in the body is declared again by the inlined copy."
+}

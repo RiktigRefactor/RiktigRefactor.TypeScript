@@ -1,0 +1,8 @@
+{
+  "options": {},
+  "refuse": "not-a-dead-assignment",
+  "spec": [
+    "ECMAScript §14.6 The if Statement"
+  ],
+  "notes": "Deleting the body of an if would change the statement."
+}

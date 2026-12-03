@@ -1,0 +1,9 @@
+{
+  "options": {},
+  "refuse": "initializer-not-stable",
+  "spec": [
+    "ECMAScript §13.3.6 Function Calls",
+    "ECMAScript §14.1 Statement Semantics"
+  ],
+  "notes": "Another statement runs in between and could observe the order."
+}

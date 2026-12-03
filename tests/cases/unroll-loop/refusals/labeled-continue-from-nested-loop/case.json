@@ -1,0 +1,8 @@
+{
+  "options": {},
+  "refuse": "not-an-unrollable-loop",
+  "spec": [
+    "ECMAScript §14.8 The continue Statement"
+  ],
+  "notes": "A labeled loop is not directly in a block, so it is refused."
+}

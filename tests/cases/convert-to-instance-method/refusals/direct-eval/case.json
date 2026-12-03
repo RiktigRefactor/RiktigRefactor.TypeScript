@@ -1,0 +1,10 @@
+{
+  "refuse": "direct-eval",
+  "options": {
+    "receiver": "order"
+  },
+  "spec": [
+    "ECMAScript §19.2.1.1 PerformEval"
+  ],
+  "notes": "eval can see names as text."
+}

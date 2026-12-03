@@ -1,0 +1,7 @@
+{
+  "options": {},
+  "spec": [
+    "ECMAScript §15.7 Class Definitions"
+  ],
+  "notes": "The top-level statement is the class, so the function goes before the class."
+}

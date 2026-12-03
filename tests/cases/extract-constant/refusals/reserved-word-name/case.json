@@ -1,0 +1,10 @@
+{
+  "options": {
+    "name": "class"
+  },
+  "refuse": "invalid-identifier",
+  "spec": [
+    "ECMAScript §13.1 Identifiers"
+  ],
+  "notes": "A reserved word is not usable as a binding name."
+}

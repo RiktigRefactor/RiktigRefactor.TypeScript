@@ -1,0 +1,8 @@
+{
+  "options": {},
+  "spec": [
+    "ECMAScript §13.3.6 Function Calls",
+    "ECMAScript §14.3.1 Let and Const Declarations"
+  ],
+  "notes": "A call is inlined into the single use in the statement right after, so it still runs once and in the same order."
+}

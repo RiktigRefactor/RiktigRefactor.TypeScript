@@ -1,0 +1,10 @@
+{
+  "options": {
+    "newName": "Math"
+  },
+  "refuse": "conflicting-declaration",
+  "spec": [
+    "ECMAScript §19 Global Object"
+  ],
+  "notes": "The new name would hide the global Math that the block uses."
+}

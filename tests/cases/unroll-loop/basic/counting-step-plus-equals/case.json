@@ -1,0 +1,7 @@
+{
+  "options": {},
+  "spec": [
+    "ECMAScript §14.7.4 The for Statement"
+  ],
+  "notes": "i += 3 steps."
+}

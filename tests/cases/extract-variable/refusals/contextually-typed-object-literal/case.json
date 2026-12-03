@@ -1,0 +1,11 @@
+{
+  "options": {
+    "newName": "shape"
+  },
+  "refuse": "would-introduce-errors",
+  "spec": [
+    "TypeScript feature: contextual typing",
+    "TypeScript feature: literal widening"
+  ],
+  "notes": "The literal is typed \"a\" by its context; a const would widen it to string."
+}

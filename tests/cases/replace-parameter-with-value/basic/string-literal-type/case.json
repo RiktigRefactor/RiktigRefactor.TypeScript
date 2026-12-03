@@ -1,0 +1,7 @@
+{
+  "options": {},
+  "spec": [
+    "TypeScript feature: literal types"
+  ],
+  "notes": "The annotation is a literal type; the local keeps it so uses still type-check."
+}

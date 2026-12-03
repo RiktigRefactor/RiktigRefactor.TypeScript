@@ -1,0 +1,10 @@
+{
+  "options": {
+    "keep": "factorial"
+  },
+  "spec": [
+    "ECMAScript §15.2 Function Definitions",
+    "ECMAScript §13.3.6 Function Calls"
+  ],
+  "notes": "Self-recursion counts as the same: each calls itself by its own name."
+}

@@ -1,0 +1,10 @@
+{
+  "options": {
+    "newName": "body"
+  },
+  "refuse": "not-evaluated-once",
+  "spec": [
+    "ECMAScript §14.6 The if Statement"
+  ],
+  "notes": "An unbraced body has no statement list to put the new statement in."
+}

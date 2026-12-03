@@ -1,0 +1,14 @@
+{
+  "options": {
+    "parameters": [
+      "a",
+      "b"
+    ],
+    "typeName": "Pair"
+  },
+  "spec": [
+    "ECMAScript §13.3.6 Function Calls",
+    "ECMAScript §15.2 Function Definitions"
+  ],
+  "notes": "The cursor may be on a reference to the function instead of its declaration."
+}

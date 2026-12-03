@@ -1,0 +1,7 @@
+{
+  "options": {},
+  "spec": [
+    "ECMAScript §13.3.6 Function Calls"
+  ],
+  "notes": "Every call passes the same literal, so all are updated."
+}

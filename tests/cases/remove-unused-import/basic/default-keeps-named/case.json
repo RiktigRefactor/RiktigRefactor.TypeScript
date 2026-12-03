@@ -1,0 +1,8 @@
+{
+  "options": {},
+  "spec": [
+    "ECMAScript §16.2.2 Imports",
+    "TypeScript feature: import elision"
+  ],
+  "notes": "Removing the default binding keeps the named bindings."
+}

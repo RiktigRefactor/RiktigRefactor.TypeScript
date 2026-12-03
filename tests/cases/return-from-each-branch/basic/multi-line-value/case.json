@@ -1,0 +1,7 @@
+{
+  "options": {},
+  "spec": [
+    "ECMAScript §14.10 The return Statement"
+  ],
+  "notes": "A value that spans lines is kept as it is."
+}

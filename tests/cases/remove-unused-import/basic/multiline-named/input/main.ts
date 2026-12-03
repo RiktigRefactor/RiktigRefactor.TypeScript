@@ -1,0 +1,7 @@
+import {
+    value,
+    /*|*/other,
+} from "./lib";
+
+const total = value + 2;
+if (total !== 42) throw new Error(String(total));

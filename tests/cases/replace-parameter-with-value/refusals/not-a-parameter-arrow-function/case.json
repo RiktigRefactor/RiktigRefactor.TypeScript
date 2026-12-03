@@ -1,0 +1,8 @@
+{
+  "options": {},
+  "refuse": "not-a-parameter",
+  "spec": [
+    "ECMAScript §15.3 Arrow Function Definitions"
+  ],
+  "notes": "Only parameters of function declarations are supported."
+}

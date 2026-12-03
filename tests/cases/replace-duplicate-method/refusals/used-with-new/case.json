@@ -1,0 +1,10 @@
+{
+  "options": {
+    "keep": "Box"
+  },
+  "spec": [
+    "ECMAScript §13.3.5 The new Operator"
+  ],
+  "notes": "new on a function is not a plain call.",
+  "refuse": "method-used-as-value"
+}

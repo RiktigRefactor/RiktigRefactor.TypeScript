@@ -1,0 +1,8 @@
+{
+  "options": {},
+  "refuse": "not-evaluated-once",
+  "spec": [
+    "ECMAScript §13.13 Binary Logical Operators"
+  ],
+  "notes": "The right operand of && may not run."
+}

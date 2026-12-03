@@ -1,0 +1,8 @@
+{
+  "options": {},
+  "spec": [
+    "ECMAScript §15.1 Parameter Lists",
+    "ECMAScript §13.3.6 Function Calls"
+  ],
+  "notes": "The first of several parameters: the argument after it moves up."
+}

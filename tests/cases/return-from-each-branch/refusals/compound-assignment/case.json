@@ -1,0 +1,8 @@
+{
+  "options": {},
+  "refuse": "not-a-branch-assignment",
+  "spec": [
+    "ECMAScript §13.15 Assignment Operators"
+  ],
+  "notes": "A branch ending in += is not a plain assignment."
+}

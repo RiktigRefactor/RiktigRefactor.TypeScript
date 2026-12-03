@@ -1,0 +1,8 @@
+{
+  "options": {},
+  "refuse": "method-used-as-value",
+  "spec": [
+    "ECMAScript §16.2.3 Exports"
+  ],
+  "notes": "Another file imports the function and passes it as a value."
+}

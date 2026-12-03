@@ -1,0 +1,8 @@
+{
+  "options": {},
+  "refuse": "not-a-parameter",
+  "spec": [
+    "ECMAScript §15.4 Method Definitions"
+  ],
+  "notes": "A method parameter: calls through objects cannot all be found."
+}

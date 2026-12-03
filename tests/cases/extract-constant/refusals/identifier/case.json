@@ -1,0 +1,10 @@
+{
+  "options": {
+    "name": "LIMIT"
+  },
+  "refuse": "not-a-literal",
+  "spec": [
+    "ECMAScript §13.1 Identifiers"
+  ],
+  "notes": "A variable read is not a literal."
+}

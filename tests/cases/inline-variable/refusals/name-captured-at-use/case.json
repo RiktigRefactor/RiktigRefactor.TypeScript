@@ -1,0 +1,9 @@
+{
+  "options": {},
+  "refuse": "binding-would-change",
+  "spec": [
+    "ECMAScript §9.1 Environment Records",
+    "ECMAScript §14.3.1 Let and Const Declarations"
+  ],
+  "notes": "At the use, offset names a different variable than in the initializer."
+}

@@ -1,0 +1,10 @@
+{
+  "options": {
+    "name": "Size"
+  },
+  "refuse": "conflicting-declaration",
+  "spec": [
+    "TypeScript feature: declaration spaces"
+  ],
+  "notes": "A type of the same name exists; the new value would merge with it in confusing ways."
+}

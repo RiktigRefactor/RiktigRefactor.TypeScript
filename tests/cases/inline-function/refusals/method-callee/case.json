@@ -1,0 +1,8 @@
+{
+  "options": {},
+  "refuse": "not-inlinable",
+  "spec": [
+    "ECMAScript §15.4 Method Definitions"
+  ],
+  "notes": "A method is not a function declaration."
+}

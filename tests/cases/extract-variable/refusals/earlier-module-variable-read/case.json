@@ -1,0 +1,11 @@
+{
+  "options": {
+    "newName": "change"
+  },
+  "refuse": "evaluation-order",
+  "spec": [
+    "ECMAScript §13.8 Additive Operators",
+    "ECMAScript §9.1 Environment Records"
+  ],
+  "notes": "A module-level let read before the selection is assigned by the selection."
+}

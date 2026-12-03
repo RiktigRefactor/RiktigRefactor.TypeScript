@@ -1,0 +1,7 @@
+{
+  "options": {},
+  "spec": [
+    "ECMAScript §14.3.1 Let and Const Declarations"
+  ],
+  "notes": "The cursor may be on a use instead of the declaration."
+}

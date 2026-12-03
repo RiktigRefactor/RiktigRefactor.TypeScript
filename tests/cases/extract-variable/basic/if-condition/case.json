@@ -1,0 +1,9 @@
+{
+  "options": {
+    "newName": "count"
+  },
+  "spec": [
+    "ECMAScript §14.6.2 Runtime Semantics: Evaluation (if statement)"
+  ],
+  "notes": "The first if statement's condition is evaluated once, before the statement."
+}

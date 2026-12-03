@@ -1,0 +1,10 @@
+{
+  "options": {
+    "newName": "subtotal"
+  },
+  "spec": [
+    "ECMAScript §13.7 Multiplicative Operators",
+    "ECMAScript §14.1 Statement Semantics"
+  ],
+  "notes": "The example from the specification: a subexpression becomes a const before its return statement."
+}

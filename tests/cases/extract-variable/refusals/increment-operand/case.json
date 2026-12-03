@@ -1,0 +1,10 @@
+{
+  "options": {
+    "newName": "target"
+  },
+  "refuse": "selection-is-reference",
+  "spec": [
+    "ECMAScript §13.4 Update Expressions"
+  ],
+  "notes": "The operand of ++ is a reference."
+}

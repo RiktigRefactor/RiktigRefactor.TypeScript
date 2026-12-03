@@ -1,0 +1,10 @@
+{
+  "options": {
+    "receiver": "order"
+  },
+  "spec": [
+    "ECMAScript §15.7 Class Definitions",
+    "ECMAScript §13.2.1 The this Keyword"
+  ],
+  "notes": "The example from the specification; the receiver argument becomes the receiver of the call."
+}

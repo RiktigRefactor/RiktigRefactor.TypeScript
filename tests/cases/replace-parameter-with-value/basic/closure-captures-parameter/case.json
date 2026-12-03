@@ -1,0 +1,7 @@
+{
+  "options": {},
+  "spec": [
+    "ECMAScript §10.2 ECMAScript Function Objects"
+  ],
+  "notes": "A closure captures the parameter; it captures the new local equally."
+}

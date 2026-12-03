@@ -1,0 +1,10 @@
+{
+  "options": {
+    "name": "imported"
+  },
+  "refuse": "conflicting-declaration",
+  "spec": [
+    "ECMAScript §16.2.1 Module Semantics"
+  ],
+  "notes": "An import already binds the name. The implementation's scope check misses import aliases (they are not Value, Type or Namespace symbols), so only the post-edit type check refuses."
+}

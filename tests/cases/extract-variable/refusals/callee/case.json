@@ -1,0 +1,10 @@
+{
+  "options": {
+    "newName": "fn"
+  },
+  "refuse": "selection-is-reference",
+  "spec": [
+    "ECMAScript §13.3.6.1 Runtime Semantics: Evaluation (call)"
+  ],
+  "notes": "Calling the extracted value would supply a different this."
+}

@@ -1,0 +1,8 @@
+{
+  "options": {},
+  "refuse": "not-evaluated-once",
+  "spec": [
+    "ECMAScript §15.2 Function Definitions"
+  ],
+  "notes": "The use runs when the function is called, not now."
+}

@@ -1,0 +1,10 @@
+{
+  "refuse": "comment-would-be-lost",
+  "options": {
+    "receiver": "order"
+  },
+  "spec": [
+    "ECMAScript §15.7 Class Definitions"
+  ],
+  "notes": "A comment on the receiver parameter would be deleted."
+}

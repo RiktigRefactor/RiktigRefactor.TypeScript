@@ -1,0 +1,8 @@
+{
+  "options": {},
+  "refuse": "not-evaluated-once",
+  "spec": [
+    "ECMAScript §15.3 Arrow Function Definitions"
+  ],
+  "notes": "An arrow function's expression body has no statement to put the consts in front of."
+}

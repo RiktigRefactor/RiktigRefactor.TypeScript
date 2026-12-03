@@ -1,0 +1,8 @@
+{
+  "options": {},
+  "refuse": "not-a-parameter",
+  "spec": [
+    "ECMAScript §15.1 Parameter Lists"
+  ],
+  "notes": "A later parameter default reads this parameter, which would no longer be bound there."
+}

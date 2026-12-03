@@ -1,0 +1,8 @@
+{
+  "options": {},
+  "refuse": "not-a-branch-assignment",
+  "spec": [
+    "ECMAScript §13.2.1 Parenthesized Expression"
+  ],
+  "notes": "Over-refusal probe: (v) = 1 is a plain assignment but the target is a ParenthesizedExpression."
+}

@@ -1,0 +1,8 @@
+{
+  "options": {},
+  "refuse": "conflicting-declaration",
+  "spec": [
+    "ECMAScript §9.1.2.1 GetIdentifierReference"
+  ],
+  "notes": "A parameter named like a module-level variable would shadow it for the rest of the caller's block."
+}

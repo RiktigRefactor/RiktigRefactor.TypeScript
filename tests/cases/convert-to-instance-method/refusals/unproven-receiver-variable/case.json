@@ -1,0 +1,10 @@
+{
+  "refuse": "receiver-may-be-null",
+  "options": {
+    "receiver": "order"
+  },
+  "spec": [
+    "ECMAScript §13.3.6 Function Calls"
+  ],
+  "notes": "A parameter may be undefined at runtime, so it is not provably non-null."
+}

@@ -1,0 +1,10 @@
+{
+  "refuse": "not-convertible",
+  "options": {
+    "receiver": "order"
+  },
+  "spec": [
+    "ECMAScript §13.2.1 The this Keyword"
+  ],
+  "notes": "this in the body would mean the receiver after the change."
+}

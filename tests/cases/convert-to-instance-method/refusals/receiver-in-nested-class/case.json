@@ -1,0 +1,10 @@
+{
+  "refuse": "not-convertible",
+  "options": {
+    "receiver": "order"
+  },
+  "spec": [
+    "ECMAScript §13.2.1 The this Keyword"
+  ],
+  "notes": "A class expression in the body has its own this."
+}

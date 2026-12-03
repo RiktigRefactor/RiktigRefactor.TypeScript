@@ -1,0 +1,8 @@
+{
+  "options": {},
+  "refuse": "not-inlinable",
+  "spec": [
+    "ECMAScript §15.5 Generator Function Definitions"
+  ],
+  "notes": "A generator function returns an iterator, not its returned value."
+}

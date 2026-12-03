@@ -1,0 +1,10 @@
+{
+  "options": {
+    "newName": "amount"
+  },
+  "refuse": "evaluation-order",
+  "spec": [
+    "ECMAScript §13.15.2 Runtime Semantics: Evaluation"
+  ],
+  "notes": "A compound assignment reads its local target before the right side; the variable is written, so it is not stable."
+}

@@ -1,0 +1,10 @@
+{
+  "options": {
+    "newName": "2fast"
+  },
+  "refuse": "invalid-identifier",
+  "spec": [
+    "ECMAScript §12.7 Names and Keywords"
+  ],
+  "notes": "An identifier cannot start with a digit."
+}

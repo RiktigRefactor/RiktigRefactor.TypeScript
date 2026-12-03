@@ -1,0 +1,8 @@
+{
+  "options": {},
+  "refuse": "binding-is-used",
+  "spec": [
+    "ECMAScript §14.3.1 Let and Const Declarations"
+  ],
+  "notes": "Deleting the declaration would leave the later assignment with no variable."
+}

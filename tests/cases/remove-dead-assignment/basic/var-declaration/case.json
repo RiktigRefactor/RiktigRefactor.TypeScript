@@ -1,0 +1,7 @@
+{
+  "options": {},
+  "spec": [
+    "ECMAScript §14.3.2 Variable Statement"
+  ],
+  "notes": "A var that is never read is dead too."
+}

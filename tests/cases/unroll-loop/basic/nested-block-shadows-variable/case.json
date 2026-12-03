@@ -1,0 +1,8 @@
+{
+  "options": {},
+  "spec": [
+    "ECMAScript §14.7.4 The for Statement",
+    "ECMAScript §14.2 Block"
+  ],
+  "notes": "A same-named const in a nested block is a different binding and stays valid inside the copy block."
+}

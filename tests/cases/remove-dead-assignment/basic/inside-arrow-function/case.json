@@ -1,0 +1,7 @@
+{
+  "options": {},
+  "spec": [
+    "ECMAScript §10.2 ECMAScript Function Objects"
+  ],
+  "notes": "The variable is local to an arrow function."
+}

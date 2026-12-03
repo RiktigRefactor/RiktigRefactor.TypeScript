@@ -1,0 +1,9 @@
+{
+  "options": {
+    "newName": "parsed"
+  },
+  "spec": [
+    "ECMAScript §14.15 The try Statement"
+  ],
+  "notes": "The new const stays inside the try block, so the exception still reaches the same handler."
+}

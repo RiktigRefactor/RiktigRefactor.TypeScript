@@ -1,0 +1,10 @@
+{
+  "options": {
+    "receiver": "order"
+  },
+  "spec": [
+    "ECMAScript §15.7 Class Definitions",
+    "ECMAScript §13.2.1 The this Keyword"
+  ],
+  "notes": "An arrow function in the body keeps this, so the receiver can be used inside it."
+}

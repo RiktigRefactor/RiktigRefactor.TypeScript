@@ -1,0 +1,8 @@
+{
+  "options": {},
+  "spec": [
+    "ECMAScript §19.2.1.1 PerformEval"
+  ],
+  "notes": "A direct eval could look up names as text.",
+  "refuse": "direct-eval"
+}

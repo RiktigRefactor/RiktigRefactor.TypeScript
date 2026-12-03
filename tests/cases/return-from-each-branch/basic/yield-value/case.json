@@ -1,0 +1,8 @@
+{
+  "options": {},
+  "spec": [
+    "ECMAScript §15.5 Generator Function Definitions",
+    "ECMAScript §15.5.5 Runtime Semantics: Evaluation (YieldExpression)"
+  ],
+  "notes": "A yield value needs parentheses after return, as the specification page requires."
+}

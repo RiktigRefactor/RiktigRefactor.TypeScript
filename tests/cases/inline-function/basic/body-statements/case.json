@@ -1,0 +1,8 @@
+{
+  "options": {},
+  "spec": [
+    "ECMAScript §14.3.1 Let and Const Declarations",
+    "ECMAScript §14.5 Expression Statement"
+  ],
+  "notes": "const, let, and expression statements before the return are copied, re-indented."
+}

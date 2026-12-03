@@ -1,0 +1,8 @@
+{
+  "options": {},
+  "refuse": "not-a-dead-assignment",
+  "spec": [
+    "ECMAScript §13.15 Assignment Operators"
+  ],
+  "notes": "x += 1 reads x, and is not a plain assignment."
+}

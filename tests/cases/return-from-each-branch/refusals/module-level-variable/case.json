@@ -1,0 +1,8 @@
+{
+  "options": {},
+  "refuse": "variable-may-be-observed",
+  "spec": [
+    "ECMAScript §9.1 Environment Records"
+  ],
+  "notes": "The variable is not local to the function that contains the if."
+}

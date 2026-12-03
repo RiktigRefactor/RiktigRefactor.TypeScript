@@ -1,0 +1,8 @@
+{
+  "options": {},
+  "spec": [
+    "ECMAScript §15.2 Function Definitions",
+    "TypeScript feature: generics"
+  ],
+  "notes": "Own parameters, locals, inner functions and type parameters are not captures."
+}

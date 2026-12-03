@@ -1,0 +1,8 @@
+{
+  "options": {},
+  "refuse": "not-inlinable",
+  "spec": [
+    "TypeScript feature: generics"
+  ],
+  "notes": "A type parameter would have to be inlined too."
+}

@@ -1,0 +1,9 @@
+{
+  "options": {
+    "newName": "isReady"
+  },
+  "spec": [
+    "ECMAScript §13.14 Conditional Operator ( ? : )"
+  ],
+  "notes": "Only the condition of a conditional expression always runs, so it can move out."
+}

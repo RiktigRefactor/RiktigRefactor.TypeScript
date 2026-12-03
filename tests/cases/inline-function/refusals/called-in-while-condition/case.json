@@ -1,0 +1,8 @@
+{
+  "options": {},
+  "refuse": "not-evaluated-once",
+  "spec": [
+    "ECMAScript §14.7.3 The while Statement"
+  ],
+  "notes": "A while condition is evaluated again on each iteration."
+}

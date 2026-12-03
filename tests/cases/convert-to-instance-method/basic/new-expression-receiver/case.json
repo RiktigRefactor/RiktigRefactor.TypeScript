@@ -1,0 +1,10 @@
+{
+  "options": {
+    "receiver": "order"
+  },
+  "spec": [
+    "ECMAScript §15.7 Class Definitions",
+    "ECMAScript §13.3.5 The new Operator"
+  ],
+  "notes": "A new expression with arguments needs no parentheses as a receiver."
+}

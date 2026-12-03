@@ -1,0 +1,8 @@
+{
+  "options": {},
+  "refuse": "comment-would-be-lost",
+  "spec": [
+    "ECMAScript §14.7.4 The for Statement"
+  ],
+  "notes": "A comment after the opening brace would be deleted."
+}

@@ -1,0 +1,11 @@
+{
+  "options": {
+    "newName": "class"
+  },
+  "refuse": "invalid-identifier",
+  "spec": [
+    "ECMAScript §13.1 Identifiers",
+    "ECMAScript §12.7.2 Keywords and Reserved Words"
+  ],
+  "notes": "A keyword is not a valid variable name."
+}

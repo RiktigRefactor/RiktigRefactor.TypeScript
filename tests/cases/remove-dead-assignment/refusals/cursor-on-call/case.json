@@ -1,0 +1,8 @@
+{
+  "options": {},
+  "refuse": "not-a-dead-assignment",
+  "spec": [
+    "ECMAScript §13.3.6 Function Calls"
+  ],
+  "notes": "The cursor is not on a variable."
+}

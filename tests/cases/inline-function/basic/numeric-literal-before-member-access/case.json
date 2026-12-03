@@ -1,0 +1,8 @@
+{
+  "options": {},
+  "spec": [
+    "ECMAScript §12.9.3 Numeric Literals",
+    "ECMAScript §13.3 Left-Hand-Side Expressions"
+  ],
+  "notes": "A returned integer literal followed by .toFixed is parenthesized, so the dot is not read as a decimal point."
+}

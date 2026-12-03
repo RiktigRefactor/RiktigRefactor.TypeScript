@@ -1,0 +1,10 @@
+{
+  "options": {
+    "newName": "target"
+  },
+  "refuse": "selection-is-reference",
+  "spec": [
+    "ECMAScript §13.15 Assignment Operators"
+  ],
+  "notes": "The selection is the target of an assignment, not a value."
+}

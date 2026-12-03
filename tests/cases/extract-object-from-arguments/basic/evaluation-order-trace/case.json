@@ -1,0 +1,14 @@
+{
+  "options": {
+    "parameters": [
+      "first",
+      "second"
+    ],
+    "typeName": "QuoteLine"
+  },
+  "spec": [
+    "ECMAScript §13.2.5.5 Runtime Semantics: Evaluation (object initializer property order)",
+    "ECMAScript §13.3.6 Function Calls"
+  ],
+  "notes": "Argument side effects keep their order because object literal properties evaluate left to right."
+}

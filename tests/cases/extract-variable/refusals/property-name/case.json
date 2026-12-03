@@ -1,0 +1,10 @@
+{
+  "options": {
+    "newName": "part"
+  },
+  "refuse": "invalid-selection",
+  "spec": [
+    "ECMAScript §13.3.2 Property Accessors"
+  ],
+  "notes": "The name after the dot is not an expression."
+}

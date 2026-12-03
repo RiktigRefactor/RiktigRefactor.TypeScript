@@ -1,0 +1,7 @@
+{
+  "options": {},
+  "spec": [
+    "ECMAScript §14.2 Block"
+  ],
+  "notes": "Neighbouring statements and blank lines are untouched."
+}

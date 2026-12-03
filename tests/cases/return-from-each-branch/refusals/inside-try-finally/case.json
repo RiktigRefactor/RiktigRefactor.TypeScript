@@ -1,0 +1,8 @@
+{
+  "options": {},
+  "refuse": "variable-may-be-observed",
+  "spec": [
+    "ECMAScript §14.15 The try Statement"
+  ],
+  "notes": "The finally block reads the variable after the return value was computed."
+}

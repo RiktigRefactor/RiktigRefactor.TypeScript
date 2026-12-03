@@ -1,0 +1,11 @@
+{
+  "options": {
+    "newName": "change"
+  },
+  "refuse": "evaluation-order",
+  "spec": [
+    "ECMAScript §13.8 Additive Operators",
+    "ECMAScript §13.3.2 Property Accessors"
+  ],
+  "notes": "The field is read before the call that changes it."
+}

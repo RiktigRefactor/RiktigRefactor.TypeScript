@@ -1,0 +1,7 @@
+{
+  "options": {},
+  "spec": [
+    "ECMAScript §14.6 The if Statement"
+  ],
+  "notes": "The condition of an if is evaluated exactly once, before anything else in the statement."
+}

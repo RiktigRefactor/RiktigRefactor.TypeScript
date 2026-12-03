@@ -1,0 +1,11 @@
+{
+  "options": {
+    "newName": "callback"
+  },
+  "refuse": "would-introduce-errors",
+  "spec": [
+    "TypeScript feature: contextual typing",
+    "ECMAScript §15.3 Arrow Function Definitions"
+  ],
+  "notes": "The arrow's parameter type comes from its context; alone it would be implicitly any."
+}

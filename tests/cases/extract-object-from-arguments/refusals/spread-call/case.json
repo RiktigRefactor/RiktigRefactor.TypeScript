@@ -1,0 +1,14 @@
+{
+  "options": {
+    "parameters": [
+      "a",
+      "b"
+    ],
+    "typeName": "QuoteLine"
+  },
+  "spec": [
+    "ECMAScript §13.3.8 Argument Lists (spread)"
+  ],
+  "notes": "A spread argument hides which value goes to which parameter.",
+  "refuse": "argument-not-same-literal"
+}

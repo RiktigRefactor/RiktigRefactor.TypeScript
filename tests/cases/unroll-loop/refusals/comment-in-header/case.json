@@ -1,0 +1,8 @@
+{
+  "options": {},
+  "refuse": "comment-would-be-lost",
+  "spec": [
+    "ECMAScript §14.7.4 The for Statement"
+  ],
+  "notes": "The header would be deleted along with its comment."
+}

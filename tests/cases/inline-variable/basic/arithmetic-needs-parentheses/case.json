@@ -1,0 +1,8 @@
+{
+  "options": {},
+  "spec": [
+    "ECMAScript §13.15 Binary Operators",
+    "ECMAScript §13.7 Multiplicative Operators"
+  ],
+  "notes": "The sum must be parenthesized where it becomes an operand of a multiplication."
+}

@@ -1,0 +1,9 @@
+{
+  "options": {
+    "keep": "one"
+  },
+  "spec": [
+    "ECMAScript §13.3.9 Optional Chains"
+  ],
+  "notes": "An optional call of the duplicate is still a call and is retargeted."
+}

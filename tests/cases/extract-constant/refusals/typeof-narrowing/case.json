@@ -1,0 +1,10 @@
+{
+  "options": {
+    "name": "LIMIT"
+  },
+  "refuse": "would-introduce-errors",
+  "spec": [
+    "TypeScript feature: narrowing by typeof"
+  ],
+  "notes": "typeof x === \"string\" narrows only against a literal; with a name the result no longer type-checks, so the post-edit type check refuses."
+}

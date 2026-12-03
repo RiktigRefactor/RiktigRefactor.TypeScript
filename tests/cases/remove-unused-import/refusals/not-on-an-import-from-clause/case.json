@@ -1,0 +1,9 @@
+{
+  "options": {},
+  "spec": [
+    "ECMAScript §16.2.2 Imports",
+    "TypeScript feature: import elision"
+  ],
+  "refuse": "not-an-import",
+  "notes": "The cursor is on the imported name of a specifier with an alias, not the binding."
+}

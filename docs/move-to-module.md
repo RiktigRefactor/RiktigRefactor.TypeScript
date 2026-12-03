@@ -1,0 +1,36 @@
+# Move to module
+
+Move to module moves a top-level function (`--target src/pricing.ts`) to the end of another module, which exports it, and adds it to the function's file's existing import of that module.
+It is a narrow version of the specification's [Move static member](https://github.com/RiktigRefactor/riktigrefactor.spec/blob/main/refactorings/move-static-member.md).
+Creating the target, and updating other files that use the function, are not supported yet.
+
+## Imports
+
+The function's file must already import the target, so the move adds no import and no module starts or stops running.
+It refuses when:
+
+- the function's file has no import of the target;
+- the target imports the function's file, which would make a cycle in which load order could matter;
+- the import is `import type`, or the compiler would drop it because only types use its names (the function would make the target load);
+- the import is a namespace import (`import * as pricing`), which cannot hold another name.
+
+A side-effect import (`import "./pricing.js"`) becomes `import { name } from "./pricing.js"`, and a default import gains `, { name }`.
+
+## What is refused
+
+See [refusal-codes.md](../refusal-codes.md) for the codes.
+
+- The cursor is not on the name of a top-level function declaration, or it is exported, ambient, overloaded, or used in another file (`not-movable`).
+- The target does not exist in the workspace or is the function's own file (`target-not-found`), or is not a module (`not-a-module`).
+- The target already declares or can see the function's name (`conflicting-declaration`).
+- The function names anything but globals and its own declarations (`depends-on-module`), or a global it names would mean something else in the target (`binding-would-change`).
+- A file calls `eval` directly (`direct-eval`).
+- The result would not compile, or a name would mean something else (`would-introduce-errors`, `binding-would-change`).
+
+## Command
+
+```shell
+riktig-ts move-to-module --workspace tsconfig.json --file src/foo.ts --at 12:10 --target src/pricing.ts
+```
+
+See [the command line](command-line.md) for the options every command accepts.

@@ -1,0 +1,10 @@
+{
+  "options": {
+    "name": "LIMIT"
+  },
+  "refuse": "conflicting-declaration",
+  "spec": [
+    "ECMAScript §9.1 Environment Records"
+  ],
+  "notes": "A local variable at the site would shadow the new constant."
+}

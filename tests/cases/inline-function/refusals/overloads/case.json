@@ -1,0 +1,8 @@
+{
+  "options": {},
+  "refuse": "not-inlinable",
+  "spec": [
+    "TypeScript feature: function overloads"
+  ],
+  "notes": "Several declarations share the name."
+}

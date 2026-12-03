@@ -1,0 +1,9 @@
+{
+  "options": {
+    "name": "GREETING"
+  },
+  "spec": [
+    "ECMAScript §13.2.4 Literals"
+  ],
+  "notes": "A string literal."
+}

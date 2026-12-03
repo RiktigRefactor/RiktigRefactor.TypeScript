@@ -1,0 +1,8 @@
+{
+  "options": {},
+  "spec": [
+    "ECMAScript §13.3.6 Function Calls"
+  ],
+  "refuse": "binding-is-used",
+  "notes": "The binding is called."
+}

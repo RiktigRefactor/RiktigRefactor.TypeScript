@@ -1,0 +1,7 @@
+{
+  "options": {},
+  "spec": [
+    "ECMAScript §9.1.2.1 GetIdentifierReference"
+  ],
+  "notes": "The body uses a module-level constant; an unrelated local of another name in the caller does not interfere."
+}

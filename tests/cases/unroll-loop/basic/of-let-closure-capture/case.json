@@ -1,0 +1,8 @@
+{
+  "options": {},
+  "spec": [
+    "ECMAScript §14.7.5 The for-in, for-of, and for-await-of Statements",
+    "ECMAScript §14.7.5.4 CreatePerIterationEnvironment"
+  ],
+  "notes": "A closure created in each copy captures that copy own binding."
+}

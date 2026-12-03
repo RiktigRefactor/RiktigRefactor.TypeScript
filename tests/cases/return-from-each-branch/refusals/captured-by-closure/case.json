@@ -1,0 +1,9 @@
+{
+  "options": {},
+  "refuse": "variable-may-be-observed",
+  "spec": [
+    "ECMAScript §10.2 ECMAScript Function Objects",
+    "ECMAScript §9.1 Environment Records"
+  ],
+  "notes": "A closure reads the variable after the function returns; returning directly would leave it stale."
+}

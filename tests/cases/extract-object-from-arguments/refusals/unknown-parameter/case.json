@@ -1,0 +1,13 @@
+{
+  "options": {
+    "parameters": [
+      "nope"
+    ],
+    "typeName": "QuoteLine"
+  },
+  "spec": [
+    "ECMAScript §15.2 Function Definitions"
+  ],
+  "notes": "No parameter has that name.",
+  "refuse": "not-a-parameter"
+}

@@ -1,0 +1,7 @@
+{
+  "options": {},
+  "spec": [
+    "ECMAScript §9.1 Environment Records"
+  ],
+  "notes": "Another function has its own local with the same name; it keeps it."
+}

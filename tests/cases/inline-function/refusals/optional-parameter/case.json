@@ -1,0 +1,8 @@
+{
+  "options": {},
+  "refuse": "not-inlinable",
+  "spec": [
+    "TypeScript feature: optional parameters"
+  ],
+  "notes": "An optional parameter may be left out."
+}

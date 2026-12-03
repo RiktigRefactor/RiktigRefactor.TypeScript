@@ -1,0 +1,7 @@
+{
+  "options": {},
+  "spec": [
+    "ECMAScript §11.2.1 Directive Prologues and the Use Strict Directive"
+  ],
+  "notes": "The declaration goes after the \"use strict\" directive so it stays a directive."
+}

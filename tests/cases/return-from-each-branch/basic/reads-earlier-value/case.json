@@ -1,0 +1,8 @@
+{
+  "options": {},
+  "spec": [
+    "ECMAScript §14.6 The if Statement",
+    "ECMAScript §13.15 Assignment Operators"
+  ],
+  "notes": "The earlier assignment stays because a branch still reads it."
+}

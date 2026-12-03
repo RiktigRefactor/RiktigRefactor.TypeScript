@@ -1,0 +1,10 @@
+{
+  "refuse": "conflicting-declaration",
+  "options": {
+    "receiver": "order"
+  },
+  "spec": [
+    "ECMAScript §15.7 Class Definitions"
+  ],
+  "notes": "Another object has a property with that name; it might be confused with the new method."
+}

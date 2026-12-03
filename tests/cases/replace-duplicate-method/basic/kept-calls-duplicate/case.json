@@ -1,0 +1,9 @@
+{
+  "options": {
+    "keep": "sum"
+  },
+  "spec": [
+    "ECMAScript §13.3.6 Function Calls"
+  ],
+  "notes": "The kept function calls the duplicate; that call becomes a self-call of the kept function, with the same behavior."
+}

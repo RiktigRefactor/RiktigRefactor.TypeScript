@@ -1,0 +1,14 @@
+{
+  "options": {
+    "parameters": [
+      "a",
+      "b"
+    ],
+    "typeName": "QuoteLine"
+  },
+  "spec": [
+    "ECMAScript §12.4 Comments"
+  ],
+  "notes": "A comment between grouped arguments at a call would be deleted.",
+  "refuse": "comment-would-be-lost"
+}

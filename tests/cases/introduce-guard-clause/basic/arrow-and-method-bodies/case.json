@@ -1,0 +1,9 @@
+{
+  "options": {},
+  "spec": [
+    "ECMAScript §14.6 The if Statement",
+    "ECMAScript §15.3 Arrow Function Definitions",
+    "ECMAScript §15.4 Method Definitions"
+  ],
+  "notes": "The if may end an arrow function block body or a method body."
+}

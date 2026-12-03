@@ -1,0 +1,8 @@
+{
+  "options": {},
+  "spec": [
+    "ECMAScript §14.7.4 The for Statement",
+    "ECMAScript §14.7.4.4 CreatePerIterationEnvironment"
+  ],
+  "notes": "Each iteration of a let loop has its own i, so closures see distinct values; the unrolled blocks keep that."
+}

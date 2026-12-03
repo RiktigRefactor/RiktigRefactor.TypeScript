@@ -1,0 +1,10 @@
+{
+  "options": {
+    "name": "LIMIT"
+  },
+  "refuse": "conflicting-declaration",
+  "spec": [
+    "ECMAScript §16.2.1.6.2 GetExportedNames"
+  ],
+  "notes": "A module-level declaration already uses the name."
+}

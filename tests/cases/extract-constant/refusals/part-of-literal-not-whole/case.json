@@ -1,0 +1,10 @@
+{
+  "options": {
+    "name": "LIMIT"
+  },
+  "refuse": "not-a-literal",
+  "spec": [
+    "ECMAScript §13.2.3 Literals"
+  ],
+  "notes": "The selection covers only part of a literal's text."
+}

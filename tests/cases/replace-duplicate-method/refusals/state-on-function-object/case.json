@@ -1,0 +1,10 @@
+{
+  "options": {
+    "keep": "countA"
+  },
+  "refuse": "method-used-as-value",
+  "spec": [
+    "ECMAScript §10.2 ECMAScript Function Objects"
+  ],
+  "notes": "Each function counts its own calls on a property of the function object; after merging the counts would be shared. A function that refers to itself other than by calling it is refused."
+}

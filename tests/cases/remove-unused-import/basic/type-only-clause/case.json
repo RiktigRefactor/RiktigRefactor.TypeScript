@@ -1,0 +1,9 @@
+{
+  "options": {},
+  "spec": [
+    "ECMAScript §16.2.2 Imports",
+    "TypeScript feature: import elision",
+    "TypeScript feature: type-only imports"
+  ],
+  "notes": "Keeps the type modifier on an import type clause."
+}

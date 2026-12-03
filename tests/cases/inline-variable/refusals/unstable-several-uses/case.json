@@ -1,0 +1,8 @@
+{
+  "options": {},
+  "refuse": "initializer-not-stable",
+  "spec": [
+    "ECMAScript §13.3.6 Function Calls"
+  ],
+  "notes": "A call result inlined into two uses would run twice."
+}

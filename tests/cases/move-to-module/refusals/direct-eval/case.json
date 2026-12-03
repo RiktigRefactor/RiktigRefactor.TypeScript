@@ -1,0 +1,10 @@
+{
+  "options": {
+    "target": "pricing.ts"
+  },
+  "refuse": "direct-eval",
+  "spec": [
+    "ECMAScript §19.2.1.1 PerformEval"
+  ],
+  "notes": "A direct eval can refer to triple by its text."
+}

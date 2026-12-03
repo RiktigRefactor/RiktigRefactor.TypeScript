@@ -1,0 +1,13 @@
+{
+  "options": {
+    "parameters": [
+      "a"
+    ],
+    "typeName": "QuoteLine"
+  },
+  "spec": [
+    "ECMAScript §15.3 Arrow Function Definitions"
+  ],
+  "notes": "Only function declarations are supported (not arrow functions or methods).",
+  "refuse": "not-a-function"
+}

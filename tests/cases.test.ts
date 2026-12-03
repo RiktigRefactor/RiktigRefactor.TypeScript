@@ -3,7 +3,22 @@ import * as fs from "node:fs";
 import * as path from "node:path";
 import { describe, test } from "node:test";
 import { applyProtocolEdits, positionOf } from "../src/edits.js";
+import { extractConstant } from "../src/extractConstant.js";
 import { extractIife } from "../src/extractIife.js";
+import { extractVariable } from "../src/extractVariable.js";
+import { inlineVariable } from "../src/inlineVariable.js";
+import { removeUnusedImport } from "../src/removeUnusedImport.js";
+import { introduceGuardClause } from "../src/introduceGuardClause.js";
+import { moveToModule } from "../src/moveToModule.js";
+import { moveToModuleLevel } from "../src/moveToModuleLevel.js";
+import { removeDeadAssignment } from "../src/removeDeadAssignment.js";
+import { replaceParameterWithValue } from "../src/replaceParameterWithValue.js";
+import { returnFromEachBranch } from "../src/returnFromEachBranch.js";
+import { unrollLoop } from "../src/unrollLoop.js";
+import { extractObjectFromArguments } from "../src/extractObjectFromArguments.js";
+import { convertToInstanceMethod } from "../src/convertToInstanceMethod.js";
+import { inlineFunction } from "../src/inlineFunction.js";
+import { replaceDuplicateFunction } from "../src/replaceDuplicateFunction.js";
 import { makeMethodStatic } from "../src/makeMethodStatic.js";
 import { moveStaticMember } from "../src/moveStaticMember.js";
 import type { Position, Result } from "../src/protocol.js";
@@ -88,6 +103,17 @@ function removeMarkers(files: Map<string, string>): { files: Map<string, string>
     return { files: unmarked, selection };
 }
 
+type RangeRefactoring = (
+    workspace: Workspace,
+    request: { file: string; start: Position; end: Position; [option: string]: unknown },
+) => Result;
+
+/** Refactorings that take a selected range and options. */
+const rangeRefactorings: Record<string, RangeRefactoring> = {
+    "extract-variable": extractVariable as unknown as RangeRefactoring,
+    "extract-constant": extractConstant as unknown as RangeRefactoring,
+};
+
 type CursorRefactoring = (
     workspace: Workspace,
     request: { file: string; position: Position; [option: string]: unknown },
@@ -98,6 +124,20 @@ type CursorRefactoring = (
 const cursorRefactorings: Record<string, CursorRefactoring> = {
     "make-method-static": makeMethodStatic as CursorRefactoring,
     "move-static-member": moveStaticMember as unknown as CursorRefactoring,
+    "inline-variable": ((workspace, request) => inlineVariable(workspace, request)) as CursorRefactoring,
+    "remove-unused-import": ((workspace, request) => removeUnusedImport(workspace, request)) as CursorRefactoring,
+    "introduce-guard-clause": ((workspace, request) => introduceGuardClause(workspace, request)) as CursorRefactoring,
+    "move-to-module-level": ((workspace, request) => moveToModuleLevel(workspace, request)) as CursorRefactoring,
+    "remove-dead-assignment": ((workspace, request) => removeDeadAssignment(workspace, request)) as CursorRefactoring,
+    "replace-parameter-with-value": ((workspace, request) =>
+        replaceParameterWithValue(workspace, request)) as CursorRefactoring,
+    "return-from-each-branch": ((workspace, request) => returnFromEachBranch(workspace, request)) as CursorRefactoring,
+    "unroll-loop": ((workspace, request) => unrollLoop(workspace, request)) as CursorRefactoring,
+    "convert-to-instance-method": convertToInstanceMethod as unknown as CursorRefactoring,
+    "move-to-module": moveToModule as unknown as CursorRefactoring,
+    "inline-function": ((workspace, request) => inlineFunction(workspace, request)) as CursorRefactoring,
+    "extract-object-from-arguments": extractObjectFromArguments as unknown as CursorRefactoring,
+    "replace-duplicate-method": replaceDuplicateFunction as unknown as CursorRefactoring,
 };
 
 function runRefactoring(
@@ -116,6 +156,14 @@ function runRefactoring(
     if (refactoring === "extract-iife") {
         return extractIife(workspace, { file: selection.file, start: selection.start, end: selection.end });
     }
+    const rangeRefactoring = rangeRefactorings[refactoring];
+    if (rangeRefactoring)
+        return rangeRefactoring(workspace, {
+            file: selection.file,
+            start: selection.start,
+            end: selection.end,
+            ...metadata.options,
+        });
     const cursorRefactoring = cursorRefactorings[refactoring];
     if (!cursorRefactoring) throw new Error(`Unknown refactoring ${refactoring}`);
     return cursorRefactoring(workspace, { file: selection.file, position: selection.start, ...metadata.options });
@@ -126,6 +174,8 @@ function runNaive(refactoring: string, workspace: Workspace, selection: Selectio
         return naiveRename(workspace, selection.file, selection.start, metadata.options!.newName!);
     if (refactoring === "extract-iife")
         return naiveExtractIife(workspace, selection.file, selection.start, selection.end);
+    if (!cursorRefactorings[refactoring])
+        throw new Error(`${refactoring} has no naive implementation; don't set naiveShouldFail.`);
     const request = { file: selection.file, position: selection.start, ...metadata.options };
     return applyNaive(workspace, cursorRefactorings[refactoring](workspace, request, { naive: true }));
 }

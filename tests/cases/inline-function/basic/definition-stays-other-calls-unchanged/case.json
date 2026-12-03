@@ -1,0 +1,7 @@
+{
+  "options": {},
+  "spec": [
+    "ECMAScript §13.3.6 Function Calls"
+  ],
+  "notes": "Only the call at the cursor is inlined; the definition and the other call stay."
+}

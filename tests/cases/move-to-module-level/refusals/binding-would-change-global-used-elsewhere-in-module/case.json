@@ -1,0 +1,8 @@
+{
+  "options": {},
+  "spec": [
+    "ECMAScript §9.1.2.1 GetIdentifierReference"
+  ],
+  "notes": "Another top-level function uses the global of the same name, and would start using the moved function.",
+  "refuse": "conflicting-declaration"
+}

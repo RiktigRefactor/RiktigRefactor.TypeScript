@@ -1,0 +1,8 @@
+{
+  "options": {},
+  "spec": [
+    "ECMAScript §13.3.6 Function Calls",
+    "ECMAScript §15.2.4 Runtime Semantics: InstantiateOrdinaryFunctionObject"
+  ],
+  "notes": "The simplest body: one return. The argument becomes a const named after the parameter."
+}

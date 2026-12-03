@@ -1,0 +1,10 @@
+{
+  "options": {
+    "target": "missing.ts"
+  },
+  "refuse": "target-not-found",
+  "spec": [
+    "ECMAScript §16.2.2 Imports"
+  ],
+  "notes": "The target file does not exist."
+}

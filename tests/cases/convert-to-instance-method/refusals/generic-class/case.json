@@ -1,0 +1,10 @@
+{
+  "refuse": "generic-class",
+  "options": {
+    "receiver": "box"
+  },
+  "spec": [
+    "ECMAScript §15.7 Class Definitions"
+  ],
+  "notes": "A generic class is not supported."
+}

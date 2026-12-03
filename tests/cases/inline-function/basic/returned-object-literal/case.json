@@ -1,0 +1,8 @@
+{
+  "options": {},
+  "spec": [
+    "ECMAScript §13.2.5 Object Initializer",
+    "ECMAScript §14.5 Expression Statement"
+  ],
+  "notes": "A returned object literal gets parentheses so a statement would not read it as a block."
+}

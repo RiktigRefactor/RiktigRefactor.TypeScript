@@ -1,0 +1,8 @@
+{
+  "options": {},
+  "spec": [
+    "ECMAScript §13.2.5 Object Initializer"
+  ],
+  "refuse": "binding-is-used",
+  "notes": "A shorthand property reads the binding."
+}

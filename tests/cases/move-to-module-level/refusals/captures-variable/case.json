@@ -1,0 +1,8 @@
+{
+  "options": {},
+  "spec": [
+    "ECMAScript §14.3.1 Let and Const Declarations"
+  ],
+  "notes": "Reads a const of the enclosing function.",
+  "refuse": "captures-variable"
+}

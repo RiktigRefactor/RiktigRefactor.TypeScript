@@ -1,0 +1,10 @@
+{
+  "options": {
+    "target": "pricing.ts"
+  },
+  "refuse": "import-would-change-load-order",
+  "spec": [
+    "ECMAScript §16.2.2 Imports"
+  ],
+  "notes": "A namespace import can not hold a named specifier; a second import would be needed."
+}

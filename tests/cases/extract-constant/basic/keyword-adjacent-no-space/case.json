@@ -1,0 +1,10 @@
+{
+  "options": {
+    "name": "EMPTY"
+  },
+  "spec": [
+    "ECMAScript §13.2.3 Literals",
+    "ECMAScript §12 Lexical Grammar"
+  ],
+  "notes": "return\"x\" needs a space before the name."
+}

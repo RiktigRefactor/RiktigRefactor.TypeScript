@@ -1,0 +1,9 @@
+{
+  "options": {
+    "newName": "kind"
+  },
+  "spec": [
+    "ECMAScript §14.12 The switch Statement"
+  ],
+  "notes": "The switch expression is evaluated once, before the case clauses."
+}

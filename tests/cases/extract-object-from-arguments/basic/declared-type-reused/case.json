@@ -1,0 +1,14 @@
+{
+  "options": {
+    "parameters": [
+      "items",
+      "sep"
+    ],
+    "typeName": "JoinArgs"
+  },
+  "spec": [
+    "TypeScript feature: interfaces",
+    "TypeScript feature: generics"
+  ],
+  "notes": "Annotations that name module-level types are copied as written."
+}

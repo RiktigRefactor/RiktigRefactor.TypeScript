@@ -1,0 +1,10 @@
+{
+  "options": {
+    "newName": "argument"
+  },
+  "refuse": "not-evaluated-once",
+  "spec": [
+    "ECMAScript §13.3.9 Optional Chains"
+  ],
+  "notes": "An optional call skips its arguments when the callee is nullish."
+}

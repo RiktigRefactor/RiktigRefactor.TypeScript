@@ -1,0 +1,8 @@
+{
+  "options": {},
+  "spec": [
+    "ECMAScript §15.3 Arrow Function Definitions"
+  ],
+  "notes": "Only function declarations are supported.",
+  "refuse": "not-a-nested-function"
+}

@@ -1,0 +1,8 @@
+{
+  "options": {},
+  "refuse": "not-an-unrollable-loop",
+  "spec": [
+    "ECMAScript §14.7.4 The for Statement"
+  ],
+  "notes": "Eleven iterations exceed the cap of ten."
+}

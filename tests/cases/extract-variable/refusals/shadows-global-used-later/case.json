@@ -1,0 +1,11 @@
+{
+  "options": {
+    "newName": "rate"
+  },
+  "refuse": "conflicting-declaration",
+  "spec": [
+    "ECMAScript §9.1 Environment Records",
+    "ECMAScript §14.2 Block"
+  ],
+  "notes": "The new const would shadow a module-level variable that the block still uses after the selection."
+}

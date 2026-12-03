@@ -1,0 +1,8 @@
+{
+  "options": {},
+  "refuse": "not-inlinable",
+  "spec": [
+    "ECMAScript §14.3.2 Let and Const Declarations"
+  ],
+  "notes": "A let can be reassigned."
+}

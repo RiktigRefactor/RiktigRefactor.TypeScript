@@ -1,0 +1,8 @@
+{
+  "options": {},
+  "spec": [
+    "ECMAScript §16.2.1.5.3 Evaluate",
+    "ECMAScript §9.1.2.1 GetIdentifierReference"
+  ],
+  "notes": "The body uses an import; the caller sees the same import, so the meaning is kept. The helper file is unchanged."
+}

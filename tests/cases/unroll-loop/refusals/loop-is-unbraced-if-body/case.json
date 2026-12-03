@@ -1,0 +1,9 @@
+{
+  "options": {},
+  "refuse": "not-an-unrollable-loop",
+  "spec": [
+    "ECMAScript §14.6 The if Statement",
+    "ECMAScript §14.7.4 The for Statement"
+  ],
+  "notes": "BUG: the loop is the whole body of an if without braces; unrolling emits several sibling blocks, so only the first stays guarded. The refactoring must refuse; the implementation currently succeeds (unsound), so this case fails on purpose."
+}

@@ -1,0 +1,7 @@
+{
+  "options": {},
+  "spec": [
+    "TypeScript feature: type annotations"
+  ],
+  "notes": "The parameter type annotation becomes the const annotation so a literal argument keeps its type."
+}

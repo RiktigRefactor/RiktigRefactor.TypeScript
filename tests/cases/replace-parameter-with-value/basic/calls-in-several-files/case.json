@@ -1,0 +1,8 @@
+{
+  "options": {},
+  "spec": [
+    "ECMAScript §13.3.6 Function Calls",
+    "ECMAScript §16.2 Modules"
+  ],
+  "notes": "Calls in two other files are all updated."
+}

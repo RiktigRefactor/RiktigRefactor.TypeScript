@@ -1,0 +1,10 @@
+{
+  "options": {
+    "newName": "mode"
+  },
+  "spec": [
+    "TypeScript feature: literal types",
+    "TypeScript feature: const contexts"
+  ],
+  "notes": "A const initialized with a literal keeps the literal type, so the call still type-checks."
+}

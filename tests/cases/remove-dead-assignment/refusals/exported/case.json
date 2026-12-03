@@ -1,0 +1,8 @@
+{
+  "options": {},
+  "refuse": "not-a-dead-assignment",
+  "spec": [
+    "ECMAScript §16.2.3 Exports"
+  ],
+  "notes": "An exported variable is visible to other modules."
+}

@@ -1,0 +1,10 @@
+{
+  "options": {
+    "newName": "lineTotal"
+  },
+  "spec": [
+    "ECMAScript §12.4 Comments",
+    "ECMAScript §12.10 Automatic Semicolon Insertion"
+  ],
+  "notes": "The comment and line breaks inside the selection move with it."
+}

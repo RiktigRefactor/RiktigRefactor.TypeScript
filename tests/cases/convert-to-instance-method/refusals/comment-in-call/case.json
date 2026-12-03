@@ -1,0 +1,10 @@
+{
+  "refuse": "comment-would-be-lost",
+  "options": {
+    "receiver": "order"
+  },
+  "spec": [
+    "ECMAScript §13.3.6 Function Calls"
+  ],
+  "notes": "A comment between the receiver and the next argument would be deleted."
+}

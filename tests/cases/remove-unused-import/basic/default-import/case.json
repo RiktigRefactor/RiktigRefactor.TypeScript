@@ -1,0 +1,8 @@
+{
+  "options": {},
+  "spec": [
+    "ECMAScript §16.2.2 Imports",
+    "TypeScript feature: import elision"
+  ],
+  "notes": "Removes a whole import line when its default binding is unused."
+}

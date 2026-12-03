@@ -1,0 +1,10 @@
+{
+  "options": {
+    "keep": "shout"
+  },
+  "spec": [
+    "ECMAScript §15.2 Function Definitions",
+    "ECMAScript §8.2 Scope Analysis"
+  ],
+  "notes": "Both functions are declared in the same function body, not at the top level."
+}

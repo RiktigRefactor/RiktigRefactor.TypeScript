@@ -1,0 +1,7 @@
+{
+  "options": {},
+  "spec": [
+    "ECMAScript §13.2.3 Literals"
+  ],
+  "notes": "A union-typed parameter keeps its annotation on the local; null literal."
+}

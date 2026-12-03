@@ -1,0 +1,8 @@
+{
+  "options": {},
+  "refuse": "not-a-parameter",
+  "spec": [
+    "ECMAScript §10.2.11 FunctionDeclarationInstantiation"
+  ],
+  "notes": "The cursor is on a local variable, not a parameter."
+}

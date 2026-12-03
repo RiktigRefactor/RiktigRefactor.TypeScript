@@ -1,0 +1,10 @@
+{
+  "options": {
+    "name": "LIMIT"
+  },
+  "refuse": "literal-position",
+  "spec": [
+    "ECMAScript §16.2.2 Imports"
+  ],
+  "notes": "A module specifier must be a string literal."
+}

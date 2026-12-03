@@ -1,0 +1,8 @@
+{
+  "options": {},
+  "refuse": "non-local-control-flow",
+  "spec": [
+    "ECMAScript §14.8 The continue Statement"
+  ],
+  "notes": "continue skips to the next iteration."
+}

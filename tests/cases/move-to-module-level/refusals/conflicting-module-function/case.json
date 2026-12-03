@@ -1,0 +1,8 @@
+{
+  "options": {},
+  "spec": [
+    "ECMAScript §16.2.1.5 Module Semantics"
+  ],
+  "notes": "The module already declares a function with that name.",
+  "refuse": "conflicting-declaration"
+}

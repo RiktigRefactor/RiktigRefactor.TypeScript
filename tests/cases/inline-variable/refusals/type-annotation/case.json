@@ -1,0 +1,8 @@
+{
+  "options": {},
+  "refuse": "not-inlinable",
+  "spec": [
+    "TypeScript feature: type annotations"
+  ],
+  "notes": "Dropping the annotation could change the type."
+}

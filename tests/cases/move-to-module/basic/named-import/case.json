@@ -1,0 +1,10 @@
+{
+  "options": {
+    "target": "pricing.ts"
+  },
+  "spec": [
+    "ECMAScript §16.2.2 Imports",
+    "ECMAScript §16.2.1.5 Abstract Module Records"
+  ],
+  "notes": "The named import of pricing.ts gains a specifier; pricing.ts still loads once, in the same order."
+}

@@ -1,0 +1,10 @@
+{
+  "options": {
+    "newName": "first"
+  },
+  "spec": [
+    "ECMAScript §13.15.2 Runtime Semantics: Evaluation",
+    "ECMAScript §13.8 Additive Operators"
+  ],
+  "notes": "The selected call is the first thing evaluated, so the trace keeps its order."
+}

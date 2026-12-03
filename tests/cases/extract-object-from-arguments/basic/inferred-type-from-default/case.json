@@ -1,0 +1,14 @@
+{
+  "options": {
+    "parameters": [
+      "qty",
+      "label"
+    ],
+    "typeName": "QuoteLine"
+  },
+  "spec": [
+    "TypeScript feature: type inference from initializers",
+    "ECMAScript §8.6.3 Runtime Semantics: IteratorBindingInitialization"
+  ],
+  "notes": "Without annotations the member types come from the checker."
+}

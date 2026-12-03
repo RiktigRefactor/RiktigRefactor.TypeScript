@@ -1,0 +1,11 @@
+{
+  "options": {
+    "keep": "plusOne"
+  },
+  "spec": [
+    "ECMAScript §13.3.6 Function Calls",
+    "ECMAScript §7.2.10 SameValue"
+  ],
+  "notes": "The duplicate is passed as a value, where its identity could be observed.",
+  "refuse": "method-used-as-value"
+}

@@ -1,0 +1,10 @@
+{
+  "options": {
+    "name": "not valid"
+  },
+  "refuse": "invalid-identifier",
+  "spec": [
+    "ECMAScript §13.1 Identifiers"
+  ],
+  "notes": "The name is not an identifier."
+}

@@ -1,0 +1,8 @@
+{
+  "options": {},
+  "refuse": "argument-not-same-literal",
+  "spec": [
+    "ECMAScript §13.3.6 Function Calls"
+  ],
+  "notes": "A call omits the argument (a type error that still runs); removing the parameter must not make it behave differently."
+}

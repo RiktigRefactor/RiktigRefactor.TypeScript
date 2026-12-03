@@ -1,0 +1,15 @@
+{
+  "options": {
+    "parameters": [
+      "price",
+      "qty",
+      "note"
+    ],
+    "typeName": "QuoteLine"
+  },
+  "spec": [
+    "ECMAScript §8.6.3 Runtime Semantics: IteratorBindingInitialization",
+    "TypeScript feature: optional parameters"
+  ],
+  "notes": "A ?-parameter and a defaulted one become optional members; the default moves into the destructuring pattern. Omitted trailing arguments are omitted from the object, and an explicit undefined still triggers the default."
+}

@@ -1,0 +1,10 @@
+{
+  "options": {
+    "name": "Math"
+  },
+  "refuse": "conflicting-declaration",
+  "spec": [
+    "ECMAScript §21.3 The Math Object"
+  ],
+  "notes": "A global the code may use shares the name."
+}

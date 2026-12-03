@@ -1,0 +1,8 @@
+{
+  "options": {},
+  "spec": [
+    "ECMAScript §16.2.2 Imports",
+    "TypeScript feature: import elision"
+  ],
+  "notes": "The unused import is of a module with a side effect; the default compiler options elide it, so the observable result is unchanged."
+}

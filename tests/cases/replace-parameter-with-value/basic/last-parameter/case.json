@@ -1,0 +1,8 @@
+{
+  "options": {},
+  "spec": [
+    "ECMAScript §15.1 Parameter Lists",
+    "ECMAScript §13.3.6 Function Calls"
+  ],
+  "notes": "The last parameter: the preceding comma is removed too."
+}

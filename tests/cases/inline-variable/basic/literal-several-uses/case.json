@@ -1,0 +1,8 @@
+{
+  "options": {},
+  "spec": [
+    "ECMAScript §14.3.1 Let and Const Declarations",
+    "ECMAScript §13.1 Identifier Reference"
+  ],
+  "notes": "A literal can be copied into every use."
+}

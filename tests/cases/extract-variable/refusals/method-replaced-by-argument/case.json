@@ -1,0 +1,11 @@
+{
+  "options": {
+    "newName": "swapped"
+  },
+  "refuse": "evaluation-order",
+  "spec": [
+    "ECMAScript §13.3.6.1 Runtime Semantics: Evaluation (call)",
+    "ECMAScript §13.3.8.1 Runtime Semantics: ArgumentListEvaluation"
+  ],
+  "notes": "The method is looked up before the argument runs, and the argument replaces it."
+}

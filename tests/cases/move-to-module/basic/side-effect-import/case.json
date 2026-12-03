@@ -1,0 +1,9 @@
+{
+  "options": {
+    "target": "pricing.ts"
+  },
+  "spec": [
+    "ECMAScript §16.2.2 Imports"
+  ],
+  "notes": "A side-effect import becomes a named import; the use of the function keeps the module loaded, in the same position."
+}

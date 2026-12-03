@@ -1,0 +1,8 @@
+{
+  "options": {},
+  "spec": [
+    "ECMAScript §14.6 The if Statement",
+    "ECMAScript §8.2 Scopes"
+  ],
+  "notes": "Declarations moved out of the else block become function-scope; here no name clashes."
+}

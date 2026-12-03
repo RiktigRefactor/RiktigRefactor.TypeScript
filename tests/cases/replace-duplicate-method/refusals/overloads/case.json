@@ -1,0 +1,10 @@
+{
+  "options": {
+    "keep": "kept"
+  },
+  "spec": [
+    "TypeScript feature: function overloads"
+  ],
+  "notes": "The kept function has an overload signature, so it has several declarations.",
+  "refuse": "not-a-duplicate"
+}

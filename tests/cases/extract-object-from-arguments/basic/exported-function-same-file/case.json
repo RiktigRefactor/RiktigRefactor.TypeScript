@@ -1,0 +1,13 @@
+{
+  "options": {
+    "parameters": [
+      "a",
+      "b"
+    ],
+    "typeName": "Pair"
+  },
+  "spec": [
+    "ECMAScript §16.2.3 Exports"
+  ],
+  "notes": "An exported function gets an exported interface."
+}

@@ -1,0 +1,8 @@
+{
+  "options": {},
+  "spec": [
+    "ECMAScript §15.1 Parameter Lists",
+    "ECMAScript §13.3.6 Function Calls"
+  ],
+  "notes": "A middle parameter: the other arguments keep their order."
+}

@@ -1,0 +1,8 @@
+{
+  "options": {},
+  "spec": [
+    "ECMAScript §13.3.2 Property Accessors"
+  ],
+  "refuse": "binding-is-used",
+  "notes": "A namespace import is used through a member access."
+}

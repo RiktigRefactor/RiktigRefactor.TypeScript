@@ -1,0 +1,10 @@
+{
+  "options": {
+    "keep": "addTax"
+  },
+  "spec": [
+    "ECMAScript §15.2 Function Definitions",
+    "ECMAScript §13.3.6 Function Calls"
+  ],
+  "notes": "The duplicate has two calls; both now call the kept function and the duplicate is deleted."
+}

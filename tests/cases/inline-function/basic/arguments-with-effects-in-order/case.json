@@ -1,0 +1,8 @@
+{
+  "options": {},
+  "spec": [
+    "ECMAScript §13.3.8 Argument Lists",
+    "ECMAScript §13.3.6.1 Runtime Semantics: Evaluation"
+  ],
+  "notes": "Arguments keep their order and are evaluated once each."
+}
