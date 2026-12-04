@@ -28,28 +28,28 @@ The tool has these refactorings:
 
 | Refactoring | Status |
 |---|:-:|
-| Rename | ✅ |
-| Extract IIFE | ✅ |
-| Make method static | ✅ |
-| Move static member | ✅ |
-| [Extract variable](docs/extract-variable.md) | ✅ |
-| [Extract constant](docs/extract-constant.md) | ✅ |
-| [Inline variable](docs/inline-variable.md) | ✅ |
-| [Remove unused import](docs/remove-unused-import.md) | ✅ |
-| [Convert to instance method](docs/convert-to-instance-method.md) | ✅ |
-| [Extract object from arguments](docs/extract-object-from-arguments.md) | ✅ |
-| [Replace duplicate method](docs/replace-duplicate-method.md) | ✅ |
-| [Replace parameter with value](docs/replace-parameter-with-value.md) | ✅ |
-| [Return from each branch](docs/return-from-each-branch.md) | ✅ |
-| [Unroll loop](docs/unroll-loop.md) | ✅ |
-| [Inline function](docs/inline-function.md) | ✅ |
-| [Move to module level](docs/move-to-module-level.md) | ✅ |
-| [Remove dead assignment](docs/remove-dead-assignment.md) | ✅ |
-| [Introduce guard clause](docs/introduce-guard-clause.md) | ✅ |
+| Rename | ⚪ |
+| Extract IIFE | ⚪ |
+| Make method static | ⚪ |
+| Move static member | ⚪ |
+| [Extract variable](docs/extract-variable.md) | ⚪ |
+| [Extract constant](docs/extract-constant.md) | ⚪ |
+| [Inline variable](docs/inline-variable.md) | ⚪ |
+| [Remove unused import](docs/remove-unused-import.md) | ⚪ |
+| [Convert to instance method](docs/convert-to-instance-method.md) | ⚪ |
+| [Extract object from arguments](docs/extract-object-from-arguments.md) | ⚪ |
+| [Replace duplicate method](docs/replace-duplicate-method.md) | ⚪ |
+| [Replace parameter with value](docs/replace-parameter-with-value.md) | ⚪ |
+| [Return from each branch](docs/return-from-each-branch.md) | ⚪ |
+| [Unroll loop](docs/unroll-loop.md) | ⚪ |
+| [Inline function](docs/inline-function.md) | ⚪ |
+| [Move to module level](docs/move-to-module-level.md) | ⚪ |
+| [Remove dead assignment](docs/remove-dead-assignment.md) | ⚪ |
+| [Introduce guard clause](docs/introduce-guard-clause.md) | ⚪ |
 | Extract generator | N/A: TypeScript generators can't be split by delegating with `yield*` without changing `return` values and `next(value)` flow |
-| [Move to module](docs/move-to-module.md) | ✅ |
+| [Move to module](docs/move-to-module.md) | ⚪ |
 
-✅ available · ❌ not yet · N/A not applicable to TypeScript
+✅ available · 🚧 in development · ⚪ prototype: may change behavior · ❌ not yet · N/A not applicable to TypeScript
 
 ### Rename
 
