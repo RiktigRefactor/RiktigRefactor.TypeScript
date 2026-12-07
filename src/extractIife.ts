@@ -128,7 +128,7 @@ function successResult(workspace: Workspace, fileName: string, start: number, en
         edits: toProtocolEdits(workspace, edits),
         warnings: [],
         commit: {
-            subject: `. r Extract IIFE in ${location.file} at line ${location.start.line}`,
+            subject: `. r Extract Non-capturing Lambda / IIFE in ${location.file} at line ${location.start.line}`,
             body: "Behavior-preserving extraction of an immediately-invoked arrow function.",
             trailer: `Refactor: extract-iife typescript ${location.file}:${range}`,
         },

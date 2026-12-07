@@ -15,7 +15,7 @@ This is the TypeScript implementation of the [RiktigRefactor specification](http
 
   * [What it can do](#what-it-can-do)
     * [Rename](#rename)
-    * [Extract IIFE](#extract-iife)
+    * [Extract Non-capturing Lambda / IIFE](#extract-non-capturing-lambda--iife)
     * [Make method static](#make-method-static)
     * [Move static member](#move-static-member)
   * [Using it](#using-it)
@@ -28,7 +28,7 @@ The tool has these refactorings:
 | Refactoring | Status |
 |---|:-:|
 | Rename | ⚪ |
-| Extract IIFE | ⚪ |
+| Extract Non-capturing Lambda / IIFE | ⚪ |
 | Make method static | ⚪ |
 | Move static member | ⚪ |
 | [Extract variable](docs/extract-variable.md) | ⚪ |
@@ -74,9 +74,9 @@ class Order {
 
 See more details in [docs/rename.md](docs/rename.md).
 
-### Extract IIFE
+### Extract Non-capturing Lambda / IIFE
 
-Extract IIFE wraps a selected expression, or whole statements of one block, in an immediately-invoked arrow function.
+Extract Non-capturing Lambda / IIFE wraps a selected expression, or whole statements of one block, in an immediately-invoked arrow function.
 
 #### Before
 

@@ -1,6 +1,6 @@
-# Extract IIFE
+# Extract Non-capturing Lambda / IIFE
 
-Extract IIFE wraps a selected expression, or whole statements of one block, in an immediately-invoked arrow function:
+Extract Non-capturing Lambda / IIFE wraps a selected expression, or whole statements of one block, in an immediately-invoked arrow function:
 
 ```ts
 // Before

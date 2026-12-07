@@ -16,20 +16,20 @@ A new code is listed in the release notes.
 | `runtime-protocol-name` | Rename: the member's old or new name is one the runtime or common libraries look up by spelling (such as `toString`, `then`, `next`, or `toJSON`). |
 | `dynamic-access-possible` | Rename: a member with the old or new name is accessed on a value of type `any` or `unknown`, which may be the renamed member, or a file the rename edits calls `eval` directly. |
 | `string-names-symbol` | Rename: a string equal to the member's old name is used where property names reach the runtime as text (the left side of `in`, a bracket access, a string literal type), or a computed key's type includes the old name. |
-| `invalid-selection` | Extract IIFE: the selection is not exactly one expression that has a value, or whole statements of one block, or it is inside an enum, a decorator, a type, a `with` statement, or an ambient declaration. |
-| `non-local-control-flow` | Extract IIFE: `return`, `break`, `continue`, `yield`, or a label would cross the boundary of the function. |
-| `contains-await` | Extract IIFE: the selection contains `await` (outside a nested function). |
-| `arguments-or-super` | Extract IIFE: the selection uses `arguments`, `super`, or `new.target`, which the specification does not let cross into the arrow function. |
-| `direct-eval` | Extract IIFE: the selection, or a function around it, calls `eval` directly, which can see local variables by name. |
-| `selection-is-reference` | Extract IIFE: the expression is used as a reference rather than a value: it is assigned to, deleted, called as a method (so it supplies `this`), or part of an optional chain. |
-| `expression-writes-variable` | Extract IIFE: the selected expression assigns a variable that would become a parameter, so only the copy would change. |
-| `captured-variable` | Extract IIFE: a variable crossing the boundary is assigned somewhere and also used by a closure, so code would see a stale copy. |
-| `possible-temporal-dead-zone` | Extract IIFE: a `let`, `const`, or class crossing the boundary may be read before it is initialized; passing it as an argument would throw earlier than the original. |
-| `writes-lost-on-exception` | Extract IIFE: inside a `try`, the selection assigns a variable declared outside it; an exception would lose the assignment, because the function returns values only when it completes. |
-| `declaration-escapes` | Extract IIFE: a `let`, `const`, or class declared in the selection is used after it, or a `using` declaration would be disposed when the function returns instead of at the end of its block. |
-| `hoisted-declaration` | Extract IIFE: the selection declares a `var` or a function, which is hoisted to the enclosing function. |
-| `type-not-nameable` | Extract IIFE: a type that has to be written out as a parameter or return type annotation can't be. |
-| `type-would-change` | Extract IIFE: the call that replaces the expression would have a different type than the expression had. |
+| `invalid-selection` | Extract Non-capturing Lambda / IIFE: the selection is not exactly one expression that has a value, or whole statements of one block, or it is inside an enum, a decorator, a type, a `with` statement, or an ambient declaration. |
+| `non-local-control-flow` | Extract Non-capturing Lambda / IIFE: `return`, `break`, `continue`, `yield`, or a label would cross the boundary of the function. |
+| `contains-await` | Extract Non-capturing Lambda / IIFE: the selection contains `await` (outside a nested function). |
+| `arguments-or-super` | Extract Non-capturing Lambda / IIFE: the selection uses `arguments`, `super`, or `new.target`, which the specification does not let cross into the arrow function. |
+| `direct-eval` | Extract Non-capturing Lambda / IIFE: the selection, or a function around it, calls `eval` directly, which can see local variables by name. |
+| `selection-is-reference` | Extract Non-capturing Lambda / IIFE: the expression is used as a reference rather than a value: it is assigned to, deleted, called as a method (so it supplies `this`), or part of an optional chain. |
+| `expression-writes-variable` | Extract Non-capturing Lambda / IIFE: the selected expression assigns a variable that would become a parameter, so only the copy would change. |
+| `captured-variable` | Extract Non-capturing Lambda / IIFE: a variable crossing the boundary is assigned somewhere and also used by a closure, so code would see a stale copy. |
+| `possible-temporal-dead-zone` | Extract Non-capturing Lambda / IIFE: a `let`, `const`, or class crossing the boundary may be read before it is initialized; passing it as an argument would throw earlier than the original. |
+| `writes-lost-on-exception` | Extract Non-capturing Lambda / IIFE: inside a `try`, the selection assigns a variable declared outside it; an exception would lose the assignment, because the function returns values only when it completes. |
+| `declaration-escapes` | Extract Non-capturing Lambda / IIFE: a `let`, `const`, or class declared in the selection is used after it, or a `using` declaration would be disposed when the function returns instead of at the end of its block. |
+| `hoisted-declaration` | Extract Non-capturing Lambda / IIFE: the selection declares a `var` or a function, which is hoisted to the enclosing function. |
+| `type-not-nameable` | Extract Non-capturing Lambda / IIFE: a type that has to be written out as a parameter or return type annotation can't be. |
+| `type-would-change` | Extract Non-capturing Lambda / IIFE: the call that replaces the expression would have a different type than the expression had. |
 | `option-not-supported` | An option value the tool does not support yet, such as Make method static's `pass: "members"`. |
 | `not-an-instance-method` | Make method static: the symbol is not an instance method with a body in a named class, or has decorators or overload signatures. |
 | `dynamic-dispatch` | Make method static: a related class or interface, or any interface or object type, has a member with the method's name, or the method is abstract, overrides another, or is called through `super`. |
