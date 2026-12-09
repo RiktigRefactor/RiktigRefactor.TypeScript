@@ -52,7 +52,7 @@ The tool has these refactorings:
 | Extract generator | N/A: TypeScript generators can't be split by delegating with `yield*` without changing `return` values and `next(value)` flow |
 | [Move to module](docs/move-to-module.md) | 🟡 |
 
-✅ available · 🚧 in development · 🟡 prototype: may change behavior · ❌ not yet · N/A not applicable to TypeScript
+✅ available · 🚧 in development · 🟡 prototype: may change behavior of your program · ❌ not yet · N/A not applicable to TypeScript
 
 ### Rename
 
