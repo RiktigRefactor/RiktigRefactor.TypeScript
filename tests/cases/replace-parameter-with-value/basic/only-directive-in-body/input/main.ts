@@ -1,5 +1,8 @@
 function noop(/*|*/unused: number) {
     "use strict";
+    return (function (this: unknown) {
+        return this === undefined;
+    })();
 }
 
-noop(7);
+if (!noop(7)) throw new Error("directive lost");
