@@ -218,7 +218,7 @@ function checkNamesMeanTheSameAtUses(
             }
         }
     }
-    void workspace;
+    workspace;
 }
 
 function checkComments(text: string, statement: ts.Statement, sourceFile: ts.SourceFile) {
@@ -258,4 +258,4 @@ function needsParentheses(initializer: ts.Expression, reference: ts.Node): boole
     );
 }
 
-void isNeverWritten;
+isNeverWritten;

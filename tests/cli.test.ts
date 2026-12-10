@@ -44,8 +44,8 @@ test("rename prints a diff and leaves the file alone", () => {
         "amount",
     ]);
     assert.equal(result.exitCode, 0, result.err);
-    assert.match(result.out, /^-    const total = price \* qty;$/m);
-    assert.match(result.out, /^\+    const amount = price \* qty;$/m);
+    assert.match(result.out, /^- {4}const total = price \* qty;$/m);
+    assert.match(result.out, /^\+ {4}const amount = price \* qty;$/m);
     assert.match(fs.readFileSync(path.join(project, "src", "order.ts"), "utf8"), /const total/);
 });
 
@@ -107,7 +107,7 @@ test("make-method-static prints a diff", () => {
     const workspace = path.join(project, "tsconfig.json");
     const result = run(["make-method-static", "--workspace", workspace, "--file", "src/order.ts", "--at", "3:5"]);
     assert.equal(result.exitCode, 0, result.err);
-    assert.match(result.out, /^\+    static total\(order: Order, qty: number\) \{$/m);
+    assert.match(result.out, /^\+ {4}static total\(order: Order, qty: number\) \{$/m);
 });
 
 test("move-static-member prints a diff", () => {

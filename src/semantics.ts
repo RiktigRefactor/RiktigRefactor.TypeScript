@@ -113,7 +113,7 @@ export function isSubtypeByHeritage(checker: ts.TypeChecker, type: ts.Type, ance
             !((target as ts.ObjectType).objectFlags & ts.ObjectFlags.ClassOrInterface)
         )
             return false;
-        const bases = checker.getBaseTypes(target as ts.InterfaceType);
+        const bases = checker.getBaseTypes(target);
         const implemented = implementedTypes(checker, target);
         return [...bases, ...implemented].some(visit);
     };

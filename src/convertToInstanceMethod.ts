@@ -67,8 +67,7 @@ export function convertToInstanceMethod(workspace: Workspace, request: ConvertTo
         const classSymbol = analysis.checker.getSymbolAtLocation(receiver.type.typeName);
         const classDeclaration = classSymbol?.declarations?.find(ts.isClassDeclaration);
         if (
-            !classDeclaration ||
-            !classDeclaration.name ||
+            !classDeclaration?.name ||
             classDeclaration.getSourceFile() !== sourceFile ||
             !ts.isSourceFile(classDeclaration.parent)
         ) {
@@ -122,7 +121,9 @@ export function convertToInstanceMethod(workspace: Workspace, request: ConvertTo
                     ts.isAccessor(node) ||
                     ts.isConstructorDeclaration(node)) &&
                     node !== func);
-            ts.forEachChild(node, (child) => bodyVisit(child, nextBoundary));
+            ts.forEachChild(node, (child) => {
+                bodyVisit(child, nextBoundary);
+            });
         };
         bodyVisit(func.body, false);
         if (bodyProblem) throw bodyProblem;
@@ -282,7 +283,7 @@ export function convertToInstanceMethod(workspace: Workspace, request: ConvertTo
             },
         });
         if (refusal) return refusal;
-        void callReceivers;
+        callReceivers;
         return successResult(
             workspace,
             edits,

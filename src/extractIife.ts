@@ -352,9 +352,9 @@ class ExtractionAnalysis {
             let nextTargets = jumpTargets;
             if (isRuntimeFunction(node)) nextTargets = { labels: [], loops: 0, switches: 0 };
             else nextTargets = jumpTargetsInside(node, jumpTargets);
-            ts.forEachChild(node, (child) =>
-                visit(child, nextInsideFunction, nextInsideOwnArgumentsBinder, nextTargets),
-            );
+            ts.forEachChild(node, (child) => {
+                visit(child, nextInsideFunction, nextInsideOwnArgumentsBinder, nextTargets);
+            });
         };
         visit(selected, false, false, { labels: [], loops: 0, switches: 0 });
     }
@@ -417,7 +417,7 @@ class ExtractionAnalysis {
 
     private isImplicitArguments(identifier: ts.Identifier): boolean {
         const symbol = this.checker.getSymbolAtLocation(identifier);
-        return !symbol || !symbol.declarations || symbol.declarations.length === 0;
+        return !symbol?.declarations || symbol.declarations.length === 0;
     }
 
     private checkNoDirectEval() {
@@ -647,7 +647,9 @@ class ExtractionAnalysis {
                     const symbol = this.checker.getSymbolAtLocation(name);
                     if (symbol) declaredSymbols.add(symbol);
                 }
-                ts.forEachChild(node, (child) => visit(child, insideFunction || isRuntimeFunction(node)));
+                ts.forEachChild(node, (child) => {
+                    visit(child, insideFunction || isRuntimeFunction(node));
+                });
             };
             visit(statement, false);
         }

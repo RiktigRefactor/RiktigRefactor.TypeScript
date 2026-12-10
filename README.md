@@ -17,20 +17,20 @@ This is the TypeScript implementation of the [RiktigRefactor specification](http
 <!-- toc -->
 ## Contents
 
-  * [What it can do](#what-it-can-do)
-    * [Rename](#rename)
-    * [Extract Non-capturing Lambda / IIFE](#extract-non-capturing-lambda--iife)
-    * [Make method static](#make-method-static)
-    * [Move static member](#move-static-member)
-  * [Using it](#using-it)
-  * [Building and testing](#building-and-testing)<!-- endToc -->
+* [What it can do](#what-it-can-do)
+  * [Rename](#rename)
+  * [Extract Non-capturing Lambda / IIFE](#extract-non-capturing-lambda--iife)
+  * [Make method static](#make-method-static)
+  * [Move static member](#move-static-member)
+* [Using it](#using-it)
+* [Building and testing](#building-and-testing)<!-- endToc -->
 
 ## What it can do
 
 The tool has these refactorings:
 
 | Refactoring | Status |
-|---|:-:|
+| --- | :-: |
 | Rename | 🟡 |
 | Extract Non-capturing Lambda / IIFE | 🟡 |
 | Make method static | 🟡 |

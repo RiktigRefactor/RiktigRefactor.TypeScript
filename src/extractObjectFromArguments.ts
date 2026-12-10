@@ -185,7 +185,7 @@ export function extractObjectFromArguments(workspace: Workspace, request: Extrac
                         newText: piece.isShorthand ? ", " : `, ${piece.key}: `,
                     });
                 }
-                void prefix;
+                prefix;
             }
             const lastArgument = pieces.at(-1)!.argument;
             edits.push({ fileName: callFile.fileName, start: lastArgument.end, end: lastArgument.end, newText: " }" });
@@ -200,8 +200,8 @@ export function extractObjectFromArguments(workspace: Workspace, request: Extrac
                 func.parameters[first],
             );
         }
-        void firstParameter;
-        void lastParameter;
+        firstParameter;
+        lastParameter;
         edits.push({
             fileName: funcFile.fileName,
             start: parameterRange.start,

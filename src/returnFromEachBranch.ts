@@ -40,7 +40,7 @@ export function returnFromEachBranch(workspace: Workspace, request: ReturnFromEa
                 identifier,
             );
         }
-        for (const reference of findReferences(analysis, workspace, declaration as ts.NamedDeclaration)) {
+        for (const reference of findReferences(analysis, workspace, declaration)) {
             if (enclosingRuntimeFunction(reference) !== container) {
                 throw new Refusal(
                     "variable-may-be-observed",

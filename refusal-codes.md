@@ -6,7 +6,7 @@ Codes are stable, and messages may change.
 A new code is listed in the release notes.
 
 | Code | Meaning |
-|---|---|
+| --- | --- |
 | `no-symbol` | There is no renameable symbol at the cursor. |
 | `not-renameable` | The symbol can't be renamed: it is declared or referenced outside the workspace, such as in the standard library or a package. |
 | `invalid-identifier` | The new name is not a valid identifier, is a reserved word for a symbol other than a member, or doesn't match whether the old name is a private name (`#name`). |

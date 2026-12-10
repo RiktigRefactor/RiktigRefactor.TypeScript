@@ -44,7 +44,7 @@ export function replaceDuplicateFunction(workspace: Workspace, request: ReplaceD
             (statement): statement is ts.FunctionDeclaration =>
                 ts.isFunctionDeclaration(statement) && statement.name?.text === request.keep && statement !== duplicate,
         );
-        if (!kept || !kept.body || !kept.name)
+        if (!kept?.body || !kept.name)
             throw notDuplicate(`There is no function named ${request.keep} next to the duplicate.`);
         const duplicateSymbol = analysis.checker.getSymbolAtLocation(duplicate.name)!;
         const keptSymbol = analysis.checker.getSymbolAtLocation(kept.name)!;
@@ -126,7 +126,7 @@ export function replaceDuplicateFunction(workspace: Workspace, request: ReplaceD
             hasComment(
                 text.slice(
                     duplicate.end,
-                    text.indexOf("\n", duplicate.end) === -1 ? text.length : text.indexOf("\n", duplicate.end),
+                    !text.includes("\n", duplicate.end) ? text.length : text.indexOf("\n", duplicate.end),
                 ),
             )
         ) {

@@ -122,20 +122,19 @@ type CursorRefactoring = (
 
 /** Refactorings that take a cursor and options, with a `naive` option the edge cases run against. */
 const cursorRefactorings: Record<string, CursorRefactoring> = {
-    "make-method-static": makeMethodStatic as CursorRefactoring,
+    "make-method-static": makeMethodStatic,
     "move-static-member": moveStaticMember as unknown as CursorRefactoring,
-    "inline-variable": ((workspace, request) => inlineVariable(workspace, request)) as CursorRefactoring,
-    "remove-unused-import": ((workspace, request) => removeUnusedImport(workspace, request)) as CursorRefactoring,
-    "introduce-guard-clause": ((workspace, request) => introduceGuardClause(workspace, request)) as CursorRefactoring,
-    "move-to-module-level": ((workspace, request) => moveToModuleLevel(workspace, request)) as CursorRefactoring,
-    "remove-dead-assignment": ((workspace, request) => removeDeadAssignment(workspace, request)) as CursorRefactoring,
-    "replace-parameter-with-value": ((workspace, request) =>
-        replaceParameterWithValue(workspace, request)) as CursorRefactoring,
-    "return-from-each-branch": ((workspace, request) => returnFromEachBranch(workspace, request)) as CursorRefactoring,
-    "unroll-loop": ((workspace, request) => unrollLoop(workspace, request)) as CursorRefactoring,
+    "inline-variable": (workspace, request) => inlineVariable(workspace, request),
+    "remove-unused-import": (workspace, request) => removeUnusedImport(workspace, request),
+    "introduce-guard-clause": (workspace, request) => introduceGuardClause(workspace, request),
+    "move-to-module-level": (workspace, request) => moveToModuleLevel(workspace, request),
+    "remove-dead-assignment": (workspace, request) => removeDeadAssignment(workspace, request),
+    "replace-parameter-with-value": (workspace, request) => replaceParameterWithValue(workspace, request),
+    "return-from-each-branch": (workspace, request) => returnFromEachBranch(workspace, request),
+    "unroll-loop": (workspace, request) => unrollLoop(workspace, request),
     "convert-to-instance-method": convertToInstanceMethod as unknown as CursorRefactoring,
     "move-to-module": moveToModule as unknown as CursorRefactoring,
-    "inline-function": ((workspace, request) => inlineFunction(workspace, request)) as CursorRefactoring,
+    "inline-function": (workspace, request) => inlineFunction(workspace, request),
     "extract-object-from-arguments": extractObjectFromArguments as unknown as CursorRefactoring,
     "replace-duplicate-method": replaceDuplicateFunction as unknown as CursorRefactoring,
 };

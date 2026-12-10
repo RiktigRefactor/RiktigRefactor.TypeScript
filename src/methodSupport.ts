@@ -419,7 +419,7 @@ export function movedRange(sourceFile: ts.SourceFile, member: ts.Node) {
     let deleteEnd = member.end;
     const restOfLine = text.slice(
         member.end,
-        text.indexOf("\n", member.end) === -1 ? text.length : text.indexOf("\n", member.end),
+        !text.includes("\n", member.end) ? text.length : text.indexOf("\n", member.end),
     );
     if (indentation.trim() === "" && restOfLine.trim() === "") {
         deleteStart = start;

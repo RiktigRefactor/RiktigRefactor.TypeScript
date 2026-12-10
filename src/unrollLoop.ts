@@ -92,7 +92,7 @@ export function unrollLoop(workspace: Workspace, request: UnrollLoopRequest): Re
         checkBody(body, loop, name, analysis.checker, variable, notUnrollable);
         const typeText = analysis.checker.typeToString(analysis.checker.getTypeAtLocation(variable.name));
         const type = ts.isForOfStatement(loop) ? widened(analysis.checker, variable) : "number";
-        void typeText;
+        typeText;
 
         const ind = lineIndentation(text, loop.getStart(sourceFile));
         const newline = newlineOf(text);
@@ -113,7 +113,7 @@ export function unrollLoop(workspace: Workspace, request: UnrollLoopRequest): Re
         for (const value of values) {
             copies += `${ind}{${newline}${bodyIndentation}${keyword} ${name}: ${type} = ${value};${newline}${bodyText}${newline}${ind}}${newline}`;
         }
-        void unit;
+        unit;
         const start = lineStartOf(text, loop.getStart(sourceFile));
         const afterEnd = text.indexOf("\n", loop.end);
         const trailing = text.slice(loop.end, afterEnd === -1 ? text.length : afterEnd);
@@ -252,7 +252,7 @@ function countedValues(
         if (!holds) break;
         values.push(String(value));
     }
-    void sourceFile;
+    sourceFile;
     return { variable, values };
 }
 
@@ -316,14 +316,16 @@ function checkBody(
         if (
             ts.isIdentifier(node) &&
             node.text === name &&
-            checker.getSymbolAtLocation(node) === checker.getSymbolAtLocation(variable.name as ts.Identifier)
+            checker.getSymbolAtLocation(node) === checker.getSymbolAtLocation(variable.name)
         ) {
             if (isAssignmentTarget(node)) throw notUnrollable("The body assigns the loop variable.", node);
         }
         if (ts.isLabeledStatement(node)) throw notUnrollable("The body has a labeled statement.", node);
-        ts.forEachChild(node, (child) => visit(child, nestedLoop, nestedSwitch));
+        ts.forEachChild(node, (child) => {
+            visit(child, nestedLoop, nestedSwitch);
+        });
     };
     visit(body, false, false);
     forEachDescendant(body, () => {});
-    void loop;
+    loop;
 }

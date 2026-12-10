@@ -102,7 +102,7 @@ export function removeUnusedImport(workspace: Workspace, request: RemoveUnusedIm
             deleteTo = binding.end;
         } else {
             const elements = (clause.namedBindings as ts.NamedImports).elements;
-            const index = elements.indexOf(binding as ts.ImportSpecifier);
+            const index = elements.indexOf(binding);
             if (elements.length === 1) {
                 deleteFrom = clause.name!.end;
                 deleteTo = clause.namedBindings!.end;

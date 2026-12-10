@@ -277,7 +277,7 @@ function importIsRetained(
     }
     for (const name of names) {
         const symbol = analysis.checker.getSymbolAtLocation(name);
-        const declaration = symbol?.declarations?.[0] as ts.NamedDeclaration | undefined;
+        const declaration = symbol?.declarations?.[0];
         if (!declaration) continue;
         for (const reference of findReferences(analysis, workspace, declaration)) {
             if (

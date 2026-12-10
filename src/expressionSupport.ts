@@ -317,7 +317,7 @@ export function statementEvaluatingExactlyOnceInOrder(
             if ((parent.flags & ts.NodeFlags.OptionalChain) !== 0)
                 throw notOnce(parent, "it is part of an optional chain");
             if (parent.expression === child) {
-                if (child === selection && ts.isPropertyAccessExpression(parent) === false) {
+                if (child === selection && !ts.isPropertyAccessExpression(parent)) {
                     // an element access reads its object first, so nothing precedes the selection
                 }
                 child = parent;
@@ -352,7 +352,7 @@ export function statementEvaluatingExactlyOnceInOrder(
         }
         if (ts.isPropertyAssignment(parent)) {
             if (parent.initializer !== child) throw notOnce(parent, "it is a computed property name");
-            const literal = parent.parent as ts.ObjectLiteralExpression;
+            const literal = parent.parent;
             for (const property of literal.properties) {
                 if (property === parent) break;
                 if (ts.isPropertyAssignment(property) && !ts.isComputedPropertyName(property.name))

@@ -310,7 +310,7 @@ function callThrough(reference: ts.Node, naive: boolean): MethodCall {
     if (!naive && access.expression.kind === ts.SyntaxKind.SuperKeyword) {
         throw new Refusal("dynamic-dispatch", "The method is called through `super`.", access);
     }
-    return { call: call as ts.CallExpression, receiver: access.expression };
+    return { call: call, receiver: access.expression };
 }
 
 /** Before `async`, `*`, or the name, after any accessibility modifier. */
