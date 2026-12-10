@@ -3,6 +3,8 @@ set -euo pipefail
 
 cd "$(dirname "${BASH_SOURCE[0]}")"
 
-mise exec -- bash -c 'npm ci --no-audit --no-fund && npx prettier --write "src/**/*.ts" "tests/**/*.ts"'
+mise exec -- bash -c 'npm ci --no-audit --no-fund && npx eslint --fix . && npx prettier --write "src/**/*.ts" "tests/**/*.ts"'
 
 mise run mdsnippets
+
+mise exec -- npx markdownlint-cli2 --fix
