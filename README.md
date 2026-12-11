@@ -4,6 +4,7 @@
 
 [![Build and test](https://github.com/RiktigRefactor/RiktigRefactor.TypeScript/actions/workflows/build-and-test.yml/badge.svg)](https://github.com/RiktigRefactor/RiktigRefactor.TypeScript/actions/workflows/build-and-test.yml)
 ![Status: early development](https://img.shields.io/badge/status-early%20development-orange)
+[![npm](https://img.shields.io/npm/v/riktig-ts)](https://www.npmjs.com/package/riktig-ts)
 
 *Riktig* means "correct" in Swedish/Norwegian.
 
@@ -17,6 +18,7 @@ This is the TypeScript implementation of the [RiktigRefactor specification](http
 <!-- toc -->
 ## Contents
 
+* [Install](#install)
 * [What it can do](#what-it-can-do)
   * [Rename](#rename)
   * [Extract Non-capturing Lambda / IIFE](#extract-non-capturing-lambda--iife)
@@ -24,6 +26,19 @@ This is the TypeScript implementation of the [RiktigRefactor specification](http
   * [Move static member](#move-static-member)
 * [Using it](#using-it)
 * [Building and testing](#building-and-testing)<!-- endToc -->
+
+## Install
+
+It needs Node.js 22 or later.
+
+```shell
+npm install -g riktig-ts
+riktig-ts skill
+```
+
+`riktig-ts skill` prints the instructions for AI agents (`SKILL.md`); have your agent run it before it uses the tool.
+
+Every change to `main` is published as a prerelease; to try the latest, run `npm install -g riktig-ts@next`.
 
 ## What it can do
 
@@ -142,13 +157,7 @@ See more details in [docs/move-static-member.md](docs/move-static-member.md).
 
 ## Using it
 
-```shell
-npm install -g riktig-ts
-riktig-ts skill
-```
-
-`riktig-ts skill` prints the instructions for AI agents (`SKILL.md`).
-Then, for example:
+After [installing it](#install), for example:
 
 ```shell
 riktig-ts rename --workspace tsconfig.json --file src/order.ts --at 12:5 --new-name count
