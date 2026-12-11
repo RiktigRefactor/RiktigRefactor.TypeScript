@@ -29,6 +29,12 @@ function run(argv: string[]) {
     return { exitCode, out, err };
 }
 
+test("skill prints the instructions for AI agents", () => {
+    const result = run(["skill"]);
+    assert.equal(result.exitCode, 0, result.err);
+    assert.match(result.out, /^---\nname: riktig-ts\n/);
+});
+
 test("rename prints a diff and leaves the file alone", () => {
     const project = createProject();
     const workspace = path.join(project, "tsconfig.json");

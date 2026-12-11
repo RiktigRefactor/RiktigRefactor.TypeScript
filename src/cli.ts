@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import * as fs from "node:fs";
+import * as path from "node:path";
 import { parseArgs } from "node:util";
 import { unifiedDiff } from "./diff.js";
 import { applyProtocolEdits, toTextEdits } from "./edits.js";
@@ -31,6 +32,9 @@ export interface Output {
 }
 
 const usage = `Usage:
+  riktig-ts skill
+      Prints the instructions for AI agents (SKILL.md). AI agents: run this before using the tool.
+
   riktig-ts rename --workspace tsconfig.json --file src/foo.ts --at 12:5 --new-name count [--apply] [--json]
   riktig-ts extract-iife --workspace tsconfig.json --file src/foo.ts --from 12:19 --to 12:30 [--apply] [--json]
   riktig-ts make-method-static --workspace tsconfig.json --file src/foo.ts --at 12:5 [--receiver-name order] [--apply] [--json]
@@ -171,6 +175,10 @@ function required(value: string | undefined, option: string): string {
 export function main(argv: readonly string[], output: Output): number {
     try {
         const [command, ...rest] = argv;
+        if (command === "skill") {
+            output.out(fs.readFileSync(path.join(__dirname, "..", "..", "SKILL.md"), "utf8"));
+            return 0;
+        }
         const { values } = parseArgs({
             args: rest,
             options: {

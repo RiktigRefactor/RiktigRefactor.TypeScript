@@ -1,0 +1,60 @@
+---
+name: riktig-ts
+description: Use when renaming, extracting, inlining, or moving TypeScript code. riktig-ts makes behavior-preserving refactorings, or refuses.
+---
+
+# riktig-ts
+
+For the refactorings below, prefer this tool over editing by hand.
+Every refactoring is a prototype: it might change behavior in cases that nobody has found yet.
+Review the diff and run the tests after using one.
+
+## Refactorings
+
+| Command | Location | What it does |
+| --- | --- | --- |
+| `rename --new-name NAME` | cursor | Renames a symbol and every reference to it across the workspace. |
+| `extract-iife` | range | Wraps an expression or whole statements in an immediately-invoked function that captures nothing. |
+| `make-method-static [--receiver-name NAME]` | cursor on the method | Makes a method static, taking its receiver as a parameter. |
+| `move-static-member --target FILE#CLASS` | cursor on the member | Moves a static member to another class and updates its references. |
+| `extract-variable --new-name NAME` | range on the expression | Assigns an expression to a new local just before its statement and uses the local in its place. |
+| `extract-constant --name NAME` | range on the literal | Moves a literal to a new module-level constant. |
+| `inline-variable` | cursor on the variable | Replaces the uses of a variable that is assigned once with its value. |
+| `remove-unused-import` | cursor on the imported name | Deletes an import that nothing uses. |
+| `introduce-guard-clause` | cursor on `if` | Un-nests an `if` by leaving early. |
+| `move-to-module-level` | cursor on the function | Moves a nested function that captures nothing to module level. |
+| `remove-dead-assignment` | cursor on the target | Deletes an assignment to a local that is never read. |
+| `replace-parameter-with-value` | cursor on the parameter | Drops a parameter that every call passes the same literal, and assigns the literal in the body. |
+| `return-from-each-branch` | cursor | Returns the value from each branch instead of assigning a variable that is then returned. |
+| `unroll-loop` | cursor on `for` | Replaces a small loop with a copy of its body per value. |
+| `convert-to-instance-method --receiver NAME` | cursor on the function | Makes a function a method of the class whose instance every call passes as `NAME`. |
+| `move-to-module --target FILE` | cursor on the function | Moves a module-level function to another module. |
+| `inline-function` | cursor on the call | Replaces a call with the function's body. |
+| `extract-object-from-arguments --parameters A,B --type-name NAME` | cursor on the function | Groups parameters into a new type and updates the calls. |
+| `replace-duplicate-method --keep NAME` | cursor on the duplicate | Calls the identical function `NAME` instead, and deletes the duplicate. |
+
+## Locations
+
+```shell
+riktig-ts rename --workspace tsconfig.json --file src/order.ts --at 12:5 --new-name total
+riktig-ts extract-iife --workspace tsconfig.json --file src/order.ts --from 12:19 --to 12:30
+```
+
+The workspace is the set of files a `tsconfig.json` includes.
+Lines and columns are 1-based; columns count Unicode scalar values.
+`--to` is the position just after the selection.
+Line and column numbers are easy to get wrong, and a wrong location can still succeed, preserving behavior while changing the wrong code.
+Check the diff changes the code you meant before passing `--apply`.
+
+## Results
+
+By default the command prints a diff and writes nothing; `--apply` writes the files, and `--json` prints the result as JSON.
+The exit code is 0 on success, 1 on a refusal, and 2 on an error.
+
+A refusal has a code, a message, usually a location, and sometimes a suggestion.
+Change the selection or the code as it says, then retry.
+Do not make the same change by hand to get around a refusal without telling the user that it is not verified.
+
+## Commits
+
+Commit refactorings separately from behavior changes.
