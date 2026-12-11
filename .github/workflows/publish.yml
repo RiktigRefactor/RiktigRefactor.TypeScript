@@ -1,0 +1,59 @@
+name: Publish
+
+# Every push to main publishes a prerelease, <package.json version>-main.<run number>, under the npm dist-tag "next".
+# A real release is started by hand: Actions > Publish > Run workflow, with a version such as 1.2.3
+# (or: gh workflow run publish.yml -f version=1.2.3). It publishes under "latest" and creates a GitHub release.
+# Nothing is published until the repository variable PUBLISH_ENABLED is true.
+# npm trusts this workflow (no token) once it is set up as the package's trusted publisher on npmjs.com.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Release version, e.g. 1.2.3 (leave empty for a prerelease)'
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: vars.PUBLISH_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
+      - name: Set version
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+        run: |
+          if [ -n "$INPUT_VERSION" ]; then
+            if ! [[ "$INPUT_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+              echo "Version must look like 1.2.3" >&2; exit 1
+            fi
+            version="$INPUT_VERSION"; dist_tag=latest
+          else
+            version="$(node -p "require('./package.json').version")-main.${{ github.run_number }}"; dist_tag=next
+          fi
+          npm version "$version" --no-git-tag-version
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+          echo "DIST_TAG=$dist_tag" >> "$GITHUB_ENV"
+      - run: ./build-and-test
+        shell: bash
+      # Trusted publishing needs npm 11.5.1 or later.
+      - run: npm install --global npm@11
+      - run: npm publish --tag "$DIST_TAG"
+      - name: GitHub release
+        if: env.DIST_TAG == 'latest'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "v$VERSION" --target "$GITHUB_SHA" --title "v$VERSION" --generate-notes

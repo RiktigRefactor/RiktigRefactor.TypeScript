@@ -1,14 +1,24 @@
 {
-  "name": "riktigrefactor-typescript",
-  "version": "0.0.0",
-  "description": "Behavior-preserving refactorings for TypeScript",
+  "name": "riktig-ts",
+  "version": "0.1.0",
+  "description": "Behavior-preserving refactorings for TypeScript, built for AI agents. Refuses when it cannot prove a change is safe.",
   "license": "MIT",
-  "private": true,
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/RiktigRefactor/RiktigRefactor.TypeScript.git"
+  },
+  "homepage": "https://github.com/RiktigRefactor/RiktigRefactor.TypeScript#readme",
   "type": "commonjs",
   "main": "dist/src/index.js",
+  "types": "dist/src/index.d.ts",
   "bin": {
     "riktig-ts": "dist/src/cli.js"
   },
+  "files": [
+    "dist/src/**/*.js",
+    "dist/src/**/*.d.ts",
+    "SKILL.md"
+  ],
   "engines": {
     "node": ">=22"
   },

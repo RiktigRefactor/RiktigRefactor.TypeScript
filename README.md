@@ -142,10 +142,16 @@ See more details in [docs/move-static-member.md](docs/move-static-member.md).
 
 ## Using it
 
-The package is not published yet; from a clone, build it with `./build-and-test` and run:
+```shell
+npm install -g riktig-ts
+riktig-ts skill
+```
+
+`riktig-ts skill` prints the instructions for AI agents (`SKILL.md`).
+Then, for example:
 
 ```shell
-node dist/src/cli.js rename --workspace tsconfig.json --file src/order.ts --at 12:5 --new-name count
+riktig-ts rename --workspace tsconfig.json --file src/order.ts --at 12:5 --new-name count
 ```
 
 See [the command line](docs/command-line.md) for the options and exit codes, and [the library](docs/library.md) for using it from code.

@@ -1,6 +1,14 @@
 # Command line
 
-The package is not published yet; from a clone, build it with `./build-and-test` and run `node dist/src/cli.js` in place of `riktig-ts`.
+Install it with npm; it needs Node.js 22 or later:
+
+```shell
+npm install -g riktig-ts
+```
+
+To run it from a clone instead, build it with `./build-and-test` and run `node dist/src/cli.js` in place of `riktig-ts`.
+
+`riktig-ts skill` prints the instructions for AI agents.
 
 The commands are `rename`, `extract-iife`, `make-method-static`, `move-static-member`, `extract-variable`, `extract-constant`, `inline-variable` and `remove-unused-import`, `replace-parameter-with-value`, `return-from-each-branch`, `unroll-loop`, `move-to-module-level`, `remove-dead-assignment` `introduce-guard-clause`, `inline-function`, `move-to-module`, `convert-to-instance-method`, `extract-object-from-arguments` and `replace-duplicate-method`; each refactoring's page shows an example.
 The workspace is the set of files a `tsconfig.json` includes.
