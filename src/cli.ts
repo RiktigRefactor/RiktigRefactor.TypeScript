@@ -25,6 +25,7 @@ import { makeMethodStatic } from "./makeMethodStatic.js";
 import { moveStaticMember } from "./moveStaticMember.js";
 import type { Position, Result } from "./protocol.js";
 import { rename } from "./rename.js";
+import { crashNotice, currentToolEnvironment, issueDraft, type ToolEnvironment } from "./reportIssue.js";
 import { Workspace } from "./workspace.js";
 
 export interface Output {
@@ -38,6 +39,9 @@ const usage = `Usage:
 
   riktig-ts install
       Prints instructions for an AI agent to install a riktig-ts skill. Installs nothing itself.
+
+  riktig-ts report-issue
+      Prints a draft issue to fill in and file. It sends nothing.
 
   riktig-ts rename --workspace tsconfig.json --file src/foo.ts --at 12:5 --new-name count [--apply] [--json]
   riktig-ts extract-iife --workspace tsconfig.json --file src/foo.ts --from 12:19 --to 12:30 [--apply] [--json]
@@ -176,7 +180,11 @@ function required(value: string | undefined, option: string): string {
     return value;
 }
 
-export function main(argv: readonly string[], output: Output): number {
+export function main(
+    argv: readonly string[],
+    output: Output,
+    environment: () => ToolEnvironment = currentToolEnvironment,
+): number {
     try {
         const [command, ...rest] = argv;
         if (command === "skill") {
@@ -185,6 +193,10 @@ export function main(argv: readonly string[], output: Output): number {
         }
         if (command === "install") {
             output.out(installInstructionsFrom(fs.readFileSync(path.join(__dirname, "..", "..", "SKILL.md"), "utf8")));
+            return 0;
+        }
+        if (command === "report-issue") {
+            output.out(issueDraft(environment()));
             return 0;
         }
         const { values } = parseArgs({
@@ -221,7 +233,10 @@ export function main(argv: readonly string[], output: Output): number {
         return 0;
     } catch (error) {
         if (error instanceof UsageError) output.err(`${error.message}\n\n${usage}\n`);
-        else output.err(`${error instanceof Error ? error.message : String(error)}\n`);
+        else {
+            output.err(`${error instanceof Error ? error.message : String(error)}\n`);
+            output.err(crashNotice(environment()));
+        }
         return 2;
     }
 }

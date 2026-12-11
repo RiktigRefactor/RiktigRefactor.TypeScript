@@ -25,6 +25,7 @@ This is the TypeScript implementation of the [RiktigRefactor specification](http
   * [Make method static](#make-method-static)
   * [Move static member](#move-static-member)
 * [Using it](#using-it)
+* [Reporting issues](#reporting-issues)
 * [Building and testing](#building-and-testing)<!-- endToc -->
 
 ## Install
@@ -165,6 +166,11 @@ riktig-ts rename --workspace tsconfig.json --file src/order.ts --at 12:5 --new-n
 ```
 
 See [the command line](docs/command-line.md) for the options and exit codes, and [the library](docs/library.md) for using it from code.
+
+## Reporting issues
+
+File issues at <https://github.com/RiktigRefactor/RiktigRefactor.TypeScript/issues/new/choose>.
+`riktig-ts report-issue` prints a draft issue to fill in; it sends nothing, so you decide what to file.
 
 ## Building and testing
 

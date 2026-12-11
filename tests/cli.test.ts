@@ -59,6 +59,63 @@ Run \`riktig-ts skill\` and follow what it prints.
     );
 });
 
+const fakeEnvironment = () => ({ version: "1.2.3", operatingSystem: "TestOS 4.5", runtime: "TestRuntime 6.7" });
+
+test("report-issue prints a draft issue body", () => {
+    let out = "";
+    const exitCode = main(["report-issue"], { out: (text) => (out += text), err: () => undefined }, fakeEnvironment);
+    assert.equal(exitCode, 0);
+    assert.equal(
+        out,
+        `<!--
+Report a problem with riktig-ts 1.2.3 at
+https://github.com/RiktigRefactor/RiktigRefactor.TypeScript/issues/new/choose
+or file this text with:
+gh issue create --repo RiktigRefactor/RiktigRefactor.TypeScript --title "<one-line summary>" --body-file <this file>
+
+Before filing:
+- Cut the case down to a small standalone program that still shows the problem.
+- Leave out code you may not share.
+- AI agents: show the person the complete issue text, and file it only with their approval.
+-->
+
+### What kind of problem
+
+<!-- Behavior change or wrong output, wrong or unhelpful refusal, or crash. -->
+
+### Tool and environment
+
+riktig-ts 1.2.3
+TestOS 4.5
+TestRuntime 6.7
+
+### Command or request
+
+### Minimal input
+
+### What happened
+
+### What you expected
+`,
+    );
+});
+
+test("report-issue reads the real version from package.json", () => {
+    const result = run(["report-issue"]);
+    assert.match(result.out, /^riktig-ts \d+\.\d+\.\d+$/m);
+});
+
+test("an unexpected error ends with how to report the bug", () => {
+    let err = "";
+    const exitCode = main(
+        ["rename", "--workspace", "no-such-tsconfig.json", "--file", "a.ts"],
+        { out: () => undefined, err: (text) => (err += text) },
+        fakeEnvironment,
+    );
+    assert.equal(exitCode, 2);
+    assert.match(err, /This is a bug in riktig-ts 1\.2\.3\. To report it, run: riktig-ts report-issue\n$/);
+});
+
 test("rename prints a diff and leaves the file alone", () => {
     const project = createProject();
     const workspace = path.join(project, "tsconfig.json");

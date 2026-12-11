@@ -10,6 +10,7 @@ To run it from a clone instead, build it with `./build-and-test` and run `node d
 
 `riktig-ts install` prints instructions for an AI agent to install a `riktig-ts` skill that runs `riktig-ts skill`.
 `riktig-ts skill` prints the instructions for AI agents.
+`riktig-ts report-issue` prints a draft issue to fill in and file; it sends nothing.
 
 The commands are `rename`, `extract-iife`, `make-method-static`, `move-static-member`, `extract-variable`, `extract-constant`, `inline-variable` and `remove-unused-import`, `replace-parameter-with-value`, `return-from-each-branch`, `unroll-loop`, `move-to-module-level`, `remove-dead-assignment` `introduce-guard-clause`, `inline-function`, `move-to-module`, `convert-to-instance-method`, `extract-object-from-arguments` and `replace-duplicate-method`; each refactoring's page shows an example.
 The workspace is the set of files a `tsconfig.json` includes.
