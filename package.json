@@ -1,6 +1,6 @@
 {
   "name": "riktig-ts",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Behavior-preserving refactorings for TypeScript, built for AI agents. Refuses when it cannot prove a change is safe.",
   "license": "MIT",
   "repository": {
