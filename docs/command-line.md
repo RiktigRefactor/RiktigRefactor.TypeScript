@@ -8,6 +8,7 @@ npm install -g riktig-ts
 
 To run it from a clone instead, build it with `./build-and-test` and run `node dist/src/cli.js` in place of `riktig-ts`.
 
+`riktig-ts install` prints instructions for an AI agent to install a `riktig-ts` skill that runs `riktig-ts skill`.
 `riktig-ts skill` prints the instructions for AI agents.
 
 The commands are `rename`, `extract-iife`, `make-method-static`, `move-static-member`, `extract-variable`, `extract-constant`, `inline-variable` and `remove-unused-import`, `replace-parameter-with-value`, `return-from-each-branch`, `unroll-loop`, `move-to-module-level`, `remove-dead-assignment` `introduce-guard-clause`, `inline-function`, `move-to-module`, `convert-to-instance-method`, `extract-object-from-arguments` and `replace-duplicate-method`; each refactoring's page shows an example.

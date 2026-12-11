@@ -7,6 +7,7 @@ import { applyProtocolEdits, toTextEdits } from "./edits.js";
 import { extractConstant } from "./extractConstant.js";
 import { extractIife } from "./extractIife.js";
 import { extractVariable } from "./extractVariable.js";
+import { installInstructionsFrom } from "./installInstructions.js";
 import { inlineVariable } from "./inlineVariable.js";
 import { removeUnusedImport } from "./removeUnusedImport.js";
 import { introduceGuardClause } from "./introduceGuardClause.js";
@@ -34,6 +35,9 @@ export interface Output {
 const usage = `Usage:
   riktig-ts skill
       Prints the instructions for AI agents (SKILL.md). AI agents: run this before using the tool.
+
+  riktig-ts install
+      Prints instructions for an AI agent to install a riktig-ts skill. Installs nothing itself.
 
   riktig-ts rename --workspace tsconfig.json --file src/foo.ts --at 12:5 --new-name count [--apply] [--json]
   riktig-ts extract-iife --workspace tsconfig.json --file src/foo.ts --from 12:19 --to 12:30 [--apply] [--json]
@@ -177,6 +181,10 @@ export function main(argv: readonly string[], output: Output): number {
         const [command, ...rest] = argv;
         if (command === "skill") {
             output.out(fs.readFileSync(path.join(__dirname, "..", "..", "SKILL.md"), "utf8"));
+            return 0;
+        }
+        if (command === "install") {
+            output.out(installInstructionsFrom(fs.readFileSync(path.join(__dirname, "..", "..", "SKILL.md"), "utf8")));
             return 0;
         }
         const { values } = parseArgs({

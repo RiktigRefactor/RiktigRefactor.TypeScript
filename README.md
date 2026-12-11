@@ -33,10 +33,11 @@ It needs Node.js 22 or later.
 
 ```shell
 npm install -g riktig-ts
-riktig-ts skill
+riktig-ts install
 ```
 
-`riktig-ts skill` prints the instructions for AI agents (`SKILL.md`); have your agent run it before it uses the tool.
+`riktig-ts install` prints instructions for your AI agent to install a `riktig-ts` skill, so it knows to use the tool; give them to your agent.
+The skill runs `riktig-ts skill`, which prints the instructions for AI agents (`SKILL.md`) that match the installed version.
 
 Every change to `main` is published as a prerelease; to try the latest, run `npm install -g riktig-ts@next`.
 

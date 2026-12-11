@@ -35,6 +35,30 @@ test("skill prints the instructions for AI agents", () => {
     assert.match(result.out, /^---\nname: riktig-ts\n/);
 });
 
+test("install prints instructions to install a stub skill that runs the skill command", () => {
+    const result = run(["install"]);
+    assert.equal(result.exitCode, 0, result.err);
+    assert.equal(result.err, "");
+    assert.equal(
+        result.out,
+        `# Install the riktig-ts skill
+
+1. Ask the user: install it for this directory only, or globally?
+1. Install a skill named \`riktig-ts\`, the way you (the AI agent) do it.
+   Use everything below the line as its contents.
+
+---
+
+---
+name: riktig-ts
+description: Use when renaming, extracting, inlining, or moving TypeScript code. riktig-ts makes behavior-preserving refactorings, or refuses.
+---
+
+Run \`riktig-ts skill\` and follow what it prints.
+`,
+    );
+});
+
 test("rename prints a diff and leaves the file alone", () => {
     const project = createProject();
     const workspace = path.join(project, "tsconfig.json");
