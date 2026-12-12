@@ -212,6 +212,13 @@ export class ExtractionAnalysis {
             throw new Refusal("invalid-selection", 'The selection is a directive such as "use strict".', expression);
         }
         if (ts.isSpreadElement(expression) || ts.isOmittedExpression(expression)) throw notAValue();
+        if (ts.isTaggedTemplateExpression(parent) && parent.template === expression) {
+            throw new Refusal(
+                "invalid-selection",
+                "The selection is the template of a tagged template, which the tag receives in parts, not as a value.",
+                expression,
+            );
+        }
 
         if (isAssignmentTarget(expression)) {
             throw new Refusal(
