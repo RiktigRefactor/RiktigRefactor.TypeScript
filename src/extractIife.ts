@@ -1,17 +1,19 @@
 import ts from "typescript";
-import { EditMap, locationOf, offsetOf, type TextEdit, toProtocolEdits } from "./edits.js";
+import { EditMap, locationOf, type TextEdit, toProtocolEdits } from "./edits.js";
 import {
     checkIdentifierBindsTo,
+    type ExtractedFunctionWording,
     type Extraction,
     ExtractionAnalysis,
     findNodeAt,
     isLowerPrecedenceThanAssignment,
     memberSymbolFlags,
     Refusal,
-    trimWhitespace,
+    selectedRange,
+    type SelectionRequest,
     typeAsUsed,
 } from "./extractionAnalysis.js";
-import type { Position, Result } from "./protocol.js";
+import type { Result } from "./protocol.js";
 import { bugReportSuggestion, refuse } from "./results.js";
 import {
     collectBoundOccurrences,
@@ -22,13 +24,7 @@ import {
 } from "./verification.js";
 import type { Workspace } from "./workspace.js";
 
-export interface ExtractIifeRequest {
-    /** Relative to the workspace root, or absolute. */
-    file: string;
-    start: Position;
-    /** The position just after the selection. */
-    end: Position;
-}
+export type ExtractIifeRequest = SelectionRequest;
 
 export interface ExtractIifeOptions {
     /**
@@ -43,18 +39,9 @@ export function extractIife(
     request: ExtractIifeRequest,
     options: ExtractIifeOptions = {},
 ): Result {
-    const fileName = workspace.absolutePath(request.file);
-    const text = workspace.files.get(fileName);
-    if (text === undefined) throw new Error(`The file ${request.file} is not part of the workspace.`);
-    const rawStart = offsetOf(text, request.start);
-    const rawEnd = offsetOf(text, request.end);
-    if (rawStart === undefined || rawEnd === undefined || rawEnd < rawStart) {
-        throw new Error(`The range is outside ${request.file}.`);
-    }
-
+    const { fileName, text, start, end } = selectedRange(workspace, request);
     const program = workspace.createLanguageService().getProgram()!;
     const sourceFile = program.getSourceFile(fileName)!;
-    const { start, end } = trimWhitespace(text, rawStart, rawEnd);
     const site = (node?: ts.Node) => {
         if (!node) return { fileName, start, end };
         return { fileName, start: node.getStart(sourceFile), end: node.end };
@@ -62,7 +49,14 @@ export function extractIife(
 
     let plan: ExtractionPlan;
     try {
-        const analysis = new ExtractionAnalysis(program, sourceFile, start, end, options.naive === true);
+        const analysis = new ExtractionAnalysis(
+            program,
+            sourceFile,
+            start,
+            end,
+            options.naive === true,
+            arrowFunctionWording,
+        );
         plan = buildPlan(analysis, analysis.analyze());
     } catch (error) {
         if (error instanceof Refusal)
@@ -98,6 +92,12 @@ export function extractIife(
     }
     return successResult(workspace, fileName, start, end, edits);
 }
+
+const arrowFunctionWording: ExtractedFunctionWording = {
+    theFunction: "the arrow function",
+    usesFunctionContext: (use) =>
+        `The selection uses \`${use}\`, which the arrow function would take from the enclosing function.`,
+};
 
 function successResult(workspace: Workspace, fileName: string, start: number, end: number, edits: TextEdit[]): Result {
     const location = locationOf(workspace, fileName, start, end);

@@ -1,6 +1,6 @@
 import ts from "typescript";
-import type { EditMap } from "./edits.js";
-import type { RefusalCode } from "./protocol.js";
+import { offsetOf, type PositionMap } from "./edits.js";
+import type { Position, RefusalCode } from "./protocol.js";
 import {
     bindsOwnArgumentsAndSuper,
     enclosingRuntimeFunction,
@@ -11,6 +11,7 @@ import {
 } from "./semantics.js";
 import { forEachDescendant } from "./syntax.js";
 import { symbolKey, symbolsBoundBy } from "./verification.js";
+import type { Workspace } from "./workspace.js";
 
 /** Thrown while analyzing the selection when the refactoring must refuse. */
 export class Refusal {
@@ -33,6 +34,35 @@ export interface Parameter {
     isWrittenInSelection: boolean;
 }
 
+/** How refusal messages name the function the selection moves into. */
+export interface ExtractedFunctionWording {
+    /** Such as "the arrow function". */
+    theFunction: string;
+    /** The message for a selection that uses `arguments`, `super` or `new.target`, given that use's text. */
+    usesFunctionContext(use: string): string;
+}
+
+export interface SelectionRequest {
+    /** Relative to the workspace root, or absolute. */
+    file: string;
+    start: Position;
+    /** The position just after the selection. */
+    end: Position;
+}
+
+/** The request's file and its selection as offsets, without the whitespace around the selection. */
+export function selectedRange(workspace: Workspace, request: SelectionRequest) {
+    const fileName = workspace.absolutePath(request.file);
+    const text = workspace.files.get(fileName);
+    if (text === undefined) throw new Error(`The file ${request.file} is not part of the workspace.`);
+    const rawStart = offsetOf(text, request.start);
+    const rawEnd = offsetOf(text, request.end);
+    if (rawStart === undefined || rawEnd === undefined || rawEnd < rawStart) {
+        throw new Error(`The range is outside ${request.file}.`);
+    }
+    return { fileName, text, ...trimWhitespace(text, rawStart, rawEnd) };
+}
+
 /** The selection and the locals it uses, once every precondition of wrapping it in a function holds. */
 export interface Extraction {
     selection: Selection;
@@ -40,7 +70,7 @@ export interface Extraction {
     parameters: Parameter[];
 }
 
-export function trimWhitespace(text: string, start: number, end: number) {
+function trimWhitespace(text: string, start: number, end: number) {
     while (start < end && /\s/.test(text[start])) start++;
     while (end > start && /\s/.test(text[end - 1])) end--;
     return { start, end };
@@ -57,7 +87,7 @@ function isDirectEval(node: ts.Node): boolean {
 }
 
 export class ExtractionAnalysis {
-    private readonly checker: ts.TypeChecker;
+    readonly checker: ts.TypeChecker;
     readonly text: string;
 
     constructor(
@@ -66,6 +96,7 @@ export class ExtractionAnalysis {
         readonly start: number,
         readonly end: number,
         readonly naive: boolean,
+        private readonly wording: ExtractedFunctionWording,
     ) {
         this.checker = program.getTypeChecker();
         this.text = sourceFile.text;
@@ -85,7 +116,7 @@ export class ExtractionAnalysis {
         return { selection, selectedNodes, parameters };
     }
 
-    private isInSelection(node: ts.Node): boolean {
+    isInSelection(node: ts.Node): boolean {
         return node.getStart(this.sourceFile) >= this.start && node.end <= this.end;
     }
 
@@ -262,7 +293,7 @@ export class ExtractionAnalysis {
             if (node.kind === ts.SyntaxKind.SuperKeyword || isNewTarget || isArguments) {
                 throw new Refusal(
                     "arguments-or-super",
-                    `The selection uses \`${node.getText(this.sourceFile)}\`, which the arrow function would take from the enclosing function.`,
+                    this.wording.usesFunctionContext(node.getText(this.sourceFile)),
                     node,
                 );
             }
@@ -284,7 +315,7 @@ export class ExtractionAnalysis {
         if (ts.isReturnStatement(node)) {
             throw new Refusal(
                 "non-local-control-flow",
-                "The selection contains `return`, which would return from the arrow function instead.",
+                `The selection contains \`return\`, which would return from ${this.wording.theFunction} instead.`,
                 node,
             );
         }
@@ -325,7 +356,7 @@ export class ExtractionAnalysis {
         }
     }
 
-    private isLocalVariable(symbol: ts.Symbol): boolean {
+    isLocalVariable(symbol: ts.Symbol): boolean {
         if (!(symbol.flags & (ts.SymbolFlags.BlockScopedVariable | ts.SymbolFlags.FunctionScopedVariable)))
             return false;
         const declaration = symbol.valueDeclaration ?? symbol.declarations?.[0];
@@ -379,7 +410,7 @@ export class ExtractionAnalysis {
                 if (kind === "expression" && isWrittenInSelection) {
                     throw new Refusal(
                         "expression-writes-variable",
-                        `The selected expression assigns \`${symbol.name}\`; the arrow function would assign only its parameter.`,
+                        `The selected expression assigns \`${symbol.name}\`; ${this.wording.theFunction} would assign only its parameter.`,
                         occurrences.find(isAssignmentTarget),
                     );
                 }
@@ -423,7 +454,7 @@ export class ExtractionAnalysis {
         if (inClosure) {
             throw new Refusal(
                 "captured-variable",
-                `\`${symbol.name}\` is assigned, and a closure uses it, so a copy passed to the arrow function could go stale.`,
+                `\`${symbol.name}\` is assigned, and a closure uses it, so a copy passed to ${this.wording.theFunction} could go stale.`,
                 inClosure,
             );
         }
@@ -496,7 +527,7 @@ export class ExtractionAnalysis {
         return this.typeText(type, occurrences[0]);
     }
 
-    private typeText(type: ts.Type, node: ts.Node): string {
+    typeText(type: ts.Type, node: ts.Node): string {
         const text = this.checker.typeToString(
             type,
             node,
@@ -518,7 +549,7 @@ export class ExtractionAnalysis {
             if (ts.isVariableStatement(statement) && statement.declarationList.flags & ts.NodeFlags.Using) {
                 throw new Refusal(
                     "declaration-escapes",
-                    "A `using` declaration would be disposed when the arrow function returns instead of at the end of its block.",
+                    `A \`using\` declaration would be disposed when ${this.wording.theFunction} returns instead of at the end of its block.`,
                     statement,
                 );
             }
@@ -649,7 +680,7 @@ export function checkIdentifierBindsTo(
     sourceFile: ts.SourceFile,
     position: number,
     parameter: Parameter,
-    editMap: EditMap,
+    editMap: PositionMap,
 ): string | undefined {
     let found: ts.Identifier | undefined;
     forEachDescendant(sourceFile, (node) => {
