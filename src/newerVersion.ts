@@ -36,9 +36,51 @@ const { workerData } = require("node:worker_threads");
 })();
 `;
 
-function isCheckWanted(installedVersion: string, environment: NodeJS.ProcessEnv): boolean {
-    if (environment.CI || environment.NO_UPDATE_NOTIFIER || environment.RIKTIG_NO_UPDATE_CHECK) return false;
-    return installedVersion !== "0.0.0";
+/** Why there is no check, or undefined when there is one. */
+export function reasonToSkipCheck(installedVersion: string, environment: NodeJS.ProcessEnv): string | undefined {
+    if (environment.CI) return "CI is set";
+    if (environment.NO_UPDATE_NOTIFIER) return "NO_UPDATE_NOTIFIER is set";
+    if (environment.RIKTIG_NO_UPDATE_CHECK) return "RIKTIG_NO_UPDATE_CHECK is set";
+    if (installedVersion === "0.0.0") return "this is a build from source (version 0.0.0)";
+    return undefined;
+}
+
+function distTagsUrl(packageName: string, environment: NodeJS.ProcessEnv): string {
+    const registry = (environment.npm_config_registry ?? "https://registry.npmjs.org/").replace(/\/?$/, "/");
+    return `${registry}-/package/${packageName}/dist-tags`;
+}
+
+export type NewerVersionCheck =
+    | { status: "skipped"; reason: string }
+    | { status: "up-to-date" }
+    | { status: "available"; tag: string; version: string }
+    | { status: "error"; message: string };
+
+async function fetchDistTags(url: string): Promise<DistTags> {
+    const response = await fetch(url, { signal: AbortSignal.timeout(10000) });
+    if (!response.ok) throw new Error(`The registry answered ${response.status} ${response.statusText} for ${url}`);
+    const distTags: unknown = await response.json();
+    if (typeof distTags !== "object" || distTags === null)
+        throw new Error(`The registry's answer for ${url} was not a set of dist-tags`);
+    return distTags as DistTags;
+}
+
+/** Asks the registry now and waits for the answer, ignoring the cache; unlike the notice, it reports errors. */
+export async function checkForNewerVersionNow(
+    packageName: string,
+    installedVersion: string,
+    environment: NodeJS.ProcessEnv = process.env,
+    askRegistry: (url: string) => Promise<DistTags> = fetchDistTags,
+): Promise<NewerVersionCheck> {
+    const reason = reasonToSkipCheck(installedVersion, environment);
+    if (reason) return { status: "skipped", reason };
+    try {
+        const newer = newerVersion(installedVersion, await askRegistry(distTagsUrl(packageName, environment)));
+        if (!newer) return { status: "up-to-date" };
+        return { status: "available", ...newer };
+    } catch (error) {
+        return { status: "error", message: error instanceof Error ? error.message : String(error) };
+    }
 }
 
 function parseVersion(text: string | undefined): ParsedVersion | undefined {
@@ -97,15 +139,14 @@ export function startCheckingForNewerVersion(
     installedVersion: string,
     environment: NodeJS.ProcessEnv = process.env,
 ): () => void {
-    if (!isCheckWanted(installedVersion, environment)) return () => {};
+    if (reasonToSkipCheck(installedVersion, environment)) return () => {};
     const cacheFile = cacheFileOf(packageName, environment);
     const cached = readCache(cacheFile);
     let worker: Worker | undefined;
     if (!cached || Date.now() - cached.checkedAt >= oneDayInMilliseconds) {
-        const registry = (environment.npm_config_registry ?? "https://registry.npmjs.org/").replace(/\/?$/, "/");
         worker = new Worker(askTheRegistryAndCacheTheAnswer, {
             eval: true,
-            workerData: { url: `${registry}-/package/${packageName}/dist-tags`, cacheFile },
+            workerData: { url: distTagsUrl(packageName, environment), cacheFile },
         });
         worker.unref();
     }
