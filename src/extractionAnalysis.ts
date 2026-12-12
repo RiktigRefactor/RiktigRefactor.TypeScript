@@ -266,24 +266,31 @@ export class ExtractionAnalysis {
 
     /** Checks `arguments`, `super`, `new.target`, `await`, `yield`, and jumps inside the selection. */
     private checkContents(selected: ts.Node) {
-        const visit = (
-            node: ts.Node,
-            insideFunction: boolean,
-            insideOwnArgumentsBinder: boolean,
-            jumpTargets: JumpTargets,
-        ) => {
+        type Context = [insideFunction: boolean, insideOwnArgumentsBinder: boolean, jumpTargets: JumpTargets];
+        const visit = (node: ts.Node, context: Context, memberContext: Context) => {
+            const [insideFunction, insideOwnArgumentsBinder, jumpTargets] = context;
             this.checkNode(node, insideFunction, insideOwnArgumentsBinder, jumpTargets);
-            const nextInsideFunction = insideFunction || isRuntimeFunction(node);
-            const nextInsideOwnArgumentsBinder =
-                insideOwnArgumentsBinder || bindsOwnArgumentsAndSuper(node) || isClassFieldInitializerBoundary(node);
+            const runsLater = isRuntimeFunction(node) || isClassFieldInitializerBoundary(node);
             let nextTargets = jumpTargets;
             if (isRuntimeFunction(node)) nextTargets = { labels: [], loops: 0, switches: 0 };
             else nextTargets = jumpTargetsInside(node, jumpTargets);
+            const inside: Context = [
+                insideFunction || isRuntimeFunction(node),
+                insideOwnArgumentsBinder || bindsOwnArgumentsAndSuper(node) || isClassFieldInitializerBoundary(node),
+                nextTargets,
+            ];
+            const nextMemberContext = runsLater ? context : memberContext;
             ts.forEachChild(node, (child) => {
-                visit(child, nextInsideFunction, nextInsideOwnArgumentsBinder, nextTargets);
+                // A member's computed name and its decorators are evaluated where the member is declared,
+                // not when the member runs.
+                if (ts.isDecorator(child) && ts.isParameter(node)) visit(child, memberContext, memberContext);
+                else if (runsLater && (ts.isDecorator(child) || ts.isComputedPropertyName(child))) {
+                    visit(child, context, memberContext);
+                } else visit(child, inside, nextMemberContext);
             });
         };
-        visit(selected, false, false, { labels: [], loops: 0, switches: 0 });
+        const outermost: Context = [false, false, { labels: [], loops: 0, switches: 0 }];
+        visit(selected, outermost, outermost);
     }
 
     private checkNode(
