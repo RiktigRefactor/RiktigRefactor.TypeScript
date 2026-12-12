@@ -66,3 +66,17 @@ test("a JSX file: the name the emitted code calls to create elements is refused"
 
     assert.equal(refusalCodeOf(result), "runtime-protocol-name");
 });
+
+test("a JSX file: a local declaration of the name that creates elements is refused, as the new function would not see it", () => {
+    const view = [
+        "const React = { createElement: (tag: string, _properties: unknown) => 'module:' + tag };",
+        "export function render() {",
+        "    const React = { createElement: (tag: string, _properties: unknown) => 'local:' + tag };",
+        "    return /*[*/<div />/*]*/;",
+        "}",
+    ].join(" ");
+
+    const result = extractFrom(view, { jsx: ts.JsxEmit.React }, "main.tsx");
+
+    assert.equal(refusalCodeOf(result), "needs-enclosing-scope");
+});

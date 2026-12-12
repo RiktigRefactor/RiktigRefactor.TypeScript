@@ -346,6 +346,7 @@ class MethodPlanner {
         const outputs = this.naive ? [] : parameters.filter((parameter) => parameter.isWrittenInSelection);
         const typeParametersUsed = new Set<ts.Symbol>();
         this.checkNamesBindAtHome(home, typeParametersUsed);
+        if (!this.naive) this.checkEmittedCodeBindsAtHome(home);
 
         const declaredParameters: { name: string; typeText: string }[] = [];
         if (usesThis) declaredParameters.push({ name: "self", typeText: this.selfTypeText(thisUses[0], home) });
@@ -690,6 +691,26 @@ class MethodPlanner {
             ts.forEachChild(node, visit);
         };
         for (const selected of this.extraction.selectedNodes) visit(selected);
+    }
+
+    /**
+     * The code the compiler emits for the selection can use names that the source does not show, such as the
+     * JSX factory, `require` or `exports`. A declaration around the selection that hides one would not be used
+     * at the new place.
+     */
+    private checkEmittedCodeBindsAtHome(home: Home) {
+        const passedIn = new Set(this.extraction.parameters.map((parameter) => parameter.symbol));
+        for (const name of [...namesTheEmittedModuleUses, ...this.jsxFactoryNames()]) {
+            const atSelection = this.lookup(this.first, name, ts.SymbolFlags.Value);
+            if (!atSelection || this.isDeclaredInSelection(atSelection) || passedIn.has(atSelection)) continue;
+            const atHome = this.lookup(home.scope, name, ts.SymbolFlags.Value);
+            if (atHome && this.isSameSymbol(atHome, atSelection)) continue;
+            throw new Refusal(
+                "needs-enclosing-scope",
+                `A declaration of \`${name}\` around the selection hides the one that the compiled code of the new function would use.`,
+                atSelection.declarations?.[0],
+            );
+        }
     }
 
     private checkBindsAtHome(home: Home, use: ts.Identifier, symbol: ts.Symbol) {

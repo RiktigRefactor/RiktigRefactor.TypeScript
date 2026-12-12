@@ -1,0 +1,11 @@
+{
+  "options": {
+    "newName": "bump"
+  },
+  "refuse": "needs-enclosing-scope",
+  "spec": [
+    "ECMAScript §16.2.3 Exports",
+    "TypeScript feature: CommonJS module emit"
+  ],
+  "notes": "Compiled to CommonJS, an assignment to an exported variable also assigns a property of `exports`, which here is the parameter; in a function at the top level it would be the module's."
+}
