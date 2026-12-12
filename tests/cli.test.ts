@@ -101,8 +101,11 @@ TestRuntime 6.7
 });
 
 test("report-issue reads the real version from package.json", () => {
+    const packageJson = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "..", "package.json"), "utf8")) as {
+        version: string;
+    };
     const result = run(["report-issue"]);
-    assert.match(result.out, /^riktig-ts \d+\.\d+\.\d+$/m);
+    assert.ok(result.out.includes(`\nriktig-ts ${packageJson.version}\n`), result.out);
 });
 
 test("a missing tsconfig is an error in the request, not a bug", () => {
