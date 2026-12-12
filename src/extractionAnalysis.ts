@@ -272,9 +272,9 @@ export class ExtractionAnalysis {
             const [insideFunction, insideOwnArgumentsBinder, jumpTargets] = context;
             this.checkNode(node, insideFunction, insideOwnArgumentsBinder, jumpTargets);
             const runsLater = isRuntimeFunction(node) || isClassFieldInitializerBoundary(node);
-            let nextTargets = jumpTargets;
-            if (isRuntimeFunction(node)) nextTargets = { labels: [], loops: 0, switches: 0 };
-            else nextTargets = jumpTargetsInside(node, jumpTargets);
+            const nextTargets = isRuntimeFunction(node)
+                ? { labels: [], loops: 0, switches: 0 }
+                : jumpTargetsInside(node, jumpTargets);
             const inside: Context = [
                 insideFunction || isRuntimeFunction(node),
                 insideOwnArgumentsBinder || bindsOwnArgumentsAndSuper(node) || isClassFieldInitializerBoundary(node),
