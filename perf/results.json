@@ -1,0 +1,78 @@
+{
+  "schemaVersion": 1,
+  "language": "typescript",
+  "refactoring": "rename",
+  "generatedAt": "2026-12-12T08:31:24Z",
+  "tool": {
+    "name": "riktig-ts",
+    "repository": "RiktigRefactor/RiktigRefactor.TypeScript",
+    "commit": "ecfd15bd6f5a44f683a97ea92fbde6bfece90c2f",
+    "version": null
+  },
+  "environment": {
+    "os": "Linux 6.18.44-fc-v1607",
+    "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+    "cores": 2,
+    "runner": "local",
+    "runUrl": null
+  },
+  "projects": [
+    {
+      "id": "1-line",
+      "name": "One line of TypeScript",
+      "repository": null,
+      "commit": null,
+      "lines": 1,
+      "symbol": "const greeting",
+      "filesEdited": 1,
+      "status": "ok",
+      "runs": 5,
+      "seconds": [
+        2.094,
+        1.934,
+        1.969,
+        2.006,
+        2.02
+      ],
+      "medianSeconds": 2.006
+    },
+    {
+      "id": "10k",
+      "name": "cheerio",
+      "repository": "cheeriojs/cheerio",
+      "commit": "46fb8606efbbc6a64b45277835785113b98e41f2",
+      "lines": 13012,
+      "symbol": "function isCheerio",
+      "filesEdited": 5,
+      "status": "ok",
+      "runs": 5,
+      "seconds": [
+        10.542,
+        11.574,
+        11.154,
+        11.353,
+        11.047
+      ],
+      "medianSeconds": 11.154
+    },
+    {
+      "id": "100k",
+      "name": "date-fns",
+      "repository": "date-fns/date-fns",
+      "commit": "a9739fb3e5384a810e90d7376446f6d84ecc5029",
+      "lines": 91431,
+      "symbol": "function toDate",
+      "filesEdited": 117,
+      "status": "ok",
+      "runs": 5,
+      "seconds": [
+        13.759,
+        14.173,
+        12.803,
+        12.541,
+        13.875
+      ],
+      "medianSeconds": 13.759
+    }
+  ]
+}
