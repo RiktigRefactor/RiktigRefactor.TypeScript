@@ -1,0 +1,9 @@
+{
+  "refuse": "selection-is-reference",
+  "naiveShouldFail": true,
+  "spec": [
+    "ECMAScript §13.3.6.1 Runtime Semantics: Evaluation (CallExpression)",
+    "TypeScript feature: type assertions"
+  ],
+  "notes": "A type assertion around a member that is called leaves it a method call, with the object as this."
+}

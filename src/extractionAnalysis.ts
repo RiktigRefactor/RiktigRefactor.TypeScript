@@ -5,6 +5,7 @@ import {
     bindsOwnArgumentsAndSuper,
     enclosingRuntimeFunction,
     isAssignmentTarget,
+    isParenthesesOrTypeAssertion,
     isClassFieldInitializerBoundary,
     isRuntimeFunction,
     skipParenthesesUpward,
@@ -788,7 +789,7 @@ function isOptionalChainPart(expression: ts.Expression): boolean {
 }
 
 function skipParenthesesDownward(expression: ts.Expression): ts.Expression {
-    while (ts.isParenthesizedExpression(expression)) expression = expression.expression;
+    while (isParenthesesOrTypeAssertion(expression)) expression = expression.expression;
     return expression;
 }
 

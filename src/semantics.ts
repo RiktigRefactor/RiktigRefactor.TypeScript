@@ -7,9 +7,26 @@ export interface NamedSite {
     site: { fileName: string; start: number; end: number };
 }
 
+/**
+ * The outermost expression that denotes what the node denotes:
+ * parentheses and type assertions around a reference leave it a reference, which can be assigned or called as a method.
+ */
 export function skipParenthesesUpward(node: ts.Node): ts.Node {
-    while (ts.isParenthesizedExpression(node.parent)) node = node.parent;
+    while (isParenthesesOrTypeAssertion(node.parent) && node.parent.expression === node) node = node.parent;
     return node;
+}
+
+export function isParenthesesOrTypeAssertion(
+    node: ts.Node,
+): node is
+    ts.ParenthesizedExpression | ts.NonNullExpression | ts.AsExpression | ts.SatisfiesExpression | ts.TypeAssertion {
+    return (
+        ts.isParenthesizedExpression(node) ||
+        ts.isNonNullExpression(node) ||
+        ts.isAsExpression(node) ||
+        ts.isSatisfiesExpression(node) ||
+        ts.isTypeAssertionExpression(node)
+    );
 }
 
 /**
