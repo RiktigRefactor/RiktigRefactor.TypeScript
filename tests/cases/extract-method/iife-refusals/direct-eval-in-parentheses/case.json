@@ -1,0 +1,11 @@
+{
+  "options": {
+    "newName": "extracted"
+  },
+  "refuse": "direct-eval",
+  "naiveShouldFail": true,
+  "spec": [
+    "ECMAScript §19.2.1 eval ( x )"
+  ],
+  "notes": "Parentheses around `eval` leave the call a direct eval, which assigns the local variable by name; a copy passed to the function would not see it."
+}

@@ -5,6 +5,7 @@ import {
     bindsOwnArgumentsAndSuper,
     enclosingRuntimeFunction,
     isAssignmentTarget,
+    isDirectEvalCall,
     isParenthesesOrTypeAssertion,
     isClassFieldInitializerBoundary,
     isRuntimeFunction,
@@ -82,10 +83,6 @@ function trimWhitespace(text: string, start: number, end: number) {
  * so only a type annotation can change which declaration a member resolves to.
  */
 export const memberSymbolFlags = ts.SymbolFlags.Property | ts.SymbolFlags.Method | ts.SymbolFlags.Accessor;
-
-function isDirectEval(node: ts.Node): boolean {
-    return ts.isCallExpression(node) && ts.isIdentifier(node.expression) && node.expression.text === "eval";
-}
 
 export class ExtractionAnalysis {
     readonly checker: ts.TypeChecker;
@@ -353,7 +350,7 @@ export class ExtractionAnalysis {
     private checkNoDirectEval() {
         let found: ts.Node | undefined;
         forEachDescendant(this.sourceFile, (node) => {
-            if (!found && isDirectEval(node)) found = node;
+            if (!found && isDirectEvalCall(node)) found = node;
         });
         if (found) {
             throw new Refusal(
