@@ -1,0 +1,12 @@
+{
+  "options": {
+    "newName": "extracted"
+  },
+  "refuse": "selection-is-reference",
+  "naiveShouldFail": true,
+  "spec": [
+    "ECMAScript §13.5.3.1 Runtime Semantics: Evaluation (The typeof Operator)",
+    "ECMAScript §13.2.9.1 Runtime Semantics: Evaluation (ParenthesizedExpression)"
+  ],
+  "notes": "`typeof` of an undeclared name gives \"undefined\" instead of throwing, also with the name in parentheses or a type assertion, which leave it a reference; a call would read the name and throw."
+}

@@ -228,8 +228,10 @@ export class ExtractionAnalysis {
         }
         const outer = skipParenthesesUpward(expression);
         const outerParent = outer.parent;
+        const unparenthesized = skipParenthesesDownward(expression);
         if (ts.isDeleteExpression(outerParent) || ts.isTypeOfExpression(outerParent)) {
-            if (ts.isDeleteExpression(outerParent) || ts.isIdentifier(expression)) {
+            // Parentheses and type assertions keep a name a reference, so `typeof (name)` doesn't throw either.
+            if (ts.isDeleteExpression(outerParent) || ts.isIdentifier(unparenthesized)) {
                 throw new Refusal(
                     "selection-is-reference",
                     "The operand of `delete` or `typeof` is a reference, not a value.",
@@ -237,7 +239,6 @@ export class ExtractionAnalysis {
                 );
             }
         }
-        const unparenthesized = skipParenthesesDownward(expression);
         const isCallee =
             ((ts.isCallExpression(outerParent) || ts.isNewExpression(outerParent)) &&
                 outerParent.expression === outer) ||
