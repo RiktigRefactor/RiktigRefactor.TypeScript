@@ -105,7 +105,7 @@ test("report-issue reads the real version from package.json", () => {
     assert.match(result.out, /^riktig-ts \d+\.\d+\.\d+$/m);
 });
 
-test("an unexpected error ends with how to report the bug", () => {
+test("a missing tsconfig is an error in the request, not a bug", () => {
     let err = "";
     const exitCode = main(
         ["rename", "--workspace", "no-such-tsconfig.json", "--file", "a.ts"],
@@ -113,7 +113,24 @@ test("an unexpected error ends with how to report the bug", () => {
         fakeEnvironment,
     );
     assert.equal(exitCode, 2);
-    assert.match(err, /This is a bug in riktig-ts 1\.2\.3\. To report it, run: riktig-ts report-issue\n$/);
+    assert.doesNotMatch(err, /This is a bug/);
+});
+
+test("an unexpected error ends with how to report the bug", () => {
+    const workspace = path.join(createProject(), "tsconfig.json");
+    let err = "";
+    const exitCode = main(
+        ["rename", "--workspace", workspace, "--file", "src/order.ts", "--at", "2:11", "--new-name", "sum"],
+        {
+            out: () => {
+                throw new Error("boom");
+            },
+            err: (text) => (err += text),
+        },
+        fakeEnvironment,
+    );
+    assert.equal(exitCode, 2);
+    assert.match(err, /^boom\nThis is a bug in riktig-ts 1\.2\.3\. To report it, run: riktig-ts report-issue\n$/);
 });
 
 test("rename prints a diff and leaves the file alone", () => {

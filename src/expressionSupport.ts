@@ -4,7 +4,7 @@ import { type Analysis, Refusal } from "./methodSupport.js";
 import type { Position } from "./protocol.js";
 import { enclosingRuntimeFunction, isAssignmentTarget, isAssignmentOperator } from "./semantics.js";
 import { forEachDescendant, isReservedWord } from "./syntax.js";
-import type { Workspace } from "./workspace.js";
+import { RequestError, type Workspace } from "./workspace.js";
 
 export interface RangeRequest {
     file: string;
@@ -15,10 +15,10 @@ export interface RangeRequest {
 export function offsetsOfRange(workspace: Workspace, request: RangeRequest) {
     const fileName = workspace.absolutePath(request.file);
     const text = workspace.files.get(fileName);
-    if (text === undefined) throw new Error(`The file ${request.file} is not part of the workspace.`);
+    if (text === undefined) throw new RequestError(`The file ${request.file} is not part of the workspace.`);
     const start = offsetOf(text, request.start);
     const end = offsetOf(text, request.end);
-    if (start === undefined || end === undefined) throw new Error(`The range is outside ${request.file}.`);
+    if (start === undefined || end === undefined) throw new RequestError(`The range is outside ${request.file}.`);
     return { fileName, text, start, end };
 }
 

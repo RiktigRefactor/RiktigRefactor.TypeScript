@@ -3,6 +3,9 @@ import * as fs from "node:fs";
 import * as path from "node:path";
 import ts from "typescript";
 
+/** A problem with what the user asked for, such as a missing tsconfig or a file outside the workspace; not a bug in the tool. */
+export class RequestError extends Error {}
+
 export const defaultCompilerOptions: ts.CompilerOptions = {
     target: ts.ScriptTarget.ES2023,
     lib: ["lib.es2023.d.ts"],
@@ -39,7 +42,7 @@ export class Workspace {
     static fromTsconfig(tsconfigPath: string): Workspace {
         const absoluteConfig = path.resolve(tsconfigPath);
         const config = ts.readConfigFile(absoluteConfig, ts.sys.readFile);
-        if (config.error) throw new Error(ts.flattenDiagnosticMessageText(config.error.messageText, "\n"));
+        if (config.error) throw new RequestError(ts.flattenDiagnosticMessageText(config.error.messageText, "\n"));
         const root = path.dirname(absoluteConfig);
         const parsed = ts.parseJsonConfigFileContent(config.config, ts.sys, root);
         const files = new Map<string, string>();

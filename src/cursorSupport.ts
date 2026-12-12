@@ -2,14 +2,14 @@ import ts from "typescript";
 import { offsetOf } from "./edits.js";
 import { Refusal, refusalResult } from "./methodSupport.js";
 import type { Position, Result } from "./protocol.js";
-import type { Workspace } from "./workspace.js";
+import { RequestError, type Workspace } from "./workspace.js";
 
 export function offsetOfCursor(workspace: Workspace, file: string, position: Position) {
     const fileName = workspace.absolutePath(file);
     const text = workspace.files.get(fileName);
-    if (text === undefined) throw new Error(`The file ${file} is not part of the workspace.`);
+    if (text === undefined) throw new RequestError(`The file ${file} is not part of the workspace.`);
     const offset = offsetOf(text, position);
-    if (offset === undefined) throw new Error(`The position is outside ${file}.`);
+    if (offset === undefined) throw new RequestError(`The position is outside ${file}.`);
     return { fileName, text, offset };
 }
 

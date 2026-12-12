@@ -26,7 +26,7 @@ import { moveStaticMember } from "./moveStaticMember.js";
 import type { Position, Result } from "./protocol.js";
 import { rename } from "./rename.js";
 import { crashNotice, currentToolEnvironment, issueDraft, type ToolEnvironment } from "./reportIssue.js";
-import { Workspace } from "./workspace.js";
+import { RequestError, Workspace } from "./workspace.js";
 
 export interface Output {
     out(text: string): void;
@@ -235,7 +235,7 @@ export function main(
         if (error instanceof UsageError) output.err(`${error.message}\n\n${usage}\n`);
         else {
             output.err(`${error instanceof Error ? error.message : String(error)}\n`);
-            output.err(crashNotice(environment()));
+            if (!(error instanceof RequestError)) output.err(crashNotice(environment()));
         }
         return 2;
     }
