@@ -203,6 +203,13 @@ export class ExtractionAnalysis {
         ) {
             throw notAValue();
         }
+        if (ts.isJsxElement(parent) || ts.isJsxFragment(parent) || ts.isJsxAttribute(parent)) {
+            throw new Refusal(
+                "invalid-selection",
+                "The selection is a JSX child or attribute value, where a call would be text or need braces.",
+                expression,
+            );
+        }
         const declarationName = (parent as ts.NamedDeclaration).name;
         if (declarationName === expression && !ts.isPropertyAccessExpression(parent)) throw notAValue();
         if (ts.isLabeledStatement(parent) || ts.isBreakOrContinueStatement(parent)) throw notAValue();

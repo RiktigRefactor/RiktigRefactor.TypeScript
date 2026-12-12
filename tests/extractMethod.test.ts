@@ -80,3 +80,16 @@ test("a JSX file: a local declaration of the name that creates elements is refus
 
     assert.equal(refusalCodeOf(result), "needs-enclosing-scope");
 });
+
+test("a JSX child: a call there would be text, so the selection is refused", () => {
+    const view = [
+        "const React = { createElement: (tag: string, _properties: unknown, ..._children: unknown[]) => tag };",
+        "export function render() {",
+        "    return <div>/*[*/<span />/*]*/</div>;",
+        "}",
+    ].join(" ");
+
+    const result = extractFrom(view, { jsx: ts.JsxEmit.React }, "main.tsx");
+
+    assert.equal(refusalCodeOf(result), "invalid-selection");
+});
