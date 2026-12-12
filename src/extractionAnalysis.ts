@@ -454,11 +454,11 @@ export class ExtractionAnalysis {
     /** A copy goes stale if the variable is assigned anywhere while a closure may read or write the original. */
     private checkNotCapturedAndMutable(symbol: ts.Symbol) {
         const declaration = symbol.valueDeclaration ?? symbol.declarations![0];
-        const declaringFunction = enclosingRuntimeFunction(declaration);
+        const declaringCode = enclosingDeferredCode(declaration);
         const occurrences = this.occurrencesOf(symbol);
         const isAssignedAfterDeclaration = occurrences.some(isAssignmentTarget);
         if (!isAssignedAfterDeclaration) return;
-        const inClosure = occurrences.find((occurrence) => enclosingRuntimeFunction(occurrence) !== declaringFunction);
+        const inClosure = occurrences.find((occurrence) => enclosingDeferredCode(occurrence) !== declaringCode);
         if (inClosure) {
             throw new Refusal(
                 "captured-variable",
@@ -786,6 +786,11 @@ function isOptionalChainPart(expression: ts.Expression): boolean {
         current = current.expression;
     }
     return false;
+}
+
+/** The function or the class field that the node is in: its code runs at another time than the code around it. */
+function enclosingDeferredCode(node: ts.Node): ts.Node | undefined {
+    return findAncestor(node.parent, (ancestor) => isRuntimeFunction(ancestor) || ts.isPropertyDeclaration(ancestor));
 }
 
 function skipParenthesesDownward(expression: ts.Expression): ts.Expression {
