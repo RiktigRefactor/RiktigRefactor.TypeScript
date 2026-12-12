@@ -102,7 +102,9 @@ function inspectSkill(context: DoctorContext): SkillReport {
         if (directory === stopAt || parent === directory) break;
         directory = parent;
     }
-    directories.push(context.environment.CLAUDE_CONFIG_DIR || path.join(context.homeDirectory, ".claude"));
+    let userDirectory = path.join(context.homeDirectory, ".claude");
+    if (context.environment.CLAUDE_CONFIG_DIR) userDirectory = context.environment.CLAUDE_CONFIG_DIR;
+    directories.push(userDirectory);
     const searched = directories.map((claudeDirectory) => path.join(claudeDirectory, skillFile));
     const locations = searched.filter((candidate) => fs.existsSync(candidate));
     if (locations.length > 0) return { status: "found", locations };
@@ -180,7 +182,7 @@ function describeSkill(skill: SkillReport): string[] {
 }
 
 export function formatReport(report: DoctorReport): string {
-    const section = (title: string, lines: string[]) => [`${title}`, ...lines.map((line) => `  ${line}`), ""];
+    const section = (title: string, lines: string[]) => [title, ...lines.map((line) => `  ${line}`), ""];
     return [
         ...section("Tool", [
             `${report.tool.name} ${report.tool.version}`,

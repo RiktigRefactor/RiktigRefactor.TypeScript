@@ -48,7 +48,7 @@ async function runDoctor(args: string[], scenario: Scenario) {
         homeDirectory: scenario.homeDirectory,
         currentDirectory: scenario.currentDirectory,
         refactorings: ["rename", "extract-iife"],
-        checkForNewerVersion: async () => scenario.newerVersion ?? { status: "up-to-date" },
+        checkForNewerVersion: () => Promise.resolve(scenario.newerVersion ?? { status: "up-to-date" }),
     };
     let out = "";
     let err = "";
