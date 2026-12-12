@@ -15,6 +15,7 @@ Review the diff and run the tests after using one.
 | --- | --- | --- |
 | `rename --new-name NAME` | cursor | Renames a symbol and every reference to it across the workspace. |
 | `extract-iife` | range | Wraps an expression or whole statements in an immediately-invoked function that captures nothing. |
+| `extract-method --new-name NAME` | range | Moves an expression or whole statements into a new function, or a `static #` method when they use `this`, and calls it. |
 | `make-method-static [--receiver-name NAME]` | cursor on the method | Makes a method static, taking its receiver as a parameter. |
 | `move-static-member --target FILE#CLASS` | cursor on the member | Moves a static member to another class and updates its references. |
 | `extract-variable --new-name NAME` | range on the expression | Assigns an expression to a new local just before its statement and uses the local in its place. |
