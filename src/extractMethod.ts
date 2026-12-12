@@ -921,8 +921,14 @@ class MethodPlanner {
         });
         call.add(")").add("", "callEnd");
         if (outputs.length > 1) call.add(")");
-        if (selection.kind === "statements" && !this.lastStatementReliesOnSemicolonInsertion()) call.add(";");
+        const lastSelected = this.extraction.selectedNodes[this.extraction.selectedNodes.length - 1];
+        const isContinuedByTheNextToken =
+            !this.naive && this.analysis.nextTokenWouldContinueACallThatEndsTheStatement(lastSelected);
+        const endsWithItsOwnSemicolon =
+            selection.kind === "statements" && !this.lastStatementReliesOnSemicolonInsertion();
+        if (endsWithItsOwnSemicolon) call.add(";");
         if (isNewCallee) call.add(")");
+        if (!endsWithItsOwnSemicolon && isContinuedByTheNextToken) call.add(";");
 
         const header = new MarkedText();
         header.add(newline + newline + indentation);

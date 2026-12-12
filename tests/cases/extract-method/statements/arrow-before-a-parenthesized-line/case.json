@@ -1,0 +1,11 @@
+{
+  "options": {
+    "newName": "createHandler"
+  },
+  "naiveShouldFail": true,
+  "spec": [
+    "ECMAScript §12.10.1 Rules of Automatic Semicolon Insertion",
+    "ECMAScript §15.3 Arrow Function Definitions"
+  ],
+  "notes": "The statement ends without a semicolon only because `(` can't continue an arrow function's block; it can continue the call, so the call gets a semicolon."
+}

@@ -710,6 +710,28 @@ export class ExtractionAnalysis {
         return index > 0 && !this.endsWhereItsTextEnds(siblings[index - 1]);
     }
 
+    /**
+     * True when the selection ends a statement that has no semicolon, and the next token could continue a call there.
+     * The statement may have ended only because that token can't continue what it ended with, such as `count++`
+     * or an arrow function's block before a line that starts with `(`; a call in its place would be continued.
+     */
+    nextTokenWouldContinueACallThatEndsTheStatement(lastSelected: ts.Node): boolean {
+        const statement = findAncestor(lastSelected, ts.isStatement);
+        if (!statement || statement.end !== this.end || this.text[this.end - 1] === ";") return false;
+        const scanner = ts.createScanner(
+            ts.ScriptTarget.Latest,
+            true,
+            this.sourceFile.languageVariant,
+            this.text,
+            undefined,
+            this.end,
+        );
+        const token = scanner.scan();
+        const isKeyword = token >= ts.SyntaxKind.FirstKeyword && token <= ts.SyntaxKind.LastKeyword;
+        if (isKeyword) return token === ts.SyntaxKind.InKeyword || token === ts.SyntaxKind.InstanceOfKeyword;
+        return !tokensThatCantContinueACall.has(token);
+    }
+
     /** True when whatever follows the statement can't continue it: it ends with `;`, or its syntax ends with its block. */
     private endsWhereItsTextEnds(statement: ts.Statement): boolean {
         if (this.text[statement.end - 1] === ";") return true;
@@ -728,6 +750,23 @@ export class ExtractionAnalysis {
         return statementsThatEndWithTheirBlock.has(statement.kind);
     }
 }
+
+/** Tokens that, after a line break, start a new statement rather than continue a call before them. */
+const tokensThatCantContinueACall = new Set([
+    ts.SyntaxKind.CloseBraceToken,
+    ts.SyntaxKind.OpenBraceToken,
+    ts.SyntaxKind.SemicolonToken,
+    ts.SyntaxKind.EndOfFileToken,
+    ts.SyntaxKind.Identifier,
+    ts.SyntaxKind.PrivateIdentifier,
+    ts.SyntaxKind.StringLiteral,
+    ts.SyntaxKind.NumericLiteral,
+    ts.SyntaxKind.BigIntLiteral,
+    ts.SyntaxKind.PlusPlusToken,
+    ts.SyntaxKind.MinusMinusToken,
+    ts.SyntaxKind.ExclamationToken,
+    ts.SyntaxKind.TildeToken,
+]);
 
 const statementsThatEndWithTheirBlock = new Set([
     ts.SyntaxKind.Block,

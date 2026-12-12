@@ -164,6 +164,9 @@ function buildPlan(analysis: ExtractionAnalysis, extraction: Extraction): Extrac
         const isNewCallee = !analysis.naive && startsWhatNewConstructs(selection.expression);
         header = `${isNewCallee ? "(" : ""}((${parameterList}): ${returnTypeText} => ${needsParenthesizedBody ? "(" : ""}`;
         footer = `${needsParenthesizedBody ? ")" : ""})(${argumentList})${isNewCallee ? ")" : ""}`;
+        if (!analysis.naive && analysis.nextTokenWouldContinueACallThatEndsTheStatement(selection.expression)) {
+            footer += ";";
+        }
         if (needsSemicolon) header = ";" + header;
         callOffsetInHeader = (needsSemicolon ? 1 : 0) + (isNewCallee ? 1 : 0);
         edits.push({ fileName, start: analysis.start, end: analysis.start, newText: header });
