@@ -67,6 +67,7 @@ It refuses whatever Extract Non-capturing Lambda / IIFE refuses (also `super`, `
 - an enclosing function has a directive other than `"use strict"`, or a modifier the tool does not know;
 - the new name is not an identifier or is a keyword; the file already declares or uses it, as any kind of name; a declaration with that name is visible in the file, such as a global; or it is a name the runtime, the module system or the compiler's emitted code looks up (`then`, `exports`, `Object`, a name that starts with `__`, the JSX factory);
 - the selection uses a name that the new place can't see: a local function, class, enum or type of the enclosing function, or a member of a namespace;
+- a declaration around the selection hides a name that the compiled code uses without the source naming it, such as the JSX factory, `require` or `exports`;
 - a type in the new function's signature can't be named at the new place;
 - the function has to be a top-level function and the file is a script, where it would be a global;
 - the function has to be a `static #` method and the class is a class expression, has no name, has a decorator (which can replace what the class name means), has its name hidden at the selection, the selection is in a computed member name (evaluated before the class name is bound), or the target has no `#` names;
