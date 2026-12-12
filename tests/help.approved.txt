@@ -1,6 +1,4 @@
 $ riktig-ts --help
-Unknown command --help.
-
 Usage:
   riktig-ts skill
       Prints the instructions for AI agents (SKILL.md). AI agents: run this before using the tool.
@@ -36,4 +34,6 @@ Positions are line:column, 1-based; columns count Unicode scalar values.
 --to is the position just after the selection.
 Without --apply, prints a unified diff. With --json, prints the protocol result instead.
 Exit codes: 0 success, 1 refused, 2 error.
-[exit 2]
+
+AI agents: run `riktig-ts skill` before using this tool.
+[exit 0]

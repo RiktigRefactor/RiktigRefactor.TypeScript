@@ -67,7 +67,9 @@ const usage = `Usage:
 Positions are line:column, 1-based; columns count Unicode scalar values.
 --to is the position just after the selection.
 Without --apply, prints a unified diff. With --json, prints the protocol result instead.
-Exit codes: 0 success, 1 refused, 2 error.`;
+Exit codes: 0 success, 1 refused, 2 error.
+
+AI agents: run \`riktig-ts skill\` before using this tool.`;
 
 class UsageError extends Error {}
 
@@ -187,6 +189,10 @@ export function main(
 ): number {
     try {
         const [command, ...rest] = argv;
+        if (command === "--help" || command === "-h" || command === "help") {
+            output.out(`${usage}\n`);
+            return 0;
+        }
         if (command === "skill") {
             output.out(fs.readFileSync(path.join(__dirname, "..", "..", "SKILL.md"), "utf8"));
             return 0;

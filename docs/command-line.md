@@ -8,6 +8,7 @@ npm install -g riktig-ts
 
 To run it from a clone instead, build it with `./build-and-test` and run `node dist/src/cli.js` in place of `riktig-ts`.
 
+`riktig-ts --help` prints the usage.
 `riktig-ts install` prints instructions for an AI agent to install a `riktig-ts` skill that runs `riktig-ts skill`.
 `riktig-ts skill` prints the instructions for AI agents.
 `riktig-ts report-issue` prints a draft issue to fill in and file; it sends nothing.
