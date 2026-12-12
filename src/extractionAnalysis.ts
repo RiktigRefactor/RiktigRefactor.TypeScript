@@ -461,7 +461,7 @@ export class ExtractionAnalysis {
     }
 
     private checkNoTemporalDeadZone(symbol: ts.Symbol, declaration: ts.Declaration) {
-        const list = findAncestor(declaration, ts.isVariableDeclarationList);
+        const list = declarationListOf(declaration);
         const isBlockScoped = list !== undefined && (list.flags & ts.NodeFlags.BlockScoped) !== 0;
         if (!isBlockScoped) return;
         const refusal = () =>
@@ -740,6 +740,15 @@ function isDeclarationNode(node: ts.Node): boolean {
         ts.isEnumDeclaration(node) ||
         ts.isModuleDeclaration(node)
     );
+}
+
+/** The `let`, `const` or `var` list that declares the variable; undefined for a parameter or a catch variable. */
+function declarationListOf(declaration: ts.Declaration): ts.VariableDeclarationList | undefined {
+    let current: ts.Node = declaration;
+    while (ts.isBindingElement(current) || ts.isObjectBindingPattern(current) || ts.isArrayBindingPattern(current))
+        current = current.parent;
+    if (ts.isVariableDeclaration(current) && ts.isVariableDeclarationList(current.parent)) return current.parent;
+    return undefined;
 }
 
 function isPrologueDirective(statement: ts.ExpressionStatement): boolean {
