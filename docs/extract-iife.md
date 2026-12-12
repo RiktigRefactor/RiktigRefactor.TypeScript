@@ -14,14 +14,15 @@ Local variables of enclosing functions become parameters, annotated with the typ
 An arrow function takes `this` from the enclosing function, so `this` is used directly too.
 Statements that assign variables declared before them return those in an object that is assigned back at the call site (`({ a, b } = …)`); object destructuring, unlike array destructuring, doesn't run the iterator protocol.
 Statement lines are indented one more level, except lines inside a string or template literal.
-Where a line would start with `(` after a line without a semicolon, the tool adds `;`.
+Where a line would start with `(` after a line without a semicolon, or the next line could continue a call that ends a statement without one, the tool adds `;`.
 It refuses when it can't prove that wrapping keeps behavior, for example when:
 
 - the selection contains `return`, `yield`, `await`, or a `break` or `continue` whose target is outside it;
 - it uses `arguments`, `super`, or `new.target`;
-- the expression is used as a reference: assigned to, deleted, called as a method (which would lose its `this`), or part of an optional chain;
+- the expression is used as a reference: assigned to, deleted, called as a method (which would lose its `this`), part of an optional chain, or a name that `typeof` reads, also in parentheses or a type assertion;
+- the expression is a JSX child or attribute value, where a call would be text or need braces;
 - the expression assigns a variable that would become a parameter;
-- a variable crossing the boundary is assigned somewhere and also used by a closure, so a copy could go stale;
+- a variable crossing the boundary is assigned somewhere, also by a `var` declaration that repeats it or that runs after the selection or in a loop, and also used by a closure, so a copy could go stale;
 - a `let` or `const` crossing the boundary might be read before it is initialized, so passing it would throw earlier;
 - inside a `try`, the statements assign a variable declared outside it, which an exception would lose;
 - the statements declare a `var` or a function (hoisted to the enclosing function), or a `let`, `const`, or class that is used after them;

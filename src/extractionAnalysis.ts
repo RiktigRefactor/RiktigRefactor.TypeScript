@@ -203,6 +203,13 @@ export class ExtractionAnalysis {
         ) {
             throw notAValue();
         }
+        if (ts.isJsxElement(parent) || ts.isJsxFragment(parent) || ts.isJsxAttribute(parent)) {
+            throw new Refusal(
+                "invalid-selection",
+                "The selection is a JSX child or attribute value, where a call would be text or need braces.",
+                expression,
+            );
+        }
         const declarationName = (parent as ts.NamedDeclaration).name;
         if (declarationName === expression && !ts.isPropertyAccessExpression(parent)) throw notAValue();
         if (ts.isLabeledStatement(parent) || ts.isBreakOrContinueStatement(parent)) throw notAValue();
@@ -228,8 +235,10 @@ export class ExtractionAnalysis {
         }
         const outer = skipParenthesesUpward(expression);
         const outerParent = outer.parent;
+        const unparenthesized = skipParenthesesDownward(expression);
         if (ts.isDeleteExpression(outerParent) || ts.isTypeOfExpression(outerParent)) {
-            if (ts.isDeleteExpression(outerParent) || ts.isIdentifier(expression)) {
+            // Parentheses and type assertions keep a name a reference, so `typeof (name)` doesn't throw either.
+            if (ts.isDeleteExpression(outerParent) || ts.isIdentifier(unparenthesized)) {
                 throw new Refusal(
                     "selection-is-reference",
                     "The operand of `delete` or `typeof` is a reference, not a value.",
@@ -237,7 +246,6 @@ export class ExtractionAnalysis {
                 );
             }
         }
-        const unparenthesized = skipParenthesesDownward(expression);
         const isCallee =
             ((ts.isCallExpression(outerParent) || ts.isNewExpression(outerParent)) &&
                 outerParent.expression === outer) ||
@@ -461,7 +469,8 @@ export class ExtractionAnalysis {
         const declaration = symbol.valueDeclaration ?? symbol.declarations![0];
         const declaringCode = enclosingDeferredCode(declaration);
         const occurrences = this.occurrencesOf(symbol);
-        const isAssignedAfterDeclaration = occurrences.some(isAssignmentTarget);
+        const isAssignedAfterDeclaration =
+            occurrences.some(isAssignmentTarget) || this.mayBeAssignedByVarDeclaration(symbol);
         if (!isAssignedAfterDeclaration) return;
         const inClosure = occurrences.find((occurrence) => enclosingDeferredCode(occurrence) !== declaringCode);
         if (inClosure) {
@@ -471,6 +480,41 @@ export class ExtractionAnalysis {
                 inClosure,
             );
         }
+    }
+
+    /**
+     * A `var` declaration with an initializer, or in a `for…in` or `for…of` head, assigns the variable each time it runs,
+     * also when another declaration of the name, or a parameter, came first.
+     * Only one that runs once, before the selection, is the variable's initialization.
+     */
+    private mayBeAssignedByVarDeclaration(symbol: ts.Symbol): boolean {
+        if (!(symbol.flags & ts.SymbolFlags.FunctionScopedVariable)) return false;
+        const declarations = symbol.declarations ?? [];
+        const assigning = declarations.filter((declaration) => {
+            // A name in a destructuring pattern is assigned by the declaration that holds the pattern.
+            const variable = ts.isBindingElement(declaration)
+                ? findAncestor(declaration, ts.isVariableDeclaration)
+                : declaration;
+            if (!variable || !ts.isVariableDeclaration(variable)) return false;
+            const holder = variable.parent.parent;
+            return variable.initializer !== undefined || ts.isForInStatement(holder) || ts.isForOfStatement(holder);
+        });
+        if (assigning.length === 0) return false;
+        if (declarations.length > 1) return true;
+        const declaration = assigning[0];
+        if (declaration.end > this.start) return true;
+        const declaringFunction = enclosingRuntimeFunction(declaration);
+        for (let current = declaration.parent; current && current !== declaringFunction; current = current.parent) {
+            if (ts.isIterationStatement(current, false)) return true;
+        }
+        for (
+            let current: ts.Node | undefined = this.firstSelectedNode();
+            current && current !== declaringFunction;
+            current = current.parent
+        ) {
+            if (ts.isFunctionDeclaration(current)) return true;
+        }
+        return false;
     }
 
     private checkNoTemporalDeadZone(symbol: ts.Symbol, declaration: ts.Declaration) {
@@ -673,6 +717,28 @@ export class ExtractionAnalysis {
         return index > 0 && !this.endsWhereItsTextEnds(siblings[index - 1]);
     }
 
+    /**
+     * True when the selection ends a statement that has no semicolon, and the next token could continue a call there.
+     * The statement may have ended only because that token can't continue what it ended with, such as `count++`
+     * or an arrow function's block before a line that starts with `(`; a call in its place would be continued.
+     */
+    nextTokenWouldContinueACallThatEndsTheStatement(lastSelected: ts.Node): boolean {
+        const statement = findAncestor(lastSelected, ts.isStatement);
+        if (!statement || statement.end !== this.end || this.text[this.end - 1] === ";") return false;
+        const scanner = ts.createScanner(
+            ts.ScriptTarget.Latest,
+            true,
+            this.sourceFile.languageVariant,
+            this.text,
+            undefined,
+            this.end,
+        );
+        const token = scanner.scan();
+        const isKeyword = token >= ts.SyntaxKind.FirstKeyword && token <= ts.SyntaxKind.LastKeyword;
+        if (isKeyword) return token === ts.SyntaxKind.InKeyword || token === ts.SyntaxKind.InstanceOfKeyword;
+        return !tokensThatCantContinueACall.has(token);
+    }
+
     /** True when whatever follows the statement can't continue it: it ends with `;`, or its syntax ends with its block. */
     private endsWhereItsTextEnds(statement: ts.Statement): boolean {
         if (this.text[statement.end - 1] === ";") return true;
@@ -691,6 +757,23 @@ export class ExtractionAnalysis {
         return statementsThatEndWithTheirBlock.has(statement.kind);
     }
 }
+
+/** Tokens that, after a line break, start a new statement rather than continue a call before them. */
+const tokensThatCantContinueACall = new Set([
+    ts.SyntaxKind.CloseBraceToken,
+    ts.SyntaxKind.OpenBraceToken,
+    ts.SyntaxKind.SemicolonToken,
+    ts.SyntaxKind.EndOfFileToken,
+    ts.SyntaxKind.Identifier,
+    ts.SyntaxKind.PrivateIdentifier,
+    ts.SyntaxKind.StringLiteral,
+    ts.SyntaxKind.NumericLiteral,
+    ts.SyntaxKind.BigIntLiteral,
+    ts.SyntaxKind.PlusPlusToken,
+    ts.SyntaxKind.MinusMinusToken,
+    ts.SyntaxKind.ExclamationToken,
+    ts.SyntaxKind.TildeToken,
+]);
 
 const statementsThatEndWithTheirBlock = new Set([
     ts.SyntaxKind.Block,
