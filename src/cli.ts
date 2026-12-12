@@ -25,6 +25,7 @@ import { makeMethodStatic } from "./makeMethodStatic.js";
 import { moveStaticMember } from "./moveStaticMember.js";
 import type { Position, Result } from "./protocol.js";
 import { rename } from "./rename.js";
+import { startCheckingForNewerVersion } from "./newerVersion.js";
 import { crashNotice, currentToolEnvironment, issueDraft, type ToolEnvironment } from "./reportIssue.js";
 import { RequestError, Workspace } from "./workspace.js";
 
@@ -271,8 +272,13 @@ function report(workspace: Workspace, result: Result, asJson: boolean, output: O
 }
 
 if (require.main === module) {
-    process.exitCode = main(process.argv.slice(2), {
+    const argv = process.argv.slice(2);
+    let tellAboutNewerVersion = () => {};
+    if (argv[0] !== "skill")
+        tellAboutNewerVersion = startCheckingForNewerVersion("riktig-ts", currentToolEnvironment().version);
+    process.exitCode = main(argv, {
         out: (text) => process.stdout.write(text),
         err: (text) => process.stderr.write(text),
     });
+    tellAboutNewerVersion();
 }

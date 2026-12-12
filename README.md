@@ -42,6 +42,9 @@ The skill runs `riktig-ts skill`, which prints the instructions for AI agents (`
 
 Every change to `main` is published as a prerelease; to try the latest, run `npm install -g riktig-ts@next`.
 
+When npm has a newer version, `riktig-ts` says so on stderr after it runs; it checks at most once a day.
+Set `RIKTIG_NO_UPDATE_CHECK=1` to turn that off.
+
 ## What it can do
 
 The tool has these refactorings:
