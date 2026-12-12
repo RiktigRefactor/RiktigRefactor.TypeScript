@@ -1,0 +1,7 @@
+{
+  "spec": [
+    "ECMAScript §14.7.4 The for Statement",
+    "ECMAScript §14.3.1 Let and Const Declarations"
+  ],
+  "notes": "A loop initializes its variable before its body runs, so the body can pass it as an argument."
+}

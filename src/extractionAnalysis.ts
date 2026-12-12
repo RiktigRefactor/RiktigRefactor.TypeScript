@@ -471,7 +471,12 @@ export class ExtractionAnalysis {
                 declaration,
             );
         const declarationStatement = list.parent;
-        if (declarationStatement.end > this.start) throw refusal();
+        // A loop has initialized its variable before its body runs.
+        const isInBodyOfItsLoop =
+            ts.isIterationStatement(declarationStatement, false) &&
+            declarationStatement.statement.getStart(this.sourceFile) <= this.start &&
+            declarationStatement.statement.end >= this.end;
+        if (!isInBodyOfItsLoop && declarationStatement.end > this.start) throw refusal();
         if (ts.isCaseClause(declarationStatement.parent) || ts.isDefaultClause(declarationStatement.parent))
             throw refusal();
         const declaringFunction = enclosingRuntimeFunction(declaration);
