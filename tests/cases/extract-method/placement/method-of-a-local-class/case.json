@@ -1,0 +1,11 @@
+{
+  "options": {
+    "newName": "shout"
+  },
+  "spec": [
+    "ECMAScript §15.7 Class Definitions",
+    "ECMAScript §7.3.31 PrivateMethodOrAccessorAdd",
+    "ECMAScript §13.2.1 The this Keyword"
+  ],
+  "notes": "The innermost class is declared inside a function; the static # method goes after the enclosing member of that class."
+}

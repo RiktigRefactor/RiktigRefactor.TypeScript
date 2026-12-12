@@ -1,0 +1,10 @@
+{
+  "options": {
+    "newName": "sum"
+  },
+  "spec": [
+    "ECMAScript §15.2 Function Definitions",
+    "ECMAScript §10.2.11 FunctionDeclarationInstantiation"
+  ],
+  "notes": "The new function is indented the way the file is."
+}

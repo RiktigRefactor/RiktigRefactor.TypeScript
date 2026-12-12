@@ -1,0 +1,11 @@
+{
+  "options": {
+    "newName": "twiceY"
+  },
+  "refuse": "type-not-nameable",
+  "naiveShouldFail": true,
+  "spec": [
+    "TypeScript feature: interfaces"
+  ],
+  "notes": "The parameter's type name means another type at the top level of the module."
+}

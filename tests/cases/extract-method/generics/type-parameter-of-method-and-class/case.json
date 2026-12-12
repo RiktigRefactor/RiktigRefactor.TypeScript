@@ -1,0 +1,12 @@
+{
+  "options": {
+    "newName": "converted"
+  },
+  "spec": [
+    "TypeScript feature: generics",
+    "ECMAScript §15.7 Class Definitions",
+    "ECMAScript §7.3.31 PrivateMethodOrAccessorAdd",
+    "ECMAScript §13.2.1 The this Keyword"
+  ],
+  "notes": "Type parameters of the class and of the method are both declared on the static method."
+}

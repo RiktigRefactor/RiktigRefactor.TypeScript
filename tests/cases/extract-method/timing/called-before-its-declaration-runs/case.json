@@ -1,0 +1,10 @@
+{
+  "options": {
+    "newName": "computeTax"
+  },
+  "spec": [
+    "ECMAScript §10.2.11 FunctionDeclarationInstantiation",
+    "ECMAScript §16.2.1.6.4 InitializeEnvironment"
+  ],
+  "notes": "The enclosing function is called before the module reaches its declaration; the new function declaration is hoisted the same way, so it exists by then."
+}

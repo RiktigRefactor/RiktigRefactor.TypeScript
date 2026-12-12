@@ -178,6 +178,30 @@ test("extract-iife --apply writes the file", () => {
     );
 });
 
+test("extract-method --apply writes the file", () => {
+    const project = createProject();
+    const workspace = path.join(project, "tsconfig.json");
+    const result = run([
+        "extract-method",
+        "--workspace",
+        workspace,
+        "--file",
+        "src/order.ts",
+        "--from",
+        "2:19",
+        "--to",
+        "2:30",
+        "--new-name",
+        "computeTotal",
+        "--apply",
+    ]);
+    assert.equal(result.exitCode, 0, result.err);
+    assert.equal(
+        fs.readFileSync(path.join(project, "src", "order.ts"), "utf8"),
+        "export function invoice(price: number, qty: number) {\n    const total = computeTotal(price, qty);\n    return total;\n}\n\nfunction computeTotal(price: number, qty: number): number {\n    return price * qty;\n}\n",
+    );
+});
+
 test("a refusal exits with 1 and prints the protocol result with --json", () => {
     const project = createProject();
     const workspace = path.join(project, "tsconfig.json");

@@ -1,0 +1,11 @@
+{
+  "options": {
+    "newName": "advance"
+  },
+  "naiveShouldFail": true,
+  "spec": [
+    "ECMAScript §15.2 Function Definitions",
+    "ECMAScript §13.15.5 Destructuring Assignment"
+  ],
+  "notes": "Two variables the statements assign, and later code reads, are returned in an object and assigned back at the call."
+}

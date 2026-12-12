@@ -1,0 +1,10 @@
+{
+  "options": {
+    "newName": "clampTo"
+  },
+  "spec": [
+    "ECMAScript §15.2 Function Definitions",
+    "ECMAScript §10.2.11 FunctionDeclarationInstantiation"
+  ],
+  "notes": "A selection in a method that uses neither this nor a private member becomes a function after the class."
+}

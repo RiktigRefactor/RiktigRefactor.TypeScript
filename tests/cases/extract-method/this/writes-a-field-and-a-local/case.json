@@ -1,0 +1,12 @@
+{
+  "options": {
+    "newName": "addTo"
+  },
+  "naiveShouldFail": true,
+  "spec": [
+    "ECMAScript §15.7 Class Definitions",
+    "ECMAScript §7.3.31 PrivateMethodOrAccessorAdd",
+    "ECMAScript §13.2.1 The this Keyword"
+  ],
+  "notes": "self is the same object as this, so a field write goes to the object; the local that is written is returned."
+}

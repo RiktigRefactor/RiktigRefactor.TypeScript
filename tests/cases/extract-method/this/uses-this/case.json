@@ -1,0 +1,11 @@
+{
+  "options": {
+    "newName": "scale"
+  },
+  "spec": [
+    "ECMAScript §13.2.1 The this Keyword",
+    "ECMAScript §15.7 Class Definitions",
+    "ECMAScript §7.3.31 PrivateMethodOrAccessorAdd"
+  ],
+  "notes": "this is passed as self to a static # method of the class, declared after the enclosing method."
+}

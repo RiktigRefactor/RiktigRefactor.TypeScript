@@ -1,0 +1,11 @@
+{
+  "options": {
+    "newName": "greeting"
+  },
+  "refuse": "class-not-supported",
+  "spec": [
+    "ECMAScript §15.7.14 Runtime Semantics: ClassDefinitionEvaluation",
+    "TypeScript feature: decorators"
+  ],
+  "notes": "A class decorator can replace the class, and then, inside the class body, its name can mean the replacement, which does not have the new # method."
+}

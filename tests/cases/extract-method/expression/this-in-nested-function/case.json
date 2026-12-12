@@ -1,0 +1,10 @@
+{
+  "options": {
+    "newName": "extracted"
+  },
+  "spec": [
+    "ECMAScript §13.2.1 The this Keyword",
+    "ECMAScript §15.2 Function Definitions"
+  ],
+  "notes": "this inside a function expression in the selection is that function's own, so it doesn't cross the boundary."
+}

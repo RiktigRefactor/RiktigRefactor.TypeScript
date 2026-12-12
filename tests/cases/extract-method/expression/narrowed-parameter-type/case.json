@@ -1,0 +1,9 @@
+{
+  "options": {
+    "newName": "extracted"
+  },
+  "spec": [
+    "TypeScript feature: narrowing"
+  ],
+  "notes": "The parameter takes the narrowed type the selection sees, so the body still type-checks."
+}

@@ -1,0 +1,9 @@
+{
+  "options": {
+    "newName": "record"
+  },
+  "spec": [
+    "ECMAScript §12.10 Automatic Semicolon Insertion"
+  ],
+  "notes": "The selected statement ends with a block, and the next line starts with a parenthesis. The call gets a semicolon, or the next line would become its arguments."
+}

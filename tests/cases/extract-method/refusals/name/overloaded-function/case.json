@@ -1,0 +1,11 @@
+{
+  "options": {
+    "newName": "format"
+  },
+  "refuse": "conflicting-declaration",
+  "naiveShouldFail": true,
+  "spec": [
+    "TypeScript feature: function overloads"
+  ],
+  "notes": "The name is a function with overloads; the new function would join them."
+}

@@ -1,0 +1,10 @@
+{
+  "options": {
+    "newName": "nicknameLength"
+  },
+  "refuse": "would-introduce-errors",
+  "spec": [
+    "TypeScript feature: narrowing"
+  ],
+  "notes": "this.nickname is narrowed by the check before the selection; in the new function self.nickname is not, so the code would not compile."
+}

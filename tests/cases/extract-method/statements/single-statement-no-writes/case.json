@@ -1,0 +1,10 @@
+{
+  "options": {
+    "newName": "record"
+  },
+  "spec": [
+    "ECMAScript §15.2 Function Definitions",
+    "ECMAScript §10.2.11 FunctionDeclarationInstantiation"
+  ],
+  "notes": "One statement that writes no local: the call is a statement and the function returns nothing."
+}

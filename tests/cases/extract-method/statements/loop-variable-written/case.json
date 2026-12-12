@@ -1,0 +1,10 @@
+{
+  "options": {
+    "newName": "visit"
+  },
+  "naiveShouldFail": true,
+  "spec": [
+    "ECMAScript §14.7.4 The for Statement"
+  ],
+  "notes": "The loop body writes the loop variable; it is returned and assigned back, so the loop still skips ahead."
+}

@@ -1,0 +1,9 @@
+{
+  "options": {
+    "newName": "computeArea"
+  },
+  "spec": [
+    "ECMAScript §15.7.14 Runtime Semantics: ClassDefinitionEvaluation"
+  ],
+  "notes": "A static initializer calls the enclosing method while the class is still being defined. Static methods, private ones included, are added before any static initializer runs, and the class name is bound inside the class body."
+}

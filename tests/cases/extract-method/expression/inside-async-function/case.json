@@ -1,0 +1,11 @@
+{
+  "options": {
+    "newName": "total"
+  },
+  "spec": [
+    "ECMAScript §15.8 Async Function Definitions",
+    "ECMAScript §15.2 Function Definitions",
+    "ECMAScript §10.2.11 FunctionDeclarationInstantiation"
+  ],
+  "notes": "Code of an async function that has no await moves into an ordinary function; it still runs inside the async function's call."
+}

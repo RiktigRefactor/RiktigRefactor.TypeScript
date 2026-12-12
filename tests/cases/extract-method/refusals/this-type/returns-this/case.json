@@ -1,0 +1,10 @@
+{
+  "options": {
+    "newName": "current"
+  },
+  "refuse": "this-type",
+  "spec": [
+    "TypeScript feature: polymorphic this types"
+  ],
+  "notes": "The selected this has the polymorphic this type, and the call would have the type Builder."
+}

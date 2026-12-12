@@ -1,0 +1,10 @@
+{
+  "options": {
+    "newName": "__awaiter"
+  },
+  "refuse": "runtime-protocol-name",
+  "spec": [
+    "TypeScript feature: emit helpers"
+  ],
+  "notes": "Names that start with two underscores are used by the helpers the compiler emits at the top of a module."
+}

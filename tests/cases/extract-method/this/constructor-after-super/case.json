@@ -1,0 +1,12 @@
+{
+  "options": {
+    "newName": "initialize"
+  },
+  "spec": [
+    "ECMAScript §15.7 Class Definitions",
+    "ECMAScript §7.3.31 PrivateMethodOrAccessorAdd",
+    "ECMAScript §13.2.1 The this Keyword",
+    "ECMAScript §10.2.1.3 Runtime Semantics: EvaluateBody"
+  ],
+  "notes": "After the super() statement of a derived constructor, this is initialized, so passing it can't throw."
+}

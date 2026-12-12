@@ -1,0 +1,11 @@
+{
+  "options": {
+    "newName": "sum"
+  },
+  "refuse": "conflicting-declaration",
+  "naiveShouldFail": true,
+  "spec": [
+    "ECMAScript §9.1 Environment Records"
+  ],
+  "notes": "The selection uses this, which becomes the parameter self, and also a local named self."
+}

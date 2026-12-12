@@ -1,0 +1,11 @@
+{
+  "options": {
+    "newName": "grow"
+  },
+  "spec": [
+    "ECMAScript §15.7 Class Definitions",
+    "ECMAScript §7.3.31 PrivateMethodOrAccessorAdd",
+    "ECMAScript §13.2.1 The this Keyword"
+  ],
+  "notes": "The class is exported; inside its body its name still means the class."
+}

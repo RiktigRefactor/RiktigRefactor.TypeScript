@@ -1,0 +1,10 @@
+{
+  "options": {
+    "newName": "lengthOf"
+  },
+  "refuse": "type-would-change",
+  "spec": [
+    "TypeScript feature: narrowing"
+  ],
+  "notes": "value is narrowed differently at each use, so the parameter gets its declared type, and the first use would lose the narrowing it had from the check outside the selection."
+}

@@ -1,0 +1,10 @@
+{
+  "options": {
+    "newName": "extracted"
+  },
+  "naiveShouldFail": true,
+  "spec": [
+    "ECMAScript §13.2.8 Template Literals"
+  ],
+  "notes": "The statements are indented one level, except lines inside a template literal, whose text would change."
+}

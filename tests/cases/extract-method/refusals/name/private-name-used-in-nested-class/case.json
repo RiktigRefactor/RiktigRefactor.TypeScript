@@ -1,0 +1,11 @@
+{
+  "options": {
+    "newName": "helper"
+  },
+  "refuse": "conflicting-declaration",
+  "spec": [
+    "ECMAScript §15.7 Class Definitions",
+    "ECMAScript §9.2 PrivateEnvironment Records"
+  ],
+  "notes": "A class nested in the class uses the private name #helper; the new static #helper of the outer class would be in scope there."
+}

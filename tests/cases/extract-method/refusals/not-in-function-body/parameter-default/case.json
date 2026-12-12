@@ -1,0 +1,10 @@
+{
+  "options": {
+    "newName": "twice"
+  },
+  "refuse": "not-in-function-body",
+  "spec": [
+    "ECMAScript §10.2.11 FunctionDeclarationInstantiation"
+  ],
+  "notes": "A parameter's default value is evaluated in the parameter scope, not in the function body."
+}

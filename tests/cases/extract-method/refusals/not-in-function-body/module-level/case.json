@@ -1,0 +1,10 @@
+{
+  "options": {
+    "newName": "computeTotal"
+  },
+  "refuse": "not-in-function-body",
+  "spec": [
+    "ECMAScript §16.2.1.6.5 ExecuteModule"
+  ],
+  "notes": "The selection is at the top level of the module, not in a function body."
+}

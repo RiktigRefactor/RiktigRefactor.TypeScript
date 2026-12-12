@@ -1,0 +1,10 @@
+{
+  "options": {
+    "newName": "describe"
+  },
+  "refuse": "conflicting-declaration",
+  "spec": [
+    "ECMAScript §15.7 Class Definitions"
+  ],
+  "notes": "The name is a member the class inherits from a class in another file, and the module uses it."
+}

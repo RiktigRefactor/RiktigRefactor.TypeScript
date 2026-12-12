@@ -1,0 +1,12 @@
+{
+  "options": {
+    "newName": "bracketed"
+  },
+  "spec": [
+    "ECMAScript §15.7 Class Definitions",
+    "ECMAScript §7.3.31 PrivateMethodOrAccessorAdd",
+    "ECMAScript §13.2.1 The this Keyword",
+    "ECMAScript §10.2.1.2 OrdinaryCallBindThis"
+  ],
+  "notes": "A static method called through a subclass has the subclass as this; it is passed as self, while Base.#bracketed checks the brand of Base."
+}

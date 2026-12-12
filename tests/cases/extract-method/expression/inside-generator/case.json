@@ -1,0 +1,11 @@
+{
+  "options": {
+    "newName": "squared"
+  },
+  "spec": [
+    "ECMAScript §15.5 Generator Function Definitions",
+    "ECMAScript §15.2 Function Definitions",
+    "ECMAScript §10.2.11 FunctionDeclarationInstantiation"
+  ],
+  "notes": "Code of a generator that has no yield moves into an ordinary function."
+}

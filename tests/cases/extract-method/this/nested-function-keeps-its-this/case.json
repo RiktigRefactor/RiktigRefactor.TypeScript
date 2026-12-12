@@ -1,0 +1,10 @@
+{
+  "options": {
+    "newName": "firstValue"
+  },
+  "spec": [
+    "ECMAScript §13.2.1 The this Keyword",
+    "ECMAScript §10.2.1.2 OrdinaryCallBindThis"
+  ],
+  "notes": "Only the this of the enclosing method becomes self; a nested function expression has its own this, which stays."
+}

@@ -1,0 +1,12 @@
+{
+  "options": {
+    "newName": "extracted"
+  },
+  "refuse": "selection-is-reference",
+  "naiveShouldFail": true,
+  "spec": [
+    "ECMAScript §13.3.6 Function Calls",
+    "ECMAScript §13.3.2 Property Accessors"
+  ],
+  "notes": "Calling counter.increment passes counter as this; calling the IIFE's result would not."
+}

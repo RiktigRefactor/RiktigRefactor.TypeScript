@@ -1,0 +1,10 @@
+{
+  "options": {
+    "newName": "extracted"
+  },
+  "refuse": "direct-eval",
+  "spec": [
+    "ECMAScript §19.2.1 eval ( x )"
+  ],
+  "notes": "Direct eval reads local variables by name, which the analysis can't see."
+}

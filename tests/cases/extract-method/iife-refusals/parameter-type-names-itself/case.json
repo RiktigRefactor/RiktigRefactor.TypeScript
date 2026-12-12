@@ -1,0 +1,10 @@
+{
+  "options": {
+    "newName": "extracted"
+  },
+  "refuse": "type-not-nameable",
+  "spec": [
+    "TypeScript feature: classes"
+  ],
+  "notes": "The class expression's type can only be written as typeof Point, which inside the parameter list would name the parameter itself."
+}

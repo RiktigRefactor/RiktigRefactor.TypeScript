@@ -1,0 +1,11 @@
+{
+  "options": {
+    "newName": "rate"
+  },
+  "refuse": "conflicting-declaration",
+  "naiveShouldFail": true,
+  "spec": [
+    "ECMAScript §16.2.2 Imports"
+  ],
+  "notes": "The name is imported into the module."
+}

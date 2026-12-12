@@ -1,0 +1,9 @@
+{
+  "options": {
+    "newName": "extracted"
+  },
+  "refuse": "arguments-or-super",
+  "spec": [
+    "ECMAScript §10.4.4 Arguments Exotic Objects"
+  ]
+}

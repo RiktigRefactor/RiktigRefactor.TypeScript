@@ -1,0 +1,10 @@
+{
+  "options": {
+    "newName": "setUp"
+  },
+  "refuse": "not-in-function-body",
+  "spec": [
+    "ECMAScript §15.7.11 Runtime Semantics: ClassStaticBlockDefinitionEvaluation"
+  ],
+  "notes": "A static block is not on the list of places the selection may be in."
+}

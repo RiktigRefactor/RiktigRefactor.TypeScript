@@ -1,0 +1,11 @@
+{
+  "options": {
+    "newName": "describe"
+  },
+  "spec": [
+    "ECMAScript §15.7 Class Definitions",
+    "ECMAScript §7.3.31 PrivateMethodOrAccessorAdd",
+    "ECMAScript §13.2.1 The this Keyword"
+  ],
+  "notes": "An arrow function in a field initializer takes this from the instance being constructed."
+}

@@ -1,0 +1,9 @@
+{
+  "options": {
+    "newName": "extracted"
+  },
+  "spec": [
+    "ECMAScript §9.1.1.5 Module Environment Records"
+  ],
+  "notes": "Module-level names are used directly from the new function, which is in the same module; only locals become parameters."
+}

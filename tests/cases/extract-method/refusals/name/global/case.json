@@ -1,0 +1,11 @@
+{
+  "options": {
+    "newName": "parseFloat"
+  },
+  "refuse": "conflicting-declaration",
+  "spec": [
+    "ECMAScript §19.2.4 parseFloat ( string )",
+    "ECMAScript §9.1.1.4 Global Environment Records"
+  ],
+  "notes": "The name is a global; the new function would hide it in the module."
+}

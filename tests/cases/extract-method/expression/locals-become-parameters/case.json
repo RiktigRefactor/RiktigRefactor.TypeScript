@@ -1,0 +1,10 @@
+{
+  "options": {
+    "newName": "computeTotal"
+  },
+  "spec": [
+    "ECMAScript §15.2 Function Definitions",
+    "ECMAScript §10.2.11 FunctionDeclarationInstantiation"
+  ],
+  "notes": "The function is declared after the enclosing top-level function; a function declaration is hoisted, so it exists before the module's code runs."
+}

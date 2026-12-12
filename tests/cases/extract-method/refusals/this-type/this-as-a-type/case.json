@@ -1,0 +1,10 @@
+{
+  "options": {
+    "newName": "copy"
+  },
+  "refuse": "this-type",
+  "spec": [
+    "TypeScript feature: polymorphic this types"
+  ],
+  "notes": "The selection uses this as a type."
+}

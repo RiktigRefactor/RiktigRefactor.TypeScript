@@ -1,0 +1,11 @@
+{
+  "options": {
+    "newName": "wasConstructed"
+  },
+  "refuse": "arguments-or-super",
+  "naiveShouldFail": true,
+  "spec": [
+    "ECMAScript §13.3.12 Meta Properties"
+  ],
+  "notes": "new.target belongs to the enclosing function; in the new function it would be undefined."
+}

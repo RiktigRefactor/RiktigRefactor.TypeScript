@@ -1,0 +1,10 @@
+{
+  "options": {
+    "newName": "computeTotal"
+  },
+  "refuse": "conflicting-declaration",
+  "spec": [
+    "ECMAScript §9.1 Environment Records"
+  ],
+  "notes": "The name is a local variable elsewhere in the module."
+}

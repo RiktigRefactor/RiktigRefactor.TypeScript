@@ -1,0 +1,11 @@
+{
+  "options": {
+    "newName": "scaled"
+  },
+  "refuse": "needs-enclosing-scope",
+  "naiveShouldFail": true,
+  "spec": [
+    "TypeScript feature: namespaces"
+  ],
+  "notes": "A name declared in a namespace is not visible at the top level of the module, where the new function would be."
+}

@@ -1,0 +1,12 @@
+{
+  "options": {
+    "newName": "extracted"
+  },
+  "refuse": "declaration-escapes",
+  "naiveShouldFail": true,
+  "spec": [
+    "ECMAScript §14.3.1 Let and Const Declarations",
+    "ECMAScript §14.3.3 Destructuring Binding Patterns"
+  ],
+  "notes": "Constants declared in the selection and used after it would need to keep const and the temporal dead zone, so the specification refuses."
+}
