@@ -469,15 +469,19 @@ export class ExtractionAnalysis {
     }
 
     private checkNoTemporalDeadZone(symbol: ts.Symbol, declaration: ts.Declaration) {
-        const list = declarationListOf(declaration);
-        const isBlockScoped = list !== undefined && (list.flags & ts.NodeFlags.BlockScoped) !== 0;
-        if (!isBlockScoped) return;
         const refusal = () =>
             new Refusal(
                 "possible-temporal-dead-zone",
                 `\`${symbol.name}\` might be read before it is initialized; passing it as an argument would throw earlier than the original code.`,
                 declaration,
             );
+        const list = declarationListOf(declaration);
+        if (!list) {
+            if (this.isInDefaultValueBeforeParameter(declaration)) throw refusal();
+            return;
+        }
+        const isBlockScoped = (list.flags & ts.NodeFlags.BlockScoped) !== 0;
+        if (!isBlockScoped) return;
         const declarationStatement = list.parent;
         // A loop has initialized its variable before its body runs.
         const isInBodyOfItsLoop =
@@ -495,6 +499,16 @@ export class ExtractionAnalysis {
         ) {
             if (ts.isFunctionDeclaration(current)) throw refusal();
         }
+    }
+
+    /** A parameter is uninitialized while the default values of the parameters up to it are evaluated. */
+    private isInDefaultValueBeforeParameter(declaration: ts.Declaration): boolean {
+        const parameter = findAncestor(declaration, ts.isParameter);
+        if (!parameter) return false;
+        const parameters = parameter.parent.parameters;
+        return parameters
+            .slice(0, parameters.indexOf(parameter) + 1)
+            .some((earlier) => earlier.pos <= this.start && this.end <= earlier.end);
     }
 
     private firstSelectedNode(): ts.Node {

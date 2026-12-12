@@ -1,0 +1,12 @@
+{
+  "options": {
+    "newName": "extracted"
+  },
+  "refuse": "possible-temporal-dead-zone",
+  "naiveShouldFail": true,
+  "spec": [
+    "ECMAScript §10.2.11 FunctionDeclarationInstantiation",
+    "ECMAScript §15.1.5 Runtime Semantics: IteratorBindingInitialization"
+  ],
+  "notes": "Parameters are initialized left to right. The closure in the first default value is called before `step` is initialized, on a path that does not read it; passing step as an argument would read it and throw a ReferenceError."
+}
