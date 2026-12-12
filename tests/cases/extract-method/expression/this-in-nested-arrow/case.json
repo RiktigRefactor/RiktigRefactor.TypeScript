@@ -1,0 +1,10 @@
+{
+  "options": {
+    "newName": "extracted"
+  },
+  "spec": [
+    "ECMAScript §13.2.1 The this Keyword",
+    "ECMAScript §15.3 Arrow Function Definitions"
+  ],
+  "notes": "An arrow function inside the selection still sees the method's this through the new arrow function."
+}

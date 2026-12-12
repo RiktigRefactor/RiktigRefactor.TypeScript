@@ -17,8 +17,14 @@ export interface NewPositionOrigin {
     isPureInsertion: boolean;
 }
 
+/** Maps offsets between the original files and the changed files. */
+export interface PositionMap {
+    oldToNew(fileName: string, oldPosition: number): number;
+    newToOld(fileName: string, newPosition: number): NewPositionOrigin;
+}
+
 /** Maps offsets between the original files and the files after a set of non-overlapping edits. */
-export class EditMap {
+export class EditMap implements PositionMap {
     private readonly editsByFile = new Map<string, TextEdit[]>();
 
     constructor(edits: readonly TextEdit[]) {

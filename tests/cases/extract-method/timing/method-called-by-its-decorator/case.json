@@ -1,0 +1,10 @@
+{
+  "options": {
+    "newName": "labelled"
+  },
+  "spec": [
+    "ECMAScript §15.7.14 Runtime Semantics: ClassDefinitionEvaluation",
+    "TypeScript feature: decorators"
+  ],
+  "notes": "A method decorator calls the method, with another this, while the class is being defined; the static # method already exists."
+}

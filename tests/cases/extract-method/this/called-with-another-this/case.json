@@ -1,0 +1,13 @@
+{
+  "options": {
+    "newName": "greeting"
+  },
+  "spec": [
+    "ECMAScript §15.7 Class Definitions",
+    "ECMAScript §7.3.31 PrivateMethodOrAccessorAdd",
+    "ECMAScript §13.2.1 The this Keyword",
+    "ECMAScript §7.3.32 PrivateFieldAdd",
+    "ECMAScript §20.2.3.3 Function.prototype.call"
+  ],
+  "notes": "The method is called on an object that is not a Greeter. Greeter.#greeting checks the brand of the class itself, which always passes; an instance method this.#greeting() would throw a TypeError here."
+}

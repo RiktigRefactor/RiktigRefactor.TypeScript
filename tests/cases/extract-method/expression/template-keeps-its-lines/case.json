@@ -1,0 +1,9 @@
+{
+  "options": {
+    "newName": "banner"
+  },
+  "spec": [
+    "ECMAScript §13.2.8 Template Literals"
+  ],
+  "notes": "Lines inside a template literal are part of its value, so they are not re-indented; a this inside a regular expression or a string stays."
+}

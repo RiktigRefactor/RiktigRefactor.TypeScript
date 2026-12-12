@@ -1,0 +1,10 @@
+{
+  "options": {
+    "newName": "computeTotal"
+  },
+  "refuse": "file-not-type-checked",
+  "spec": [
+    "TypeScript feature: // @ts-nocheck"
+  ],
+  "notes": "The tool relies on the compiler to report what an extraction breaks; in this file the compiler reports nothing."
+}

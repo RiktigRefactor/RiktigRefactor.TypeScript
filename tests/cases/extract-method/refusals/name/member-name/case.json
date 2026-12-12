@@ -1,0 +1,10 @@
+{
+  "options": {
+    "newName": "total"
+  },
+  "refuse": "conflicting-declaration",
+  "spec": [
+    "ECMAScript §13.3.2 Property Accessors"
+  ],
+  "notes": "The name is used as a member name in the module."
+}

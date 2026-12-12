@@ -1,5 +1,5 @@
 import ts from "typescript";
-import type { EditMap } from "./edits.js";
+import type { PositionMap } from "./edits.js";
 import type { Workspace } from "./workspace.js";
 
 /** An identifier in the original program and the symbols it binds to. */
@@ -142,7 +142,7 @@ export function findBindingChanges(
     oldOccurrences: readonly BoundOccurrence[],
     newProgram: ts.Program,
     workspace: Workspace,
-    editMap: EditMap,
+    editMap: PositionMap,
     expectedKeyOverride: ExpectedKeyOverride = () => undefined,
 ): BindingChange[] {
     const newKeysByOldOccurrence = new Map<string, string[]>();
@@ -185,7 +185,11 @@ export function allDiagnostics(program: ts.Program): readonly ts.Diagnostic[] {
 }
 
 /** Diagnostics of the changed program that the original program (positions mapped through the edits) did not have. */
-export function findNewDiagnostics(oldProgram: ts.Program, newProgram: ts.Program, editMap: EditMap): ts.Diagnostic[] {
+export function findNewDiagnostics(
+    oldProgram: ts.Program,
+    newProgram: ts.Program,
+    editMap: PositionMap,
+): ts.Diagnostic[] {
     const keyOf = (diagnostic: ts.Diagnostic, mapPosition: DeclarationPositionMapper) => {
         if (!diagnostic.file || diagnostic.start === undefined) {
             return `#${diagnostic.code}#${ts.flattenDiagnosticMessageText(diagnostic.messageText, "\n")}`;

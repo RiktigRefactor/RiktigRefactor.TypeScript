@@ -1,0 +1,10 @@
+{
+  "options": {
+    "newName": "paired"
+  },
+  "refuse": "type-would-change",
+  "spec": [
+    "TypeScript feature: generics"
+  ],
+  "notes": "The method's T hides the class's T, and the selection needs both; with one T on the new method, the expression's type would change."
+}

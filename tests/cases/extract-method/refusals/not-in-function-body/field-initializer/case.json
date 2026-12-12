@@ -1,0 +1,10 @@
+{
+  "options": {
+    "newName": "twice"
+  },
+  "refuse": "not-in-function-body",
+  "spec": [
+    "ECMAScript §15.7.10 Runtime Semantics: ClassFieldDefinitionEvaluation"
+  ],
+  "notes": "A field initializer is not a function body."
+}

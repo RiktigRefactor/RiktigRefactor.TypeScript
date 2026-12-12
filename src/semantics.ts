@@ -7,9 +7,26 @@ export interface NamedSite {
     site: { fileName: string; start: number; end: number };
 }
 
+/**
+ * The outermost expression that denotes what the node denotes:
+ * parentheses and type assertions around a reference leave it a reference, which can be assigned or called as a method.
+ */
 export function skipParenthesesUpward(node: ts.Node): ts.Node {
-    while (ts.isParenthesizedExpression(node.parent)) node = node.parent;
+    while (isParenthesesOrTypeAssertion(node.parent) && node.parent.expression === node) node = node.parent;
     return node;
+}
+
+export function isParenthesesOrTypeAssertion(
+    node: ts.Node,
+): node is
+    ts.ParenthesizedExpression | ts.NonNullExpression | ts.AsExpression | ts.SatisfiesExpression | ts.TypeAssertion {
+    return (
+        ts.isParenthesizedExpression(node) ||
+        ts.isNonNullExpression(node) ||
+        ts.isAsExpression(node) ||
+        ts.isSatisfiesExpression(node) ||
+        ts.isTypeAssertionExpression(node)
+    );
 }
 
 /**
@@ -198,20 +215,21 @@ export function isIncrementOrDecrement(operator: ts.SyntaxKind): boolean {
     return operator === ts.SyntaxKind.PlusPlusToken || operator === ts.SyntaxKind.MinusMinusToken;
 }
 
+/** A call of `eval` by that name is a direct eval; parentheses and type assertions around the name leave it one. */
+export function isDirectEvalCall(node: ts.Node): boolean {
+    if (!ts.isCallExpression(node)) return false;
+    let callee: ts.Expression = node.expression;
+    while (isParenthesesOrTypeAssertion(callee)) callee = callee.expression;
+    return ts.isIdentifier(callee) && callee.text === "eval";
+}
+
 export function findDirectEval(program: ts.Program, workspace: Workspace, fileNames: ReadonlySet<string>) {
     for (const fileName of fileNames) {
         const sourceFile = program.getSourceFile(fileName);
         if (!sourceFile || !workspace.files.has(fileName)) continue;
         let found: ReturnType<typeof siteOf> | undefined;
         forEachDescendant(sourceFile, (node) => {
-            if (
-                !found &&
-                ts.isCallExpression(node) &&
-                ts.isIdentifier(node.expression) &&
-                node.expression.text === "eval"
-            ) {
-                found = siteOf(sourceFile, node);
-            }
+            if (!found && isDirectEvalCall(node)) found = siteOf(sourceFile, node);
         });
         if (found) return found;
     }

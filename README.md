@@ -53,6 +53,7 @@ The tool has these refactorings:
 | --- | :-: |
 | Rename | 🟡 |
 | Extract Non-capturing Lambda / IIFE | 🟡 |
+| [Extract Method](docs/extract-method.md) | 🟡 |
 | Make method static | 🟡 |
 | Move static member | 🟡 |
 | [Extract variable](docs/extract-variable.md) | 🟡 |

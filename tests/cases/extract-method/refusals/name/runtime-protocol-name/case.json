@@ -1,0 +1,10 @@
+{
+  "options": {
+    "newName": "then"
+  },
+  "refuse": "runtime-protocol-name",
+  "spec": [
+    "ECMAScript §27.2.1.3.2 Promise Resolve Functions"
+  ],
+  "notes": "then is a name the runtime looks up by spelling."
+}

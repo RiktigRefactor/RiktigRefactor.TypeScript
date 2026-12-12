@@ -1,0 +1,7 @@
+{
+  "spec": [
+    "ECMAScript §14.3.1 Let and Const Declarations",
+    "ECMAScript §15.3 Arrow Function Definitions"
+  ],
+  "notes": "A parameter of an arrow function has no temporal dead zone, also when the arrow function initializes a const."
+}

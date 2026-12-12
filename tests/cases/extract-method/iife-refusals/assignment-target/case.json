@@ -1,0 +1,10 @@
+{
+  "options": {
+    "newName": "extracted"
+  },
+  "refuse": "selection-is-reference",
+  "naiveShouldFail": true,
+  "spec": [
+    "ECMAScript §13.15 Assignment Operators"
+  ]
+}

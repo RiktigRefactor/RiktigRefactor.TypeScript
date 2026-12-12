@@ -1,0 +1,11 @@
+{
+  "options": {
+    "newName": "keyOf"
+  },
+  "refuse": "class-not-supported",
+  "naiveShouldFail": true,
+  "spec": [
+    "ECMAScript §15.7.14 Runtime Semantics: ClassDefinitionEvaluation"
+  ],
+  "notes": "A computed member name is evaluated while the class is being defined, before the class's name is bound; a call through the name would throw a ReferenceError."
+}

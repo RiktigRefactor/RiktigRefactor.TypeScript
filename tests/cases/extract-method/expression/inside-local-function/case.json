@@ -1,0 +1,10 @@
+{
+  "options": {
+    "newName": "area"
+  },
+  "spec": [
+    "ECMAScript §15.2 Function Definitions",
+    "ECMAScript §10.2.11 FunctionDeclarationInstantiation"
+  ],
+  "notes": "The selection is inside a local function; the new function goes after the top-level statement that holds it."
+}

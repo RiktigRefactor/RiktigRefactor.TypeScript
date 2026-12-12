@@ -1,0 +1,10 @@
+{
+  "options": {
+    "newName": "fallback"
+  },
+  "refuse": "would-introduce-errors",
+  "spec": [
+    "TypeScript feature: @ts-expect-error comments"
+  ],
+  "notes": "A compiler directive in a comment before the selection suppresses an error in it; at the new place the directive does not apply."
+}

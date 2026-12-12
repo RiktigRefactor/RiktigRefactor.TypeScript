@@ -1,0 +1,11 @@
+{
+  "options": {
+    "newName": "nextId"
+  },
+  "spec": [
+    "ECMAScript §15.7 Class Definitions",
+    "ECMAScript §7.3.31 PrivateMethodOrAccessorAdd",
+    "ECMAScript §13.2.1 The this Keyword"
+  ],
+  "notes": "In a static member, this is the class, so self has the type typeof Counter."
+}

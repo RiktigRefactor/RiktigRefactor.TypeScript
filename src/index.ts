@@ -1,5 +1,6 @@
 export const version = "0.0.0";
 export { extractIife, type ExtractIifeRequest } from "./extractIife.js";
+export { extractMethod, type ExtractMethodRequest } from "./extractMethod.js";
 export { extractConstant, type ExtractConstantRequest } from "./extractConstant.js";
 export { extractVariable, type ExtractVariableRequest } from "./extractVariable.js";
 export { inlineVariable, type InlineVariableRequest } from "./inlineVariable.js";

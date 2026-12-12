@@ -1,0 +1,12 @@
+{
+  "options": {
+    "newName": "withSecret"
+  },
+  "spec": [
+    "ECMAScript §15.7 Class Definitions",
+    "ECMAScript §7.3.31 PrivateMethodOrAccessorAdd",
+    "ECMAScript §13.2.1 The this Keyword",
+    "ECMAScript §7.3.30 PrivateFieldGet"
+  ],
+  "notes": "self is the same object as this, so self.#secret makes the same brand check, and a static method of the class may use the # name."
+}

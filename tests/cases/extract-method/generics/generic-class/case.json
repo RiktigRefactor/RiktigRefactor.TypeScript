@@ -1,0 +1,12 @@
+{
+  "options": {
+    "newName": "wrapped"
+  },
+  "spec": [
+    "TypeScript feature: generics",
+    "ECMAScript §15.7 Class Definitions",
+    "ECMAScript §7.3.31 PrivateMethodOrAccessorAdd",
+    "ECMAScript §13.2.1 The this Keyword"
+  ],
+  "notes": "A static method can't see the class's type parameters, so they become its own, and self is Box<T>."
+}

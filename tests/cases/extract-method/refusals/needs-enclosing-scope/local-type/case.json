@@ -1,0 +1,11 @@
+{
+  "options": {
+    "newName": "nextId"
+  },
+  "refuse": "needs-enclosing-scope",
+  "naiveShouldFail": true,
+  "spec": [
+    "TypeScript feature: type aliases"
+  ],
+  "notes": "The selection names a type alias that is local to the enclosing function."
+}

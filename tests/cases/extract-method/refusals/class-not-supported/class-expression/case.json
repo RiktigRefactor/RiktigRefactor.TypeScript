@@ -1,0 +1,10 @@
+{
+  "options": {
+    "newName": "greeting"
+  },
+  "refuse": "class-not-supported",
+  "spec": [
+    "ECMAScript §15.7 Class Definitions"
+  ],
+  "notes": "The selection uses this in a class expression, where the call could not name the class."
+}

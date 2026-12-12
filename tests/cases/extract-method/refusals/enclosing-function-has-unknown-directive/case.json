@@ -1,0 +1,10 @@
+{
+  "options": {
+    "newName": "twice"
+  },
+  "refuse": "enclosing-function-not-supported",
+  "spec": [
+    "ECMAScript §11.2.1 Directive Prologues and the Use Strict Directive"
+  ],
+  "notes": "A directive the tool does not know could change how the function body is compiled or run, and the new function would not be under it."
+}

@@ -9,27 +9,27 @@ A new code is listed in the release notes.
 | --- | --- |
 | `no-symbol` | There is no renameable symbol at the cursor. |
 | `not-renameable` | The symbol can't be renamed: it is declared or referenced outside the workspace, such as in the standard library or a package. |
-| `invalid-identifier` | The new name is not a valid identifier, is a reserved word for a symbol other than a member, or doesn't match whether the old name is a private name (`#name`). |
-| `conflicting-declaration` | The new name collides with an existing declaration, or with a member of a base or derived type, which the renamed member would override or be overridden by. |
+| `invalid-identifier` | The new name is not a valid identifier, is a reserved word for a symbol other than a member, or doesn't match whether the old name is a private name (`#name`). Extract Method: the name is not an identifier, or is a keyword, `eval` or `arguments`. |
+| `conflicting-declaration` | The new name collides with an existing declaration, or with a member of a base or derived type, which the renamed member would override or be overridden by. Extract Method: the file already declares or uses the new name (as a `#` name, for a method), a declaration with the name is visible in the file, such as a global, or the selection uses `this` and also the name `self`. |
 | `would-introduce-errors` | The change would introduce compile errors that are not a declaration conflict. |
 | `binding-would-change` | After the rename, a reference would bind to a different symbol, such as when a name is captured, or a declaration would merge with another of the same meaning. |
-| `runtime-protocol-name` | Rename: the member's old or new name is one the runtime or common libraries look up by spelling (such as `toString`, `then`, `next`, or `toJSON`). |
+| `runtime-protocol-name` | Rename: the member's old or new name is one the runtime or common libraries look up by spelling (such as `toString`, `then`, `next`, or `toJSON`). Extract Method: the new name is such a name, starts with `__`, or is one the module system or the compiler's emitted code uses (such as `exports`, `Object`, or the JSX factory in a JSX file); or the selection assigns a variable named `__proto__` and another one, which would be returned in an object literal. |
 | `dynamic-access-possible` | Rename: a member with the old or new name is accessed on a value of type `any` or `unknown`, which may be the renamed member, or a file the rename edits calls `eval` directly. |
 | `string-names-symbol` | Rename: a string equal to the member's old name is used where property names reach the runtime as text (the left side of `in`, a bracket access, a string literal type), or a computed key's type includes the old name. |
-| `invalid-selection` | Extract Non-capturing Lambda / IIFE: the selection is not exactly one expression that has a value, or whole statements of one block, or it is inside an enum, a decorator, a type, a `with` statement, or an ambient declaration. |
-| `non-local-control-flow` | Extract Non-capturing Lambda / IIFE: `return`, `break`, `continue`, `yield`, or a label would cross the boundary of the function. |
-| `contains-await` | Extract Non-capturing Lambda / IIFE: the selection contains `await` (outside a nested function). |
-| `arguments-or-super` | Extract Non-capturing Lambda / IIFE: the selection uses `arguments`, `super`, or `new.target`, which the specification does not let cross into the arrow function. |
-| `direct-eval` | Extract Non-capturing Lambda / IIFE: the selection, or a function around it, calls `eval` directly, which can see local variables by name. |
-| `selection-is-reference` | Extract Non-capturing Lambda / IIFE: the expression is used as a reference rather than a value: it is assigned to, deleted, called as a method (so it supplies `this`), or part of an optional chain. |
-| `expression-writes-variable` | Extract Non-capturing Lambda / IIFE: the selected expression assigns a variable that would become a parameter, so only the copy would change. |
-| `captured-variable` | Extract Non-capturing Lambda / IIFE: a variable crossing the boundary is assigned somewhere and also used by a closure, so code would see a stale copy. |
-| `possible-temporal-dead-zone` | Extract Non-capturing Lambda / IIFE: a `let`, `const`, or class crossing the boundary may be read before it is initialized; passing it as an argument would throw earlier than the original. |
-| `writes-lost-on-exception` | Extract Non-capturing Lambda / IIFE: inside a `try`, the selection assigns a variable declared outside it; an exception would lose the assignment, because the function returns values only when it completes. |
-| `declaration-escapes` | Extract Non-capturing Lambda / IIFE: a `let`, `const`, or class declared in the selection is used after it, or a `using` declaration would be disposed when the function returns instead of at the end of its block. |
-| `hoisted-declaration` | Extract Non-capturing Lambda / IIFE: the selection declares a `var` or a function, which is hoisted to the enclosing function. |
-| `type-not-nameable` | Extract Non-capturing Lambda / IIFE: a type that has to be written out as a parameter or return type annotation can't be. |
-| `type-would-change` | Extract Non-capturing Lambda / IIFE: the call that replaces the expression would have a different type than the expression had. |
+| `invalid-selection` | Extract Non-capturing Lambda / IIFE, Extract Method: the selection is not exactly one expression that has a value, or whole statements of one block, or it is inside an enum, a decorator, a type, a `with` statement, or an ambient declaration. |
+| `non-local-control-flow` | Extract Non-capturing Lambda / IIFE, Extract Method: `return`, `break`, `continue`, `yield`, or a label would cross the boundary of the function. |
+| `contains-await` | Extract Non-capturing Lambda / IIFE, Extract Method: the selection contains `await` (outside a nested function). |
+| `arguments-or-super` | Extract Non-capturing Lambda / IIFE, Extract Method: the selection uses `arguments`, `super`, or `new.target`, which the specification does not let cross into the arrow function. |
+| `direct-eval` | Extract Non-capturing Lambda / IIFE, Extract Method: the selection, or a function around it, calls `eval` directly, which can see local variables by name. |
+| `selection-is-reference` | Extract Non-capturing Lambda / IIFE, Extract Method: the expression is used as a reference rather than a value: it is assigned to, deleted, called as a method (so it supplies `this`), or part of an optional chain. |
+| `expression-writes-variable` | Extract Non-capturing Lambda / IIFE, Extract Method: the selected expression assigns a variable that would become a parameter, so only the copy would change. |
+| `captured-variable` | Extract Non-capturing Lambda / IIFE, Extract Method: a variable crossing the boundary is assigned somewhere and also used by a closure, so code would see a stale copy. |
+| `possible-temporal-dead-zone` | Extract Non-capturing Lambda / IIFE, Extract Method: a `let`, `const`, or class crossing the boundary may be read before it is initialized; passing it as an argument would throw earlier than the original. |
+| `writes-lost-on-exception` | Extract Non-capturing Lambda / IIFE, Extract Method: inside a `try`, the selection assigns a variable declared outside it; an exception would lose the assignment, because the function returns values only when it completes. |
+| `declaration-escapes` | Extract Non-capturing Lambda / IIFE, Extract Method: a `let`, `const`, or class declared in the selection is used after it, or a `using` declaration would be disposed when the function returns instead of at the end of its block. |
+| `hoisted-declaration` | Extract Non-capturing Lambda / IIFE, Extract Method: the selection declares a `var` or a function, which is hoisted to the enclosing function. |
+| `type-not-nameable` | Extract Non-capturing Lambda / IIFE, Extract Method: a type that has to be written out as a parameter or return type annotation can't be. Extract Method: also a type or type parameter that can't be named where the new function is declared, such as a type local to the enclosing function. |
+| `type-would-change` | Extract Non-capturing Lambda / IIFE, Extract Method: the call that replaces the expression would have a different type than the expression had. Extract Method: also an expression of the selection that would have a different type inside the new function. |
 | `option-not-supported` | An option value the tool does not support yet, such as Make method static's `pass: "members"`. |
 | `not-an-instance-method` | Make method static: the symbol is not an instance method with a body in a named class, or has decorators or overload signatures. |
 | `dynamic-dispatch` | Make method static: a related class or interface, or any interface or object type, has a member with the method's name, or the method is abstract, overrides another, or is called through `super`. |
@@ -38,7 +38,7 @@ A new code is listed in the release notes.
 | `class-name-not-in-scope` | The class's name doesn't refer to the class at a call site that would need it. |
 | `method-used-as-value` | The method is referenced other than by a plain call, such as a method reference or an optional call. |
 | `super-in-body` | Make method static: the method uses `super`. |
-| `this-type` | Make method static: the method uses `this` as a type. |
+| `this-type` | Make method static: the method uses `this` as a type. Extract Method: the selection uses `this` as a type, or an expression has the polymorphic `this` type, which it would lose when `this` becomes `self`. |
 | `arguments-in-body` | The method uses `arguments`, whose contents would change. |
 | `not-movable` | Move static member: the symbol is not a static method or field of a named class, or has decorators, overload signatures, or a computed or private name. |
 | `target-not-found` | Move static member: the target file or class doesn't exist in the workspace, or is the member's own class. |
@@ -52,7 +52,7 @@ A new code is listed in the release notes.
 | `evaluation-order` | Extract variable, Inline variable: something evaluated before the expression in its statement is not provably independent of it. |
 | `not-a-literal` | Extract constant: the selection is not exactly one number, string, template without substitutions, boolean, or `null` literal. |
 | `literal-position` | Extract constant: the literal is where a name would not mean the same, such as a directive, a property name, a type, a module specifier, a case label, or a template. |
-| `not-a-module` | Extract constant: the file is a script, so the constant would become a global. |
+| `not-a-module` | Extract constant, Extract Method: the file is a script, so the constant or the new function would become a global. |
 | `not-inlinable` | Inline variable: the symbol is not a `const` with one declarator, an initializer and no type annotation, or a use can't be replaced by the value, or the variable has no use. |
 | `initializer-not-stable` | Inline variable: the initializer has effects or might change, and is not used exactly once in the statement right after its declaration. |
 | `comment-would-be-lost` | Inline variable, Remove unused import: deleting the declaration or import would delete a comment. |
@@ -75,4 +75,10 @@ A new code is listed in the release notes.
 | `not-convertible` | Convert to instance method: the cursor is not on a same-file, top-level, non-exported function declaration whose first parameter is the receiver, typed as a top-level class of the same file; or the body uses `this`, `super`, or uses the receiver where `this` would differ. |
 | `depends-on-module` | Move to module: the function uses a name declared in the workspace, which the target would need an import for. |
 | `import-would-change-load-order` | Move to module: the function's file does not already import the target, the target imports it back, or the existing import would be dropped by the compiler as type-only. |
+| `not-in-function-body` | Extract Method: the selection is not inside the body of a function, method, constructor or accessor: it is at module level, or in a field initializer, a static block, or a parameter's default value. |
+| `enclosing-function-not-supported` | Extract Method: an enclosing function has a modifier, or a directive other than `"use strict"`, that the tool does not know to keep the moved code's behavior. |
+| `needs-enclosing-scope` | Extract Method: the selection uses a name that is not visible where the new function is declared, such as a local function, class or type of the enclosing function, or a member of a namespace. |
+| `class-not-supported` | Extract Method: the new function has to be a `static #` method, because the selection uses `this` or a private or protected member, but the class is a class expression, has no name, has a decorator, has its name hidden at the selection, the selection is in a computed member name, or the compiler options' target has no `#` names. |
+| `this-may-be-uninitialized` | Extract Method: the selection uses `this` in the constructor of a derived class and is not after a `super(...)` statement of the constructor's body, so passing `this` could throw where the selection would not have read it. |
+| `file-not-type-checked` | Extract Method: the file has a `@ts-nocheck` comment, so the compiler would not report what the extraction breaks. |
 | `internal-verification-failed` | The tool's own check of its result failed. This is a bug in the tool; please report it. |

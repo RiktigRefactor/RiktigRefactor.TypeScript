@@ -1,0 +1,10 @@
+{
+  "options": {
+    "newName": "extracted"
+  },
+  "refuse": "type-not-nameable",
+  "spec": [
+    "ECMAScript §15.7 Class Definitions"
+  ],
+  "notes": "The expression's type is an anonymous class, which can't be written as the return type."
+}

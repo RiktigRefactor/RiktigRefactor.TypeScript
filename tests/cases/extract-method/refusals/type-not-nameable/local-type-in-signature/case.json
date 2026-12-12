@@ -1,0 +1,11 @@
+{
+  "options": {
+    "newName": "twiceX"
+  },
+  "refuse": "type-not-nameable",
+  "naiveShouldFail": true,
+  "spec": [
+    "TypeScript feature: interfaces"
+  ],
+  "notes": "A parameter's type is an interface declared in the enclosing function, which the new function's signature can't name."
+}

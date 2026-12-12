@@ -16,7 +16,7 @@ To run it from a clone instead, build it with `./build-and-test` and run `node d
 It reports the tool, a newer npm version (it waits for the registry, and reports an error instead of staying silent), whether the workspace loads, the refactorings, git, and, under Claude Code (`CLAUDECODE=1`), whether the `riktig-ts` skill is installed.
 It exits with 2 when the workspace does not load, and with 0 otherwise.
 
-The commands are `rename`, `extract-iife`, `make-method-static`, `move-static-member`, `extract-variable`, `extract-constant`, `inline-variable` and `remove-unused-import`, `replace-parameter-with-value`, `return-from-each-branch`, `unroll-loop`, `move-to-module-level`, `remove-dead-assignment` `introduce-guard-clause`, `inline-function`, `move-to-module`, `convert-to-instance-method`, `extract-object-from-arguments` and `replace-duplicate-method`; each refactoring's page shows an example.
+The commands are `rename`, `extract-iife`, `extract-method`, `make-method-static`, `move-static-member`, `extract-variable`, `extract-constant`, `inline-variable` and `remove-unused-import`, `replace-parameter-with-value`, `return-from-each-branch`, `unroll-loop`, `move-to-module-level`, `remove-dead-assignment` `introduce-guard-clause`, `inline-function`, `move-to-module`, `convert-to-instance-method`, `extract-object-from-arguments` and `replace-duplicate-method`; each refactoring's page shows an example.
 The workspace is the set of files a `tsconfig.json` includes.
 
 Positions are 1-based, and columns count Unicode scalar values.

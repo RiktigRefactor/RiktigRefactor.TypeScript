@@ -1,0 +1,11 @@
+{
+  "options": {
+    "newName": "greeting"
+  },
+  "refuse": "class-not-supported",
+  "spec": [
+    "ECMAScript §15.7 Class Definitions",
+    "ECMAScript §16.2.3 Exports"
+  ],
+  "notes": "An anonymous default-exported class has no name for the call to use."
+}

@@ -1,0 +1,10 @@
+{
+  "options": {
+    "newName": "exports"
+  },
+  "refuse": "runtime-protocol-name",
+  "spec": [
+    "TypeScript feature: CommonJS emit"
+  ],
+  "notes": "exports and module are names of the CommonJS module wrapper that the emitted code uses."
+}

@@ -1,0 +1,10 @@
+{
+  "options": {
+    "newName": "class"
+  },
+  "refuse": "invalid-identifier",
+  "spec": [
+    "ECMAScript §12.7.2 Keywords and Reserved Words"
+  ],
+  "notes": "A keyword can't name a function."
+}

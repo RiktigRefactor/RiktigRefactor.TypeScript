@@ -1,0 +1,12 @@
+{
+  "options": {
+    "newName": "extracted"
+  },
+  "refuse": "expression-writes-variable",
+  "naiveShouldFail": true,
+  "spec": [
+    "ECMAScript §13.15.1 Static Semantics: Early Errors (AssignmentTargetType)",
+    "TypeScript feature: type assertions"
+  ],
+  "notes": "A type assertion around a variable leaves it a variable: `count! = 5` assigns count. The function would assign only its parameter."
+}

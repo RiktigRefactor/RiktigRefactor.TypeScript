@@ -1,0 +1,10 @@
+{
+  "options": {
+    "newName": "compute total"
+  },
+  "refuse": "invalid-identifier",
+  "spec": [
+    "ECMAScript §12.7 Names and Keywords"
+  ],
+  "notes": "The name is not an identifier."
+}

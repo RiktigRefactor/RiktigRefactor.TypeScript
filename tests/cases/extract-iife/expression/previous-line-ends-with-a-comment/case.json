@@ -1,0 +1,7 @@
+{
+  "naiveShouldFail": true,
+  "spec": [
+    "ECMAScript §12.10 Automatic Semicolon Insertion"
+  ],
+  "notes": "The line before has no semicolon; the one in its comment does not count. The wrapped expression starts with a parenthesis, so it gets a semicolon, or it would call the value of the line before."
+}

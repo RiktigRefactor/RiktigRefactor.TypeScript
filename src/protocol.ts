@@ -119,6 +119,12 @@ export const RefusalCodes = [
     "import-would-change-load-order",
     "not-convertible",
     "not-a-duplicate",
+    "not-in-function-body",
+    "enclosing-function-not-supported",
+    "needs-enclosing-scope",
+    "class-not-supported",
+    "this-may-be-uninitialized",
+    "file-not-type-checked",
     "internal-verification-failed",
 ] as const;
 

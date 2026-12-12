@@ -5,6 +5,7 @@ import { describe, test } from "node:test";
 import { applyProtocolEdits, positionOf } from "../src/edits.js";
 import { extractConstant } from "../src/extractConstant.js";
 import { extractIife } from "../src/extractIife.js";
+import { extractMethod } from "../src/extractMethod.js";
 import { extractVariable } from "../src/extractVariable.js";
 import { inlineVariable } from "../src/inlineVariable.js";
 import { removeUnusedImport } from "../src/removeUnusedImport.js";
@@ -25,6 +26,7 @@ import type { Position, Result } from "../src/protocol.js";
 import { rename } from "../src/rename.js";
 import { Workspace } from "../src/workspace.js";
 import { naiveExtractIife } from "./naive/naiveExtractIife.js";
+import { naiveExtractMethod } from "./naive/naiveExtractMethod.js";
 import { naiveRename } from "./naive/naiveRename.js";
 import { compileAndRun } from "./programRunner.js";
 
@@ -155,6 +157,14 @@ function runRefactoring(
     if (refactoring === "extract-iife") {
         return extractIife(workspace, { file: selection.file, start: selection.start, end: selection.end });
     }
+    if (refactoring === "extract-method") {
+        return extractMethod(workspace, {
+            file: selection.file,
+            start: selection.start,
+            end: selection.end,
+            newName: metadata.options!.newName!,
+        });
+    }
     const rangeRefactoring = rangeRefactorings[refactoring];
     if (rangeRefactoring)
         return rangeRefactoring(workspace, {
@@ -173,6 +183,10 @@ function runNaive(refactoring: string, workspace: Workspace, selection: Selectio
         return naiveRename(workspace, selection.file, selection.start, metadata.options!.newName!);
     if (refactoring === "extract-iife")
         return naiveExtractIife(workspace, selection.file, selection.start, selection.end);
+    if (refactoring === "extract-method") {
+        const newName = metadata.options!.newName!;
+        return naiveExtractMethod(workspace, selection.file, selection.start, selection.end, newName);
+    }
     if (!cursorRefactorings[refactoring])
         throw new Error(`${refactoring} has no naive implementation; don't set naiveShouldFail.`);
     const request = { file: selection.file, position: selection.start, ...metadata.options };

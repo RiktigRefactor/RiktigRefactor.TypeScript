@@ -1,0 +1,12 @@
+{
+  "options": {
+    "newName": "extracted"
+  },
+  "refuse": "captured-variable",
+  "naiveShouldFail": true,
+  "spec": [
+    "ECMAScript §15.7.14 Runtime Semantics: ClassDefinitionEvaluation",
+    "ECMAScript §7.3.34 InitializeInstanceElements"
+  ],
+  "notes": "A field initializer runs when an instance is created, and reads the variable then, like a closure; a copy that the function assigns would not be seen."
+}

@@ -1,0 +1,12 @@
+{
+  "options": {
+    "newName": "extracted"
+  },
+  "refuse": "captured-variable",
+  "naiveShouldFail": true,
+  "spec": [
+    "ECMAScript §9.1 Environment Records",
+    "ECMAScript §15.3 Arrow Function Definitions"
+  ],
+  "notes": "bump() changes n while the selection runs; a parameter copy of n would not see the change."
+}

@@ -1,0 +1,10 @@
+{
+  "options": {
+    "newName": "computeLabel"
+  },
+  "spec": [
+    "ECMAScript §15.7.14 Runtime Semantics: ClassDefinitionEvaluation",
+    "TypeScript feature: decorators"
+  ],
+  "notes": "A method decorator calls the method while the class is being defined; the new function is a hoisted function declaration, so it exists."
+}

@@ -1,0 +1,10 @@
+{
+  "options": {
+    "newName": "describe"
+  },
+  "spec": [
+    "ECMAScript §15.2 Function Definitions",
+    "ECMAScript §10.2.11 FunctionDeclarationInstantiation"
+  ],
+  "notes": "The lines of a selection that spans several lines are re-indented for the new function."
+}

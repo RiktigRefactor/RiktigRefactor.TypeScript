@@ -6,6 +6,7 @@ import { unifiedDiff } from "./diff.js";
 import { applyProtocolEdits, toTextEdits } from "./edits.js";
 import { extractConstant } from "./extractConstant.js";
 import { extractIife } from "./extractIife.js";
+import { extractMethod } from "./extractMethod.js";
 import { extractVariable } from "./extractVariable.js";
 import { installInstructionsFrom } from "./installInstructions.js";
 import { inlineVariable } from "./inlineVariable.js";
@@ -50,6 +51,7 @@ const usage = `Usage:
 
   riktig-ts rename --workspace tsconfig.json --file src/foo.ts --at 12:5 --new-name count [--apply] [--json]
   riktig-ts extract-iife --workspace tsconfig.json --file src/foo.ts --from 12:19 --to 12:30 [--apply] [--json]
+  riktig-ts extract-method --workspace tsconfig.json --file src/foo.ts --from 12:19 --to 12:30 --new-name computeTotal [--apply] [--json]
   riktig-ts make-method-static --workspace tsconfig.json --file src/foo.ts --at 12:5 [--receiver-name order] [--apply] [--json]
   riktig-ts move-static-member --workspace tsconfig.json --file src/foo.ts --at 12:5 --target src/pricing.ts#Pricing [--apply] [--json]
 
@@ -104,6 +106,13 @@ const commands: Record<string, (workspace: Workspace, file: string, values: Opti
             file,
             start: parsePosition(values.from, "from"),
             end: parsePosition(values.to, "to"),
+        }),
+    "extract-method": (workspace, file, values) =>
+        extractMethod(workspace, {
+            file,
+            start: parsePosition(values.from, "from"),
+            end: parsePosition(values.to, "to"),
+            newName: required(values["new-name"], "new-name"),
         }),
     "extract-variable": (workspace, file, values) =>
         extractVariable(workspace, {

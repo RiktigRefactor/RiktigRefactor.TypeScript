@@ -1,0 +1,12 @@
+{
+  "options": {
+    "newName": "extracted"
+  },
+  "refuse": "arguments-or-super",
+  "naiveShouldFail": true,
+  "spec": [
+    "ECMAScript §13.2.5.5 Runtime Semantics: PropertyDefinitionEvaluation",
+    "ECMAScript §10.4.4 Arguments Exotic Objects"
+  ],
+  "notes": "The computed name of a method is evaluated where the object is created, so its `arguments` is that of the enclosing function, not of the method."
+}

@@ -1,0 +1,11 @@
+{
+  "options": {
+    "newName": "sameBalance"
+  },
+  "spec": [
+    "ECMAScript §15.7 Class Definitions",
+    "ECMAScript §7.3.31 PrivateMethodOrAccessorAdd",
+    "ECMAScript §13.2.1 The this Keyword"
+  ],
+  "notes": "The selection uses private members but not this, so the new function is a static # method that takes no self."
+}

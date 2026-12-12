@@ -1,0 +1,10 @@
+{
+  "options": {
+    "newName": "setBounds"
+  },
+  "naiveShouldFail": true,
+  "spec": [
+    "ECMAScript §12.10 Automatic Semicolon Insertion"
+  ],
+  "notes": "The line before ends with the brace of a function expression and has no semicolon. The assignment that takes the two results starts with a parenthesis, so it gets a semicolon, or it would call that function."
+}

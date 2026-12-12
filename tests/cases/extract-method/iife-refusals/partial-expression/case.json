@@ -1,0 +1,10 @@
+{
+  "options": {
+    "newName": "extracted"
+  },
+  "refuse": "invalid-selection",
+  "spec": [
+    "ECMAScript §13.7 Multiplicative Operators"
+  ],
+  "notes": "a + b is not an expression of a + b * c."
+}
