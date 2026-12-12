@@ -1,0 +1,39 @@
+{
+  "language": "typescript",
+  "toolName": "riktig-ts",
+  "repository": "RiktigRefactor/RiktigRefactor.TypeScript",
+  "extensions": [".ts", ".tsx"],
+  "runs": 5,
+  "projects": [
+    {
+      "id": "1-line",
+      "name": "One line of TypeScript",
+      "files": {
+        "tsconfig.json": "{\"compilerOptions\":{\"strict\":true,\"target\":\"es2022\",\"module\":\"commonjs\"},\"include\":[\"*.ts\"]}\n",
+        "a.ts": "export const greeting = 1;\n"
+      },
+      "workspace": "tsconfig.json",
+      "rename": { "description": "const greeting", "file": "a.ts", "line": 1, "column": 14, "newName": "welcome" }
+    },
+    {
+      "id": "10k",
+      "name": "cheerio",
+      "repo": "cheeriojs/cheerio",
+      "commit": "46fb8606efbbc6a64b45277835785113b98e41f2",
+      "setup": ["npm ci --ignore-scripts --no-audit --no-fund"],
+      "workspace": "tsconfig.json",
+      "rename": { "description": "function isCheerio", "file": "src/utils.ts", "line": 21, "column": 17, "newName": "isCheerioObject" }
+    },
+    {
+      "id": "100k",
+      "name": "date-fns",
+      "repo": "date-fns/date-fns",
+      "commit": "a9739fb3e5384a810e90d7376446f6d84ecc5029",
+      "setup": ["npx --yes pnpm@10 install --ignore-scripts --frozen-lockfile"],
+      "directory": "pkgs/core",
+      "countPaths": ["pkgs/core"],
+      "workspace": "tsconfig.json",
+      "rename": { "description": "function toDate", "file": "src/toDate/index.ts", "line": 42, "column": 17, "newName": "toDateValue" }
+    }
+  ]
+}
