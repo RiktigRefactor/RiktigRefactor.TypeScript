@@ -462,7 +462,8 @@ export class ExtractionAnalysis {
         const declaration = symbol.valueDeclaration ?? symbol.declarations![0];
         const declaringCode = enclosingDeferredCode(declaration);
         const occurrences = this.occurrencesOf(symbol);
-        const isAssignedAfterDeclaration = occurrences.some(isAssignmentTarget);
+        const isAssignedAfterDeclaration =
+            occurrences.some(isAssignmentTarget) || this.mayBeAssignedByVarDeclaration(symbol);
         if (!isAssignedAfterDeclaration) return;
         const inClosure = occurrences.find((occurrence) => enclosingDeferredCode(occurrence) !== declaringCode);
         if (inClosure) {
@@ -472,6 +473,39 @@ export class ExtractionAnalysis {
                 inClosure,
             );
         }
+    }
+
+    /**
+     * A `var` declaration with an initializer, or in a `for…in` or `for…of` head, assigns the variable each time it runs,
+     * also when another declaration of the name, or a parameter, came first.
+     * Only one that runs once, before the selection, is the variable's initialization.
+     */
+    private mayBeAssignedByVarDeclaration(symbol: ts.Symbol): boolean {
+        if (!(symbol.flags & ts.SymbolFlags.FunctionScopedVariable)) return false;
+        const declarations = symbol.declarations ?? [];
+        const assigning = declarations.filter(
+            (declaration) =>
+                ts.isVariableDeclaration(declaration) &&
+                (declaration.initializer !== undefined ||
+                    ts.isForInStatement(declaration.parent.parent) ||
+                    ts.isForOfStatement(declaration.parent.parent)),
+        );
+        if (assigning.length === 0) return false;
+        if (declarations.length > 1) return true;
+        const declaration = assigning[0];
+        if (declaration.end > this.start) return true;
+        const declaringFunction = enclosingRuntimeFunction(declaration);
+        for (let current = declaration.parent; current && current !== declaringFunction; current = current.parent) {
+            if (ts.isIterationStatement(current, false)) return true;
+        }
+        for (
+            let current: ts.Node | undefined = this.firstSelectedNode();
+            current && current !== declaringFunction;
+            current = current.parent
+        ) {
+            if (ts.isFunctionDeclaration(current)) return true;
+        }
+        return false;
     }
 
     private checkNoTemporalDeadZone(symbol: ts.Symbol, declaration: ts.Declaration) {

@@ -1,0 +1,12 @@
+{
+  "options": {
+    "newName": "extracted"
+  },
+  "refuse": "captured-variable",
+  "naiveShouldFail": true,
+  "spec": [
+    "ECMAScript §14.7.5.7 ForIn/OfBodyEvaluation",
+    "ECMAScript §14.3.2 Variable Statement"
+  ],
+  "notes": "`for (var name of ...)` assigns the function's `name` on each iteration, which a closure reads, so a copy passed in would go stale."
+}

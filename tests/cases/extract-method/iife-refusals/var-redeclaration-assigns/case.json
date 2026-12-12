@@ -1,0 +1,12 @@
+{
+  "options": {
+    "newName": "extracted"
+  },
+  "refuse": "captured-variable",
+  "naiveShouldFail": true,
+  "spec": [
+    "ECMAScript §14.3.2.1 Runtime Semantics: Evaluation (VariableStatement)",
+    "ECMAScript §10.2.11 FunctionDeclarationInstantiation"
+  ],
+  "notes": "A second `var` declaration of a name assigns the same variable, which a closure reads, so a copy passed in would go stale."
+}
