@@ -1,0 +1,3 @@
+
+  found <repository>/.claude/skills/riktig-ts/SKILL.md
+  found <home>/.claude/skills/riktig-ts/SKILL.md

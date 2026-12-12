@@ -174,6 +174,7 @@ See [the command line](docs/command-line.md) for the options and exit codes, and
 
 File issues at <https://github.com/RiktigRefactor/RiktigRefactor.TypeScript/issues/new/choose>.
 `riktig-ts report-issue` prints a draft issue to fill in; it sends nothing, so you decide what to file.
+`riktig-ts doctor --workspace tsconfig.json` checks that the tool can work in your workspace; it changes nothing.
 
 ## Building and testing
 

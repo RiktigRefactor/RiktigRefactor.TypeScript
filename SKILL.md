@@ -60,7 +60,7 @@ Do not make the same change by hand to get around a refusal without telling the 
 Report an issue when the output changed behavior or did not compile, the tool crashed, or a refusal looks wrong or its suggested next step did not help.
 
 1. Cut the case down to a minimal standalone repro, without the user's own code.
-2. Run `riktig-ts report-issue` and fill in the draft.
+2. Run `riktig-ts doctor --workspace tsconfig.json` to check the environment, and `riktig-ts report-issue` and fill in the draft.
 3. Show the person the complete text.
 4. Only after they approve, file it with `gh issue create --repo RiktigRefactor/RiktigRefactor.TypeScript --title ... --body-file ...`.
    Otherwise give them the issue URL: <https://github.com/RiktigRefactor/RiktigRefactor.TypeScript/issues/new/choose>.

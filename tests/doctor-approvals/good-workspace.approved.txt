@@ -1,0 +1,21 @@
+Tool
+  riktig-ts 1.2.3
+  TestOS 1.0
+  Node.js 22.0.0
+
+Newer version
+  none: this is the newest version npm has
+
+Workspace
+  loaded <project>/tsconfig.json
+  with TypeScript <typescript>, 1 source files
+
+Refactorings
+  rename
+  extract-iife
+
+Git
+  git is available, and the workspace is in the repository at <project>
+
+Skill
+  skipped: this is not running under Claude Code (CLAUDECODE is not 1)

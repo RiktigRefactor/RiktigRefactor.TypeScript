@@ -25,6 +25,7 @@ import { makeMethodStatic } from "./makeMethodStatic.js";
 import { moveStaticMember } from "./moveStaticMember.js";
 import type { Position, Result } from "./protocol.js";
 import { rename } from "./rename.js";
+import { currentDoctorContext, doctorCommand } from "./doctor.js";
 import { startCheckingForNewerVersion } from "./newerVersion.js";
 import { crashNotice, currentToolEnvironment, issueDraft, type ToolEnvironment } from "./reportIssue.js";
 import { RequestError, Workspace } from "./workspace.js";
@@ -43,6 +44,9 @@ const usage = `Usage:
 
   riktig-ts report-issue
       Prints a draft issue to fill in and file. It sends nothing.
+
+  riktig-ts doctor [--workspace tsconfig.json] [--json]
+      Checks whether the tool can refactor in a workspace. It changes nothing.
 
   riktig-ts rename --workspace tsconfig.json --file src/foo.ts --at 12:5 --new-name count [--apply] [--json]
   riktig-ts extract-iife --workspace tsconfig.json --file src/foo.ts --from 12:19 --to 12:30 [--apply] [--json]
@@ -183,6 +187,8 @@ function required(value: string | undefined, option: string): string {
     return value;
 }
 
+export const refactoringNames = Object.keys(commands);
+
 export function main(
     argv: readonly string[],
     output: Output,
@@ -274,11 +280,26 @@ function report(workspace: Workspace, result: Result, asJson: boolean, output: O
 if (require.main === module) {
     const argv = process.argv.slice(2);
     let tellAboutNewerVersion = () => {};
-    if (argv[0] !== "skill")
-        tellAboutNewerVersion = startCheckingForNewerVersion("riktig-ts", currentToolEnvironment().version);
-    process.exitCode = main(argv, {
-        out: (text) => process.stdout.write(text),
-        err: (text) => process.stderr.write(text),
-    });
-    tellAboutNewerVersion();
+    if (argv[0] === "doctor") {
+        // doctor waits for the registry itself, so the launcher's notice would only repeat it.
+        const output = {
+            out: (text: string) => process.stdout.write(text),
+            err: (text: string) => process.stderr.write(text),
+        };
+        void doctorCommand(
+            argv.slice(1),
+            output,
+            currentDoctorContext(currentToolEnvironment(), refactoringNames),
+        ).then((exitCode) => {
+            process.exitCode = exitCode;
+        });
+    } else {
+        if (argv[0] !== "skill")
+            tellAboutNewerVersion = startCheckingForNewerVersion("riktig-ts", currentToolEnvironment().version);
+        process.exitCode = main(argv, {
+            out: (text) => process.stdout.write(text),
+            err: (text) => process.stderr.write(text),
+        });
+        tellAboutNewerVersion();
+    }
 }

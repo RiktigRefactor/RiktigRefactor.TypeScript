@@ -1,0 +1,20 @@
+Tool
+  riktig-ts 1.2.3
+  TestOS 1.0
+  Node.js 22.0.0
+
+Newer version
+  none: this is the newest version npm has
+
+Workspace
+  skipped: no --workspace was given
+
+Refactorings
+  rename
+  extract-iife
+
+Git
+  skipped: no --workspace was given
+
+Skill
+  skipped: this is not running under Claude Code (CLAUDECODE is not 1)
