@@ -483,13 +483,15 @@ export class ExtractionAnalysis {
     private mayBeAssignedByVarDeclaration(symbol: ts.Symbol): boolean {
         if (!(symbol.flags & ts.SymbolFlags.FunctionScopedVariable)) return false;
         const declarations = symbol.declarations ?? [];
-        const assigning = declarations.filter(
-            (declaration) =>
-                ts.isVariableDeclaration(declaration) &&
-                (declaration.initializer !== undefined ||
-                    ts.isForInStatement(declaration.parent.parent) ||
-                    ts.isForOfStatement(declaration.parent.parent)),
-        );
+        const assigning = declarations.filter((declaration) => {
+            // A name in a destructuring pattern is assigned by the declaration that holds the pattern.
+            const variable = ts.isBindingElement(declaration)
+                ? findAncestor(declaration, ts.isVariableDeclaration)
+                : declaration;
+            if (!variable || !ts.isVariableDeclaration(variable)) return false;
+            const holder = variable.parent.parent;
+            return variable.initializer !== undefined || ts.isForInStatement(holder) || ts.isForOfStatement(holder);
+        });
         if (assigning.length === 0) return false;
         if (declarations.length > 1) return true;
         const declaration = assigning[0];

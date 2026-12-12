@@ -1,0 +1,12 @@
+{
+  "options": {
+    "newName": "extracted"
+  },
+  "refuse": "captured-variable",
+  "naiveShouldFail": true,
+  "spec": [
+    "ECMAScript §14.3.2.1 Runtime Semantics: Evaluation (VariableStatement)",
+    "ECMAScript §8.6.2 Runtime Semantics: BindingInitialization"
+  ],
+  "notes": "A `var` declared by a destructuring pattern after the selection assigns it there, after the call has copied it, and a closure reads it."
+}
