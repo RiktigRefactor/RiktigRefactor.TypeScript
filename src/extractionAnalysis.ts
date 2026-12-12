@@ -651,24 +651,47 @@ export class ExtractionAnalysis {
     }
 
     /**
-     * Without a semicolon, a line that now starts with `(` or `[` would continue the previous line
+     * Without a semicolon, a line that now starts with `(` or `[` would continue the statement before it
      * as a call or an element access.
      */
     startsStatementAfterUnterminatedLine(first: ts.Node): boolean {
         const statement = findAncestor(first, (node) => ts.isStatement(node) || ts.isSourceFile(node));
         if (!statement || ts.isSourceFile(statement) || statement.getStart(this.sourceFile) !== this.start)
             return false;
-        let previous = this.start - 1;
-        const scanner = this.text;
-        while (previous >= 0 && /\s/.test(scanner[previous])) previous--;
-        if (previous < 0) return false;
-        return !";{}".includes(scanner[previous]) || this.endsWithComment(previous);
+        const container = statement.parent;
+        if (!("statements" in container)) return false;
+        const siblings = container.statements as ts.NodeArray<ts.Statement>;
+        const index = siblings.indexOf(statement as ts.Statement);
+        return index > 0 && !this.endsWhereItsTextEnds(siblings[index - 1]);
     }
 
-    private endsWithComment(position: number): boolean {
-        return this.text[position] === "/" && (this.text[position - 1] === "*" || this.text[position - 1] === "/");
+    /** True when whatever follows the statement can't continue it: it ends with `;`, or its syntax ends with its block. */
+    private endsWhereItsTextEnds(statement: ts.Statement): boolean {
+        if (this.text[statement.end - 1] === ";") return true;
+        if (ts.isIfStatement(statement)) {
+            return this.endsWhereItsTextEnds(statement.elseStatement ?? statement.thenStatement);
+        }
+        if (ts.isDoStatement(statement)) return true;
+        if (
+            ts.isIterationStatement(statement, false) ||
+            ts.isLabeledStatement(statement) ||
+            ts.isWithStatement(statement)
+        ) {
+            return this.endsWhereItsTextEnds(statement.statement);
+        }
+        if (ts.isFunctionDeclaration(statement)) return statement.body !== undefined;
+        return statementsThatEndWithTheirBlock.has(statement.kind);
     }
 }
+
+const statementsThatEndWithTheirBlock = new Set([
+    ts.SyntaxKind.Block,
+    ts.SyntaxKind.ClassDeclaration,
+    ts.SyntaxKind.TryStatement,
+    ts.SyntaxKind.SwitchStatement,
+    ts.SyntaxKind.EnumDeclaration,
+    ts.SyntaxKind.InterfaceDeclaration,
+]);
 
 /**
  * The expression's type as its context uses it: a literal widens (`"on"` to `string`)
