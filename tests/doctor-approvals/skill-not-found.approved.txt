@@ -1,0 +1,5 @@
+
+  not found: <repository>/.claude/skills/riktig-ts/SKILL.md
+  not found: <home>/.claude/skills/riktig-ts/SKILL.md
+  Claude Code may still have the skill from a place doctor cannot see, such as a plugin.
+  If not, run: riktig-ts install

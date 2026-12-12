@@ -1,0 +1,8 @@
+Tool
+  riktig-ts 1.2.3
+  TestOS 1.0
+  Node.js 22.0.0
+
+Newer version
+  could not check: getaddrinfo ENOTFOUND registry.npmjs.org
+
