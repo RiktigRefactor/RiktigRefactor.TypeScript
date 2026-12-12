@@ -11,6 +11,7 @@
     "noImplicitReturns": true,
     "noFallthroughCasesInSwitch": true,
     "rootDir": ".",
+    "paths": { "approvals": ["./tests/approvals.d.ts"] },
     "outDir": "dist",
     "sourceMap": true,
     "declaration": true

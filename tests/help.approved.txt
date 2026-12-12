@@ -1,0 +1,39 @@
+$ riktig-ts --help
+Unknown command --help.
+
+Usage:
+  riktig-ts skill
+      Prints the instructions for AI agents (SKILL.md). AI agents: run this before using the tool.
+
+  riktig-ts install
+      Prints instructions for an AI agent to install a riktig-ts skill. Installs nothing itself.
+
+  riktig-ts report-issue
+      Prints a draft issue to fill in and file. It sends nothing.
+
+  riktig-ts rename --workspace tsconfig.json --file src/foo.ts --at 12:5 --new-name count [--apply] [--json]
+  riktig-ts extract-iife --workspace tsconfig.json --file src/foo.ts --from 12:19 --to 12:30 [--apply] [--json]
+  riktig-ts make-method-static --workspace tsconfig.json --file src/foo.ts --at 12:5 [--receiver-name order] [--apply] [--json]
+  riktig-ts move-static-member --workspace tsconfig.json --file src/foo.ts --at 12:5 --target src/pricing.ts#Pricing [--apply] [--json]
+
+  riktig-ts extract-variable --workspace tsconfig.json --file src/foo.ts --from 12:19 --to 12:30 --new-name subtotal [--apply] [--json]
+  riktig-ts extract-constant --workspace tsconfig.json --file src/foo.ts --from 12:19 --to 12:30 --name TAX_RATE [--apply] [--json]
+  riktig-ts inline-variable --workspace tsconfig.json --file src/foo.ts --at 12:11 [--apply] [--json]
+  riktig-ts remove-unused-import --workspace tsconfig.json --file src/foo.ts --at 1:10 [--apply] [--json]
+  riktig-ts introduce-guard-clause --workspace tsconfig.json --file src/foo.ts --at 12:5 [--apply] [--json]
+  riktig-ts move-to-module-level --workspace tsconfig.json --file src/foo.ts --at 12:5 [--apply] [--json]
+  riktig-ts remove-dead-assignment --workspace tsconfig.json --file src/foo.ts --at 12:5 [--apply] [--json]
+  riktig-ts replace-parameter-with-value --workspace tsconfig.json --file src/foo.ts --at 12:5 [--apply] [--json]
+  riktig-ts return-from-each-branch --workspace tsconfig.json --file src/foo.ts --at 12:5 [--apply] [--json]
+  riktig-ts unroll-loop --workspace tsconfig.json --file src/foo.ts --at 12:5 [--apply] [--json]
+  riktig-ts convert-to-instance-method --workspace tsconfig.json --file src/foo.ts --at 12:10 --receiver order [--apply] [--json]
+  riktig-ts move-to-module --workspace tsconfig.json --file src/foo.ts --at 12:10 --target src/pricing.ts [--apply] [--json]
+  riktig-ts inline-function --workspace tsconfig.json --file src/foo.ts --at 12:5 [--apply] [--json]
+  riktig-ts extract-object-from-arguments --workspace tsconfig.json --file src/foo.ts --at 12:10 --parameters price,qty --type-name QuoteLine [--apply] [--json]
+  riktig-ts replace-duplicate-method --workspace tsconfig.json --file src/foo.ts --at 12:10 --keep total [--apply] [--json]
+
+Positions are line:column, 1-based; columns count Unicode scalar values.
+--to is the position just after the selection.
+Without --apply, prints a unified diff. With --json, prints the protocol result instead.
+Exit codes: 0 success, 1 refused, 2 error.
+[exit 2]

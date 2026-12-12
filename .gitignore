@@ -4,3 +4,6 @@ node_modules/
 dist/
 *.tsbuildinfo
 .env
+
+*.received.*
+.approval_tests_temp/
