@@ -11,6 +11,7 @@ import {
     type Parameter,
     Refusal,
     selectedRange,
+    startsWhatNewConstructs,
     type SelectionRequest,
     typeAsUsed,
 } from "./extractionAnalysis.js";
@@ -875,10 +876,7 @@ class MethodPlanner {
 
         const call = new MarkedText();
         const isNewCallee =
-            !this.naive &&
-            selection.kind === "expression" &&
-            ts.isNewExpression(selection.expression.parent) &&
-            selection.expression.parent.expression === selection.expression;
+            !this.naive && selection.kind === "expression" && startsWhatNewConstructs(selection.expression);
         if (isNewCallee) call.add("(");
         if (outputs.length === 1) call.add(outputs[0].name, "output:0").add(" = ");
         if (outputs.length > 1) {

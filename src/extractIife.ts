@@ -7,6 +7,7 @@ import {
     ExtractionAnalysis,
     findNodeAt,
     isLowerPrecedenceThanAssignment,
+    startsWhatNewConstructs,
     memberSymbolFlags,
     Refusal,
     selectedRange,
@@ -160,10 +161,7 @@ function buildPlan(analysis: ExtractionAnalysis, extraction: Extraction): Extrac
         const needsParenthesizedBody =
             !analysis.naive &&
             (isLowerPrecedenceThanAssignment(selection.expression) || analysis.text[analysis.start] === "{");
-        const isNewCallee =
-            !analysis.naive &&
-            ts.isNewExpression(selection.expression.parent) &&
-            selection.expression.parent.expression === selection.expression;
+        const isNewCallee = !analysis.naive && startsWhatNewConstructs(selection.expression);
         header = `${isNewCallee ? "(" : ""}((${parameterList}): ${returnTypeText} => ${needsParenthesizedBody ? "(" : ""}`;
         footer = `${needsParenthesizedBody ? ")" : ""})(${argumentList})${isNewCallee ? ")" : ""}`;
         if (needsSemicolon) header = ";" + header;

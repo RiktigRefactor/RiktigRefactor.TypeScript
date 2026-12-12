@@ -1,0 +1,7 @@
+{
+  "naiveShouldFail": true,
+  "spec": [
+    "ECMAScript §13.3.5 The new Operator"
+  ],
+  "notes": "`new` constructs `registries[index].Shape`. A call in its place would end what is constructed at the call, so the call is put in parentheses."
+}

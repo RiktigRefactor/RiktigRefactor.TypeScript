@@ -210,6 +210,7 @@ export class ExtractionAnalysis {
             throw new Refusal("invalid-selection", 'The selection is a directive such as "use strict".', expression);
         }
         if (ts.isSpreadElement(expression) || ts.isOmittedExpression(expression)) throw notAValue();
+        if (ts.isPrivateIdentifier(expression)) throw notAValue();
         if (ts.isTaggedTemplateExpression(parent) && parent.template === expression) {
             throw new Refusal(
                 "invalid-selection",
@@ -837,6 +838,24 @@ function enclosingDeferredCode(node: ts.Node): ts.Node | undefined {
 function skipParenthesesDownward(expression: ts.Expression): ts.Expression {
     while (isParenthesesOrTypeAssertion(expression)) expression = expression.expression;
     return expression;
+}
+
+/**
+ * True when the expression is what `new` constructs, or the object at the start of it: `new a.b.C()` constructs
+ * `a.b.C`, and a call in there would end what is constructed early, unless the call is in parentheses.
+ */
+export function startsWhatNewConstructs(expression: ts.Expression): boolean {
+    let current: ts.Node = expression;
+    for (;;) {
+        const parent = current.parent;
+        const isAccess =
+            ts.isPropertyAccessExpression(parent) ||
+            ts.isElementAccessExpression(parent) ||
+            ts.isNonNullExpression(parent);
+        if (!isAccess || parent.expression !== current) break;
+        current = parent;
+    }
+    return ts.isNewExpression(current.parent) && current.parent.expression === current;
 }
 
 export function isLowerPrecedenceThanAssignment(expression: ts.Expression): boolean {
