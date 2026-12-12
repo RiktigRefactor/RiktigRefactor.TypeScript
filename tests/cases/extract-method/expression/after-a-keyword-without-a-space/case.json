@@ -1,0 +1,10 @@
+{
+  "options": {
+    "newName": "computeTotal"
+  },
+  "naiveShouldFail": true,
+  "spec": [
+    "ECMAScript §12.7 Names and Keywords"
+  ],
+  "notes": "`return` touches the parenthesis that starts the selection. The call starts with a name, so it gets a space, or `return` and the name would be one identifier."
+}

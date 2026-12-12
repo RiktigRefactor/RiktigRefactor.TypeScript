@@ -75,6 +75,8 @@ It refuses whatever Extract Non-capturing Lambda / IIFE refuses (also `super`, `
 - the selection uses `this` as a type, or an expression has the polymorphic `this` type (`return this`, a method that returns `this`);
 - an expression of the selection would have another type in the new function, for example because it lost a narrowing made outside the selection;
 - the selection uses `this` in the constructor of a derived class, other than after a `super(...)` statement of the constructor's body;
+- the selection assigns a variable named `__proto__` and another one, which would be returned together in an object literal;
+- the file has a `@ts-nocheck` comment, so the compiler would not report what the extraction breaks;
 - the file calls `eval` directly.
 
 After extracting, it type-checks the result, checks that every expression of the selection and the call have the types they had, and checks that every name binds as before: the selection's locals to the new parameters, the call to the new function, and no existing name to the new function.

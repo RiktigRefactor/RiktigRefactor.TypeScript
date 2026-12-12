@@ -330,6 +330,7 @@ class MethodPlanner {
         const thisUses = this.findOwnThisUses();
         const usesThis = thisUses.length > 0;
         if (!this.naive) {
+            this.checkFileIsTypeChecked();
             this.checkIsInFunctionBody();
             this.checkEnclosingFunctions();
             if (usesThis) {
@@ -345,6 +346,12 @@ class MethodPlanner {
 
         const { selection, parameters } = this.extraction;
         const outputs = this.naive ? [] : parameters.filter((parameter) => parameter.isWrittenInSelection);
+        if (outputs.length > 1 && outputs.some((output) => output.name === "__proto__")) {
+            throw new Refusal(
+                "runtime-protocol-name",
+                "The selection assigns the variable `__proto__` and another one; they would be returned in an object literal, where compiled code can take `__proto__` for the object's prototype.",
+            );
+        }
         const typeParametersUsed = new Set<ts.Symbol>();
         this.checkNamesBindAtHome(home, typeParametersUsed);
         if (!this.naive) this.checkEmittedCodeBindsAtHome(home);
@@ -363,6 +370,16 @@ class MethodPlanner {
         const typeParameters = this.typeParametersToDeclare(typeParametersUsed, home);
 
         return this.buildPlan(home, thisUses, declaredParameters, outputs, returnTypeText, typeParameters);
+    }
+
+    /** The checks after the extraction rely on the compiler's errors, which `// @ts-nocheck` turns off for the file. */
+    private checkFileIsTypeChecked() {
+        if (/^\s*\/[/*]\s*@ts-nocheck\b/m.test(this.text)) {
+            throw new Refusal(
+                "file-not-type-checked",
+                "The file has a `@ts-nocheck` comment, so the compiler would not report what the extraction breaks.",
+            );
+        }
     }
 
     private checkIsInFunctionBody() {
@@ -875,6 +892,8 @@ class MethodPlanner {
         const insertAt = this.endWithCommentsOnItsLine(home.declaredAfter);
 
         const call = new MarkedText();
+        // `return` or `typeof` can touch a selection that starts with a parenthesis; it must not touch the call's name.
+        if (!this.naive && /[\w$]/.test(text.charAt(start - 1))) call.add(" ");
         const isNewCallee =
             !this.naive && selection.kind === "expression" && startsWhatNewConstructs(selection.expression);
         if (isNewCallee) call.add("(");

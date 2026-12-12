@@ -124,6 +124,7 @@ export const RefusalCodes = [
     "needs-enclosing-scope",
     "class-not-supported",
     "this-may-be-uninitialized",
+    "file-not-type-checked",
     "internal-verification-failed",
 ] as const;
 

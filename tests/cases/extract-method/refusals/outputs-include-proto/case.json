@@ -1,0 +1,11 @@
+{
+  "options": {
+    "newName": "advance"
+  },
+  "refuse": "runtime-protocol-name",
+  "naiveShouldFail": true,
+  "spec": [
+    "ECMAScript §B.3.1 __proto__ Property Names in Object Initializers"
+  ],
+  "notes": "Two assigned variables are returned in an object literal. Compiled for ES5, `{ __proto__, other }` becomes `{ __proto__: __proto__, other: other }`, which sets the prototype of the object instead of a property."
+}
