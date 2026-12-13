@@ -56,7 +56,9 @@ function candidateRanges(sourceFile: ts.SourceFile): [number, number][] {
             }
         }
         const entersFunction = ts.isFunctionLike(node) && "body" in node && node.body !== undefined;
-        ts.forEachChild(node, (child) => visit(child, insideFunction || entersFunction));
+        ts.forEachChild(node, (child) => {
+            visit(child, insideFunction || entersFunction);
+        });
     };
     visit(sourceFile, false);
     const seen = new Set<string>();
