@@ -853,7 +853,9 @@ function statementListOf(node: ts.Node): readonly ts.Statement[] | undefined {
 }
 
 function isExpressionKind(node: ts.Node): boolean {
-    if (ts.isPartOfTypeNode(node)) return false;
+    // The compiler counts `null` as part of a type wherever it appears.
+    const isNullValue = node.kind === ts.SyntaxKind.NullKeyword && !ts.isLiteralTypeNode(node.parent);
+    if (ts.isPartOfTypeNode(node) && !isNullValue) return false;
     return (
         ts.isExpression(node) &&
         !ts.isOmittedExpression(node) &&

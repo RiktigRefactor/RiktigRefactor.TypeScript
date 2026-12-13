@@ -1,0 +1,9 @@
+{
+  "options": {
+    "newName": "missing"
+  },
+  "spec": [
+    "ECMAScript §13.2.3 Literals"
+  ],
+  "notes": "The compiler treats the keyword null as part of a type wherever it is, but here it is a value."
+}
