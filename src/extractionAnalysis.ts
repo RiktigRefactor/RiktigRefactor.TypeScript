@@ -609,7 +609,8 @@ export class ExtractionAnalysis {
             node,
             ts.TypeFormatFlags.NoTruncation | ts.TypeFormatFlags.UseAliasDefinedOutsideCurrentScope,
         );
-        if (!this.naive && /\(Anonymous|__type|__object|\.\.\./.test(text)) {
+        // `...` also marks what the compiler left out, but a rest parameter or element is written with it.
+        if (!this.naive && /\(Anonymous|__type|__object|\.\.\.(?![\w$[(])/.test(text)) {
             throw new Refusal("type-not-nameable", `The type \`${text}\` can't be written in an annotation.`, node);
         }
         return text;

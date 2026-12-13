@@ -1,0 +1,10 @@
+{
+  "options": {
+    "newName": "countAll"
+  },
+  "spec": [
+    "ECMAScript §15.1 Parameter Lists",
+    "TypeScript feature: function types"
+  ],
+  "notes": "The type of a parameter can have a rest parameter, written with `...`, which isn't something the compiler left out of the type."
+}
