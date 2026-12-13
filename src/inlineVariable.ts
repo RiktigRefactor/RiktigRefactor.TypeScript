@@ -104,17 +104,7 @@ export function inlineVariable(workspace: Workspace, request: InlineVariableRequ
                 );
             }
         }
-        const isStableInitializer =
-            isStable(analysis, workspace, initializer, false) && !usesFunctionBindings(initializer);
-        if (!isStableInitializer) {
-            if (references.length !== 1) {
-                throw new Refusal(
-                    "initializer-not-stable",
-                    "The initializer has effects or might change, so it can only be inlined into a single use.",
-                    declaration.name,
-                );
-            }
-            const [reference] = references;
+        const checkRunsRightAfterTheDeclaration = (reference: ts.Node, why: string) => {
             const used = statementEvaluatingExactlyOnceInOrder(
                 analysis,
                 workspace,
@@ -125,10 +115,22 @@ export function inlineVariable(workspace: Workspace, request: InlineVariableRequ
             if (siblings[siblings.indexOf(statement) + 1] !== used) {
                 throw new Refusal(
                     "initializer-not-stable",
-                    "The initializer has effects or might change, and the use is not in the statement right after the declaration.",
+                    `${why}, and the use is not in the statement right after the declaration.`,
                     reference,
                 );
             }
+        };
+        const isStableInitializer =
+            isStable(analysis, workspace, initializer, false) && !usesFunctionBindings(initializer);
+        if (!isStableInitializer) {
+            if (references.length !== 1) {
+                throw new Refusal(
+                    "initializer-not-stable",
+                    "The initializer has effects or might change, so it can only be inlined into a single use.",
+                    declaration.name,
+                );
+            }
+            checkRunsRightAfterTheDeclaration(references[0], "The initializer has effects or might change");
         }
         checkNamesMeanTheSameAtUses(analysis, workspace, initializer, references);
         checkComments(text, statement, sourceFile);
