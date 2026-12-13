@@ -133,6 +133,15 @@ export function inlineVariable(workspace: Workspace, request: InlineVariableRequ
             checkRunsRightAfterTheDeclaration(references[0], "The initializer has effects or might change");
         }
         checkNamesMeanTheSameAtUses(analysis, workspace, initializer, references);
+        if (isStableInitializer && !isStable(analysis, workspace, initializer)) {
+            // Reading a name throws when it has no value yet: an ambient declaration promises one the program might lack,
+            // and a `let`, `const` or class of another scope might still be uninitialized. Where the declaration threw,
+            // the first use must throw, so it has to run right where the declaration did.
+            const first = references.reduce((earliest, reference) =>
+                reference.getStart() < earliest.getStart() ? reference : earliest,
+            );
+            checkRunsRightAfterTheDeclaration(first, "Reading the initializer might throw");
+        }
         checkComments(text, statement, sourceFile);
 
         const initializerText = text.slice(initializer.getStart(sourceFile), initializer.end);

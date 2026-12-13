@@ -6,6 +6,7 @@ import {
     enclosingRuntimeFunction,
     isAssignmentTarget,
     isAssignmentOperator,
+    skipParenthesesDownward,
     skipParenthesesUpward,
 } from "./semantics.js";
 import { forEachDescendant, isReservedWord } from "./syntax.js";
@@ -133,6 +134,10 @@ function computeNeverWritten(analysis: Analysis, workspace: Workspace, symbol: t
 function isSurelyInitialized(analysis: Analysis, read: ts.Node, symbol: ts.Symbol): boolean {
     if (symbol.flags & ts.SymbolFlags.Alias) symbol = analysis.checker.getAliasedSymbol(symbol);
     for (const declaration of symbol.declarations ?? []) {
+        const isAmbient =
+            declaration.getSourceFile().isDeclarationFile ||
+            (ts.getCombinedModifierFlags(declaration as ts.Declaration) & ts.ModifierFlags.Ambient) !== 0;
+        if (isAmbient) return false;
         const isBlockScoped =
             ts.isClassDeclaration(declaration) ||
             ((ts.isVariableDeclaration(declaration) || ts.isBindingElement(declaration)) &&
@@ -240,6 +245,14 @@ export function statementEvaluatingExactlyOnceInOrder(
     for (;;) {
         const parent: ts.Node = child.parent;
         if (!parent) throw notOnce(selection, "it is not inside a statement");
+        const movesAName = ts.isIdentifier(skipParenthesesDownward(movedExpression as ts.Expression));
+        if (ts.isTypeOfExpression(parent) && child === reference && movesAName) {
+            throw new Refusal(
+                "selection-is-reference",
+                '`typeof` of a name that has no value gives "undefined", where reading the name throws.',
+                selection,
+            );
+        }
         if (
             ts.isParenthesizedExpression(parent) ||
             ts.isAsExpression(parent) ||

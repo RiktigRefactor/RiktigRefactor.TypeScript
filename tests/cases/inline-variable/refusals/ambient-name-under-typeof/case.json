@@ -1,0 +1,9 @@
+{
+  "options": {},
+  "refuse": "selection-is-reference",
+  "spec": [
+    "ECMAScript §13.5.3 The typeof Operator",
+    "TypeScript feature: ambient declarations"
+  ],
+  "notes": "Reading a name that has no value throws, where typeof of the name gives \"undefined\"."
+}

@@ -27,7 +27,8 @@ It refuses when:
 - the initializer is not stable and has several uses, or its one use is not in the next statement (`initializer-not-stable`);
 - the use might run zero or several times, such as in a conditional branch, after `&&`, `||` or `??`, in a loop condition, an optional chain, or a nested function (`not-evaluated-once`);
 - something evaluated earlier in the use's statement is not provably independent of the initializer (`evaluation-order`);
-- the initializer uses `this` or `arguments` and the use is in a different function.
+- the initializer uses `this` or `arguments` and the use is in a different function;
+- reading a name in the initializer might throw, because it has an ambient declaration or is a `let`, `const` or class of another scope that might not be initialized yet, and the first use is not evaluated first in the next statement, or is the operand of `typeof`.
 
 After the change it type-checks the result and re-binds every identifier.
 

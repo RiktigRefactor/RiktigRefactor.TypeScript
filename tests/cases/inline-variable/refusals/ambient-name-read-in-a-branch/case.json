@@ -1,0 +1,9 @@
+{
+  "options": {},
+  "refuse": "not-evaluated-once",
+  "spec": [
+    "ECMAScript §9.1.1.1.6 GetBindingValue ( N, S )",
+    "TypeScript feature: ambient declarations"
+  ],
+  "notes": "A declare const promises a value the program might lack; reading it throws at the declaration, and inlined into a branch that doesn't run it would not throw."
+}

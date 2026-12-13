@@ -1,0 +1,8 @@
+{
+  "options": {},
+  "refuse": "not-evaluated-once",
+  "spec": [
+    "ECMAScript §14.3.1 Let and Const Declarations"
+  ],
+  "notes": "The function runs before the module's const is initialized, so the declaration throws; inlined into a closure, the read would not run."
+}
