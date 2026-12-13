@@ -1,0 +1,11 @@
+{
+  "options": {
+    "newName": "kind"
+  },
+  "refuse": "invalid-selection",
+  "spec": [
+    "ECMAScript §13.5.3 The typeof Operator",
+    "ECMAScript §13.2.9 The Grouping Operator"
+  ],
+  "notes": "The selected parentheses hold a name, which typeof reads as a reference."
+}

@@ -11,7 +11,7 @@ import {
 } from "./expressionSupport.js";
 import { analyze, Refusal, refusalResult, successResult, verifyEdits } from "./methodSupport.js";
 import type { Result } from "./protocol.js";
-import { findDirectEval, isAssignmentTarget } from "./semantics.js";
+import { findDirectEval, isAssignmentTarget, skipParenthesesDownward, skipParenthesesUpward } from "./semantics.js";
 import { forEachDescendant } from "./syntax.js";
 import type { Workspace } from "./workspace.js";
 
@@ -140,7 +140,9 @@ function checkSelectionIsValue(checker: ts.TypeChecker, selection: ts.Expression
     if (ts.isIdentifier(selection) && !checker.getSymbolAtLocation(selection)) {
         throw new Refusal("invalid-selection", "The name does not resolve to a declaration.", selection);
     }
-    if (ts.isTypeOfExpression(parent) && ts.isIdentifier(selection)) {
+    // Parentheses and type assertions keep a name a reference, so `typeof (name)` doesn't throw either.
+    const operandOf = skipParenthesesUpward(selection).parent;
+    if (ts.isTypeOfExpression(operandOf) && ts.isIdentifier(skipParenthesesDownward(selection))) {
         throw new Refusal(
             "invalid-selection",
             "`typeof name` is safe for undeclared names, a variable would not be.",

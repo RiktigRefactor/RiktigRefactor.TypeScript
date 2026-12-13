@@ -1,0 +1,11 @@
+{
+  "options": {
+    "newName": "kind"
+  },
+  "refuse": "invalid-selection",
+  "spec": [
+    "ECMAScript §13.5.3 The typeof Operator",
+    "ECMAScript §13.2.9 The Grouping Operator"
+  ],
+  "notes": "Parentheses and type assertions keep a name a reference, so typeof of an undeclared name is still safe; a variable holding its value would throw."
+}
