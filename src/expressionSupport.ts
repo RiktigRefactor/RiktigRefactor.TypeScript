@@ -2,7 +2,12 @@ import ts from "typescript";
 import { offsetOf } from "./edits.js";
 import { type Analysis, Refusal } from "./methodSupport.js";
 import type { Position } from "./protocol.js";
-import { enclosingRuntimeFunction, isAssignmentTarget, isAssignmentOperator } from "./semantics.js";
+import {
+    enclosingRuntimeFunction,
+    isAssignmentTarget,
+    isAssignmentOperator,
+    skipParenthesesUpward,
+} from "./semantics.js";
 import { forEachDescendant, isReservedWord } from "./syntax.js";
 import { RequestError, type Workspace } from "./workspace.js";
 
@@ -229,6 +234,8 @@ export function statementEvaluatingExactlyOnceInOrder(
     const before: ts.Node[] = [];
     const notOnce = (node: ts.Node, why: string) =>
         new Refusal("not-evaluated-once", `The expression might not be evaluated exactly once: ${why}.`, node);
+    // Parentheses and type assertions keep a reference, so `(o.m)()` still calls `m` with `o` as `this`.
+    const reference = skipParenthesesUpward(selection);
     let child: ts.Node = selection;
     for (;;) {
         const parent: ts.Node = child.parent;
@@ -257,7 +264,7 @@ export function statementEvaluatingExactlyOnceInOrder(
         if (ts.isBinaryExpression(parent)) {
             const kind = parent.operatorToken.kind;
             const isRight = parent.right === child;
-            if (!isRight && isAssignmentOperator(kind) && child === selection) {
+            if (!isRight && isAssignmentOperator(kind) && child === reference) {
                 throw new Refusal(
                     "selection-is-reference",
                     "The expression is assigned to, so it is not a value.",
@@ -288,7 +295,7 @@ export function statementEvaluatingExactlyOnceInOrder(
         }
         if (ts.isCallExpression(parent) || ts.isNewExpression(parent)) {
             if (parent.expression === child) {
-                if (child === selection)
+                if (child === reference)
                     throw new Refusal(
                         "selection-is-reference",
                         "The expression is called, so its `this` would be lost.",

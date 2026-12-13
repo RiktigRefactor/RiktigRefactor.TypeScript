@@ -1,0 +1,9 @@
+{
+  "options": {},
+  "refuse": "selection-is-reference",
+  "spec": [
+    "ECMAScript §13.3.6.1 Runtime Semantics: Evaluation (call)",
+    "ECMAScript §13.2.9 The Grouping Operator"
+  ],
+  "notes": "Parentheses keep a member a reference, so inlining would call who with target as this, where the variable called it without one."
+}

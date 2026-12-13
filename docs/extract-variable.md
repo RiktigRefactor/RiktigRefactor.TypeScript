@@ -21,7 +21,7 @@ It refuses when:
 - the expression might run zero or several times: the right operand of `&&`, `||`, `??` or their assignment forms, a branch of a conditional expression, a loop condition or `for` update, an `else if` condition, a `case` selector, a nested function or arrow body, a default parameter value, a field initializer, an optional chain, or an unbraced statement body (`not-evaluated-once`);
 - something evaluated earlier in the statement is not provably unaffected by it: an earlier call, argument, array element, property value, receiver, the method looked up for a call, or the target of a compound assignment, unless that part is stable (a literal, or a read of a `const` or of a variable nothing assigns) or the selection itself is stable (`evaluation-order`);
 - the selection is not exactly one expression, or is a name, a type, a partial binary expression, or `typeof name`, also with the name in parentheses or a type assertion (`invalid-selection`);
-- the selection is a reference rather than a value: an assignment or `++` target, a `delete` operand, or the callee of a call, which would lose `this` (`selection-is-reference`);
+- the selection is a reference rather than a value: an assignment or `++` target, a `delete` operand, or the callee of a call, also in parentheses or a type assertion, which would lose `this` (`selection-is-reference`);
 - the new name is a keyword or not an identifier (`invalid-identifier`);
 - the new name is already declared, or visible, where the variable goes, including globals, built-ins and types that it would shadow (`conflicting-declaration`);
 - the file calls `eval` directly (`direct-eval`);

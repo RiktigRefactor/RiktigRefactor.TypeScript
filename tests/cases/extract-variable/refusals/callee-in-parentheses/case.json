@@ -1,0 +1,11 @@
+{
+  "options": {
+    "newName": "fn"
+  },
+  "refuse": "selection-is-reference",
+  "spec": [
+    "ECMAScript §13.3.6.1 Runtime Semantics: Evaluation (call)",
+    "ECMAScript §13.2.9 The Grouping Operator"
+  ],
+  "notes": "Parentheses keep the member a reference, so (target.who)() still calls who with target as this; a variable would not."
+}
