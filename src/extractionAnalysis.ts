@@ -6,9 +6,9 @@ import {
     enclosingRuntimeFunction,
     isAssignmentTarget,
     isDirectEvalCall,
-    isParenthesesOrTypeAssertion,
     isClassFieldInitializerBoundary,
     isRuntimeFunction,
+    skipParenthesesDownward,
     skipParenthesesUpward,
 } from "./semantics.js";
 import { forEachDescendant } from "./syntax.js";
@@ -916,11 +916,6 @@ function isOptionalChainPart(expression: ts.Expression): boolean {
 /** The function or the class field that the node is in: its code runs at another time than the code around it. */
 function enclosingDeferredCode(node: ts.Node): ts.Node | undefined {
     return findAncestor(node.parent, (ancestor) => isRuntimeFunction(ancestor) || ts.isPropertyDeclaration(ancestor));
-}
-
-function skipParenthesesDownward(expression: ts.Expression): ts.Expression {
-    while (isParenthesesOrTypeAssertion(expression)) expression = expression.expression;
-    return expression;
 }
 
 /**

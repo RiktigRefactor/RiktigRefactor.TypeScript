@@ -16,6 +16,12 @@ export function skipParenthesesUpward(node: ts.Node): ts.Node {
     return node;
 }
 
+/** The expression inside any parentheses and type assertions, which denotes what they denote. */
+export function skipParenthesesDownward(expression: ts.Expression): ts.Expression {
+    while (isParenthesesOrTypeAssertion(expression)) expression = expression.expression;
+    return expression;
+}
+
 export function isParenthesesOrTypeAssertion(
     node: ts.Node,
 ): node is
