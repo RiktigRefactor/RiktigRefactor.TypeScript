@@ -1,6 +1,6 @@
 # Hazards
 
-How each refactoring answers every hazard of the [hazard catalogue](https://github.com/RiktigRefactor/riktigrefactor.spec/blob/main/hazards.md).
+How each refactoring answers every hazard of the [hazard catalogue](https://github.com/RiktigRefactor/riktigrefactor.spec/blob/main/behavior-change-hazards.md).
 An answer is *cannot arise*, *refused*, *preserved* or *limitation*; refused and preserved answers name the check and a test case under `tests/cases`.
 
 Only [Extract Method](extract-method.md) has its answers here so far.
