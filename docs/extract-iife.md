@@ -15,9 +15,43 @@ An arrow function takes `this` from the enclosing function, so `this` is used di
 Statements that assign variables declared before them return those in an object that is assigned back at the call site (`({ a, b } = …)`); object destructuring, unlike array destructuring, doesn't run the iterator protocol.
 Statement lines are indented one more level, except lines inside a string or template literal.
 Where a line would start with `(` after a line without a semicolon, or the next line could continue a call that ends a statement without one, the tool adds `;`.
+
+## A selection that returns
+
+A selection that contains a `return` of the enclosing function is accepted when it is the last statements directly in the function's body, as the [specification](https://github.com/RiktigRefactor/riktigrefactor.spec/blob/main/refactorings/extract-iife.md#a-selection-that-returns) describes:
+
+```ts
+// Before
+function shipping(weight: number): number {
+    if (weight > 20) return 15;
+    return 5;
+}
+
+// After
+function shipping(weight: number): number {
+    return ((weight: number): number => {
+        if (weight > 20) return 15;
+        return 5;
+    })(weight);
+}
+```
+
+The call is `return …`, also in a `void` function, which can give a value at run time.
+In a constructor, a setter and an async generator it is a bare call, and a `return` with a value in the selection is refused there.
+A path that falls through gives `undefined`, as before.
+No variable is copied back, because nothing in the function runs after the call.
+
+The new function has the enclosing function's declared return type, or the type the compiler inferred, a type predicate included.
+In an `async` function it is `T | PromiseLike<T>`, and the new function is not `async`; in a generator it is the type of the generator's result, and the new function is not a generator.
+The tool refuses when the enclosing function's signature would not stay as it was (the order of a union's members aside), or a moved expression would get another type.
+
+## Refusals
+
 It refuses when it can't prove that wrapping keeps behavior, for example when:
 
-- the selection contains `return`, `yield`, `await`, or a `break` or `continue` whose target is outside it;
+- the selection contains `return` and is not the last statements of the function's body;
+- the selection contains `yield`, `await`, or a `break` or `continue` whose target is outside it;
+- the selection returns and assigns a parameter of a function that uses `arguments`, which can alias it outside strict mode;
 - it uses `arguments`, `super`, or `new.target`;
 - the expression is used as a reference: assigned to, deleted, called as a method (which would lose its `this`), part of an optional chain, or a name that `typeof` reads, also in parentheses or a type assertion;
 - the expression is a JSX child or attribute value, where a call would be text or need braces;
