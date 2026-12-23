@@ -1,5 +1,5 @@
 import ts from "typescript";
-import { commitMessage, qualifiedName } from "./commitMessage.js";
+import { commitMessage, enclosingPhrase } from "./commitMessage.js";
 import { offsetOf, type TextEdit } from "./edits.js";
 import { isNeverWritten, isStable, statementEvaluatingExactlyOnceInOrder } from "./expressionSupport.js";
 import {
@@ -173,7 +173,7 @@ export function inlineVariable(workspace: Workspace, request: InlineVariableRequ
             workspace,
             edits,
             commitMessage(
-                `Inline Variable \`${qualifiedName(declaration)}\``,
+                `Inline Variable \`${declaration.name.getText()}\`${enclosingPhrase("in", declaration)}`,
                 "Inline Variable",
                 `Refactor: inline-variable typescript ${workspace.relativePath(fileName)}:${request.position.line}:${request.position.column}`,
             ),

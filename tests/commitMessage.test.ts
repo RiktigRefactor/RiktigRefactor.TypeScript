@@ -329,7 +329,7 @@ test("Inline Variable: a cursor on a use", () => {
 
     const result = inlineVariable(workspace, { file, position });
 
-    assert.equal(subjectOf(result), ". r Inline Variable `Order.total.x`");
+    assert.equal(subjectOf(result), ". r Inline Variable `x` in `Order.total`");
 });
 
 test("Remove Dead Assignment", () => {
@@ -337,7 +337,7 @@ test("Remove Dead Assignment", () => {
 
     const result = removeDeadAssignment(workspace, { file, position });
 
-    assert.equal(subjectOf(result), ". r Remove Dead Assignment `Order.total.x`");
+    assert.equal(subjectOf(result), ". r Remove Dead Assignment `x` in `Order.total`");
 });
 
 test("Remove Unused Import", () => {

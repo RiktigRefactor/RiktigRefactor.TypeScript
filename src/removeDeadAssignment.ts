@@ -1,5 +1,5 @@
 import ts from "typescript";
-import { commitMessage, qualifiedName } from "./commitMessage.js";
+import { commitMessage, enclosingPhrase } from "./commitMessage.js";
 import type { TextEdit } from "./edits.js";
 import { isStable } from "./expressionSupport.js";
 import { hasComment, offsetOfCursor, refusingWith, trailerFor } from "./cursorSupport.js";
@@ -137,7 +137,7 @@ export function removeDeadAssignment(workspace: Workspace, request: RemoveDeadAs
             workspace,
             edits,
             commitMessage(
-                `Remove Dead Assignment \`${qualifiedName(declaration)}\``,
+                `Remove Dead Assignment \`${declaration.name.getText()}\`${enclosingPhrase("in", declaration)}`,
                 "Remove Dead Assignment",
                 trailerFor(workspace, "remove-dead-assignment", fileName, request.position),
             ),
