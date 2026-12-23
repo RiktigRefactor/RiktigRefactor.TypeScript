@@ -12,6 +12,7 @@ import {
     skipParenthesesUpward,
 } from "./semantics.js";
 import { forEachDescendant } from "./syntax.js";
+import { findTailReturn, type TailReturn } from "./tailReturn.js";
 import { symbolKey, symbolsBoundBy } from "./verification.js";
 import type { Workspace } from "./workspace.js";
 
@@ -70,6 +71,8 @@ export interface Extraction {
     selection: Selection;
     selectedNodes: readonly ts.Node[];
     parameters: Parameter[];
+    /** Set when the selection contains `return`, so that the call takes over how the function ends. */
+    tailReturn?: TailReturn;
 }
 
 function trimWhitespace(text: string, start: number, end: number) {
@@ -87,6 +90,7 @@ export const memberSymbolFlags = ts.SymbolFlags.Property | ts.SymbolFlags.Method
 export class ExtractionAnalysis {
     readonly checker: ts.TypeChecker;
     readonly text: string;
+    private tailReturn: TailReturn | undefined;
 
     constructor(
         program: ts.Program,
@@ -103,6 +107,7 @@ export class ExtractionAnalysis {
     analyze(): Extraction {
         const selection = this.findSelection();
         const selectedNodes = selection.kind === "expression" ? [selection.expression] : selection.statements;
+        if (selection.kind === "statements") this.tailReturn = findTailReturn(selection.statements, this.naive);
         if (!this.naive) {
             this.checkSelectionContext(selectedNodes[0]);
             if (selection.kind === "expression") this.checkExpressionIsValue(selection.expression);
@@ -111,7 +116,7 @@ export class ExtractionAnalysis {
         }
         const parameters = this.findParameters(selectedNodes, selection.kind);
         if (!this.naive) this.checkDeclarationsStayInside(selection);
-        return { selection, selectedNodes, parameters };
+        return { selection, selectedNodes, parameters, tailReturn: this.tailReturn };
     }
 
     isInSelection(node: ts.Node): boolean {
@@ -333,14 +338,26 @@ export class ExtractionAnalysis {
                 node,
             );
         }
-        if (ts.isReturnStatement(node)) {
+        if (ts.isReturnStatement(node)) this.checkReturn(node);
+        if (ts.isBreakOrContinueStatement(node)) this.checkJump(node, jumpTargets);
+    }
+
+    private checkReturn(node: ts.ReturnStatement) {
+        if (!this.tailReturn) {
             throw new Refusal(
                 "non-local-control-flow",
-                `The selection contains \`return\`, which would return from ${this.wording.theFunction} instead.`,
+                `The selection contains \`return\`, which would return from ${this.wording.theFunction} instead, and the selection is not the last statements of the enclosing function's body.`,
+                node,
+                "Extend the selection to the end of the function's body.",
+            );
+        }
+        if (this.tailReturn.isBareCall && node.expression) {
+            throw new Refusal(
+                "non-local-control-flow",
+                `The selection contains \`return\` with a value in a constructor, setter or async generator, where \`return\` with a call of ${this.wording.theFunction} would not do the same.`,
                 node,
             );
         }
-        if (ts.isBreakOrContinueStatement(node)) this.checkJump(node, jumpTargets);
     }
 
     private checkJump(node: ts.BreakOrContinueStatement, jumpTargets: JumpTargets) {
@@ -438,6 +455,7 @@ export class ExtractionAnalysis {
                 this.checkNotCapturedAndMutable(symbol);
                 this.checkNoTemporalDeadZone(symbol, declaration);
                 if (isWrittenInSelection) this.checkWritesSurviveExceptions(symbol, declaration);
+                if (isWrittenInSelection && this.tailReturn) this.checkNotAliasedByArguments(symbol);
             }
             parameters.push({
                 symbol,
@@ -480,6 +498,25 @@ export class ExtractionAnalysis {
                 inClosure,
             );
         }
+    }
+
+    /**
+     * Outside strict mode, `arguments` aliases the parameters. A write that stays in the new function's parameter
+     * would not show in an `arguments` object that outlives the call. Whether the code runs in strict mode depends
+     * on how it is compiled and loaded, so this doesn't try to tell.
+     */
+    private checkNotAliasedByArguments(symbol: ts.Symbol) {
+        const parameter = symbol.declarations?.find((declaration) => findAncestor(declaration, ts.isParameter));
+        if (!parameter) return;
+        forEachDescendant(enclosingRuntimeFunction(parameter)!, (node) => {
+            if (ts.isIdentifier(node) && node.text === "arguments" && this.isImplicitArguments(node)) {
+                throw new Refusal(
+                    "captured-variable",
+                    `\`${symbol.name}\` is assigned, and \`arguments\` can alias it, so a copy passed to ${this.wording.theFunction} could go stale.`,
+                    node,
+                );
+            }
+        });
     }
 
     /**

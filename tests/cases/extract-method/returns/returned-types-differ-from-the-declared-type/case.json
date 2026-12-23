@@ -1,0 +1,9 @@
+{
+  "options": {
+    "newName": "extracted"
+  },
+  "spec": [
+    "ECMAScript §14.10 The return Statement"
+  ],
+  "notes": "The new function has the declared return type, not one taken from a returned expression."
+}

@@ -1,0 +1,10 @@
+{
+  "options": {
+    "newName": "extracted"
+  },
+  "refuse": "non-local-control-flow",
+  "spec": [
+    "ECMAScript §14.10 The return Statement"
+  ],
+  "notes": "A declaration follows the selection, so it is not the tail."
+}

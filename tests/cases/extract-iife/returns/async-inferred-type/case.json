@@ -1,0 +1,7 @@
+{
+  "spec": [
+    "ECMAScript §14.10 The return Statement",
+    "ECMAScript §27.7 AsyncFunction Objects"
+  ],
+  "notes": "The new function returns what the `return` statements of the async function take."
+}

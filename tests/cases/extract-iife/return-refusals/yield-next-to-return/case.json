@@ -1,0 +1,8 @@
+{
+  "refuse": "non-local-control-flow",
+  "spec": [
+    "ECMAScript §14.10 The return Statement",
+    "ECMAScript §15.5 Generator Function Definitions"
+  ],
+  "notes": "`yield` can not cross a function boundary."
+}

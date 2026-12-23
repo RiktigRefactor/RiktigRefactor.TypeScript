@@ -1,0 +1,8 @@
+{
+  "naiveShouldFail": true,
+  "spec": [
+    "ECMAScript §14.10 The return Statement",
+    "ECMAScript §27.6 AsyncGenerator Objects"
+  ],
+  "notes": "`return` with the call would await once more than `return;`, so the call is bare."
+}

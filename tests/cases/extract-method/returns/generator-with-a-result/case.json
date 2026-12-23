@@ -1,0 +1,10 @@
+{
+  "options": {
+    "newName": "extracted"
+  },
+  "spec": [
+    "ECMAScript §14.10 The return Statement",
+    "ECMAScript §27.5 Generator Objects"
+  ],
+  "notes": "The new function returns the generator's result and is not a generator."
+}

@@ -15,8 +15,10 @@ import {
     type SelectionRequest,
     typeAsUsed,
 } from "./extractionAnalysis.js";
+import { findMovedExpressionTypeChange, withSortedUnions } from "./movedCodeTypes.js";
 import type { Result } from "./protocol.js";
 import { bugReportSuggestion, refuse } from "./results.js";
+import { findSignatureChange, tailReturnTypeText } from "./tailReturn.js";
 import {
     collectBoundOccurrences,
     describeDiagnostic,
@@ -128,7 +130,10 @@ interface ExtractionPlan {
     /** The first selected node, as it was before the edit. */
     selected: ts.Node;
     isInAnnotation(editMap: EditMap, diagnostic: ts.Diagnostic): boolean;
-    /** The selected expression's type must be the type of the call that replaces it. */
+    /**
+     * The selected expression's type must be the type of the call that replaces it.
+     * After a selection that returns, the enclosing function and the moved expressions must keep their types.
+     */
     findTypeChange(oldProgram: ts.Program, newProgram: ts.Program, editMap: EditMap): string | undefined;
     verify(
         oldProgram: ts.Program,
@@ -140,9 +145,11 @@ interface ExtractionPlan {
 }
 
 function buildPlan(analysis: ExtractionAnalysis, extraction: Extraction): ExtractionPlan {
-    const { selection, selectedNodes, parameters } = extraction;
+    const { selection, selectedNodes, parameters, tailReturn } = extraction;
     const fileName = analysis.sourceFile.fileName;
-    const outputs = analysis.naive ? [] : parameters.filter((parameter) => parameter.isWrittenInSelection);
+    // Nothing runs after a selection that returns, so nothing is passed back.
+    let outputs: typeof parameters = [];
+    if (!analysis.naive && !tailReturn) outputs = parameters.filter((parameter) => parameter.isWrittenInSelection);
     const needsSemicolon = !analysis.naive && analysis.startsStatementAfterUnterminatedLine(selectedNodes[0]);
     const outputNames = outputs.map((output) => output.name).join(", ");
 
@@ -153,12 +160,14 @@ function buildPlan(analysis: ExtractionAnalysis, extraction: Extraction): Extrac
         callPrefix = `({ ${outputNames} } = `;
         callSuffix = ")";
     }
-    if (needsSemicolon) callPrefix = ";" + callPrefix;
+    if (tailReturn && !tailReturn.isBareCall) callPrefix = "return ";
+    else if (needsSemicolon) callPrefix = ";" + callPrefix;
 
     const parameterList = parameters.map((parameter) => `${parameter.name}: ${parameter.typeText}`).join(", ");
     const argumentList = parameters.map((parameter) => parameter.name).join(", ");
     let returnTypeText: string;
     if (selection.kind === "expression") returnTypeText = analysis.expressionReturnTypeText(selection.expression);
+    else if (tailReturn) returnTypeText = tailReturnTypeText(analysis, tailReturn, selectedNodes[0]);
     else if (outputs.length === 0) returnTypeText = "void";
     else returnTypeText = `{ ${outputs.map((output) => `${output.name}: ${output.typeText}`).join("; ")} }`;
 
@@ -217,8 +226,40 @@ function buildPlan(analysis: ExtractionAnalysis, extraction: Extraction): Extrac
             return origin.isPureInsertion && origin.oldPosition === start;
         },
         findTypeChange(oldProgram, newProgram, editMap) {
-            if (selection.kind !== "expression") return undefined;
             const oldChecker = oldProgram.getTypeChecker();
+            if (tailReturn) {
+                const newChecker = newProgram.getTypeChecker();
+                const newSourceFile = newProgram.getSourceFile(fileName)!;
+                const newStartOf = (node: ts.Node) => editMap.oldToNew(fileName, node.getStart(analysis.sourceFile));
+                const newEndOf = (node: ts.Node) => editMap.oldToNew(fileName, node.end - 1) + 1;
+                const declaration = tailReturn.enclosingFunction;
+                const signatureChange = findSignatureChange(
+                    { checker: oldChecker, declaration },
+                    {
+                        checker: newChecker,
+                        sourceFile: newSourceFile,
+                        start: newStartOf(declaration),
+                        end: newEndOf(declaration),
+                    },
+                );
+                if (signatureChange) return signatureChange;
+                const difference = findMovedExpressionTypeChange(
+                    { checker: oldChecker, sourceFile: analysis.sourceFile, selectedNodes },
+                    {
+                        checker: newChecker,
+                        sourceFile: newSourceFile,
+                        bodyStart: editMap.oldToNew(fileName, start),
+                        bodyEnd: editMap.oldToNew(fileName, end) - footerText.length,
+                    },
+                    newStartOf,
+                    newEndOf,
+                    withSortedUnions,
+                );
+                if (!difference) return undefined;
+                const { expression, oldType, newType = "none" } = difference;
+                return `\`${expression}\` has type \`${oldType}\`, but in the arrow function it would have type \`${newType}\`.`;
+            }
+            if (selection.kind !== "expression") return undefined;
             const oldExpression = findNodeAt(oldProgram.getSourceFile(fileName)!, start, end) as ts.Expression;
             const oldType = oldChecker.typeToString(typeAsUsed(oldChecker, oldExpression));
             const newSourceFile = newProgram.getSourceFile(fileName)!;

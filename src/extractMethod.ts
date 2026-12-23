@@ -16,11 +16,12 @@ import {
     type SelectionRequest,
     typeAsUsed,
 } from "./extractionAnalysis.js";
-import { describeType, findMovedExpressionTypeChange } from "./movedCodeTypes.js";
+import { describeType, findMovedExpressionTypeChange, withSortedUnions } from "./movedCodeTypes.js";
 import type { RefusalCode, Result } from "./protocol.js";
 import { bugReportSuggestion, refuse } from "./results.js";
 import { isClassFieldInitializerBoundary, isRuntimeFunction, runtimeProtocolNames } from "./semantics.js";
 import { forEachDescendant, isValidIdentifierText } from "./syntax.js";
+import { findSignatureChange, tailReturnTypeText } from "./tailReturn.js";
 import {
     collectBoundOccurrences,
     describeDiagnostic,
@@ -351,7 +352,10 @@ class MethodPlanner {
         if (!this.naive) this.checkNewName(home);
 
         const { selection, parameters } = this.extraction;
-        const outputs = this.naive ? [] : parameters.filter((parameter) => parameter.isWrittenInSelection);
+        const { tailReturn } = this.extraction;
+        // Nothing runs after a selection that returns, so nothing is passed back.
+        let outputs: Parameter[] = [];
+        if (!this.naive && !tailReturn) outputs = parameters.filter((parameter) => parameter.isWrittenInSelection);
         if (outputs.length > 1 && outputs.some((output) => output.name === "__proto__")) {
             throw new Refusal(
                 "runtime-protocol-name",
@@ -368,6 +372,9 @@ class MethodPlanner {
         let returnTypeText: string;
         if (selection.kind === "expression") {
             returnTypeText = this.analysis.expressionReturnTypeText(selection.expression);
+            this.checkTypeText(returnTypeText, home, typeParametersUsed);
+        } else if (tailReturn) {
+            returnTypeText = tailReturnTypeText(this.analysis, tailReturn, this.first);
             this.checkTypeText(returnTypeText, home, typeParametersUsed);
         } else if (outputs.length === 0) returnTypeText = "void";
         else if (outputs.length === 1) returnTypeText = outputs[0].typeText;
@@ -757,7 +764,7 @@ class MethodPlanner {
      * Collects the type parameters of enclosing functions and classes that the type mentions.
      */
     private checkTypeText(typeText: string, home: Home, typeParametersUsed: Set<ts.Symbol>) {
-        const parsed = ts.createSourceFile("type.ts", `type _ = ${typeText};`, ts.ScriptTarget.Latest, true);
+        const parsed = ts.createSourceFile("type.ts", `type _ = () => ${typeText};`, ts.ScriptTarget.Latest, true);
         const declaredInTheType = new Set<string>();
         forEachDescendant(parsed, (node) => {
             if (ts.isTypeParameterDeclaration(node)) declaredInTheType.add(node.name.text);
@@ -914,6 +921,8 @@ class MethodPlanner {
             });
             call.add(" } = ");
         }
+        const { tailReturn } = this.extraction;
+        if (tailReturn && !tailReturn.isBareCall) call.add("return ");
         call.add("", "call");
         if (classDeclaration) call.add(classDeclaration.name!.text, "className").add(".").add(`#${newName}`, "callee");
         else call.add(newName, "callee");
@@ -1022,11 +1031,25 @@ class MethodPlanner {
             findTypeChange(newProgram) {
                 const newChecker = newProgram.getTypeChecker();
                 const newSourceFile = newProgram.getSourceFile(fileName)!;
+                if (tailReturn) {
+                    const declaration = tailReturn.enclosingFunction;
+                    const message = findSignatureChange(
+                        { checker, declaration },
+                        {
+                            checker: newChecker,
+                            sourceFile: newSourceFile,
+                            start: positions.oldToNew(fileName, declaration.getStart(sourceFile)),
+                            end: positions.oldEndToNew(declaration.end),
+                        },
+                    );
+                    if (message) return { code: "type-would-change", message };
+                }
                 const difference = findMovedExpressionTypeChange(
                     { checker, sourceFile, selectedNodes },
                     { checker: newChecker, sourceFile: newSourceFile, bodyStart, bodyEnd: bodyStart + body.length },
                     (node) => positions.oldToNew(fileName, node.getStart(sourceFile)),
                     (node) => positions.oldEndToNew(node.end),
+                    tailReturn && withSortedUnions,
                 );
                 let change: TypeChange | undefined;
                 if (difference && !difference.newType) {

@@ -1,0 +1,6 @@
+{
+  "spec": [
+    "ECMAScript §14.10 The return Statement"
+  ],
+  "notes": "A written local is not passed back, because nothing runs after the call; the loop and the `finally` are part of the selection."
+}
