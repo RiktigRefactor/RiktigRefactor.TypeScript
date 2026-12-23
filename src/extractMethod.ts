@@ -1,4 +1,5 @@
 import ts from "typescript";
+import { commitMessage, enclosingPhrase, qualifiedName } from "./commitMessage.js";
 import { locationOf, type NewPositionOrigin, type PositionMap, type TextEdit, toProtocolEdits } from "./edits.js";
 import {
     checkIdentifierBindsTo,
@@ -72,7 +73,7 @@ export function extractMethod(
             return refuse(workspace, error.code, error.message, site(error.node), error.suggestion);
         throw error;
     }
-    if (naive) return successResult(workspace, fileName, start, end, request.newName, plan.edits);
+    if (naive) return successResult(workspace, fileName, start, end, request.newName, plan);
 
     const changedWorkspace = workspace.withChangedFiles(new Map([[fileName, plan.changedText]]));
     const changedProgram = changedWorkspace.createLanguageService().getProgram()!;
@@ -99,7 +100,7 @@ export function extractMethod(
     if (verificationProblem) {
         return refuse(workspace, "internal-verification-failed", verificationProblem, site(), bugReportSuggestion);
     }
-    return successResult(workspace, fileName, start, end, request.newName, plan.edits);
+    return successResult(workspace, fileName, start, end, request.newName, plan);
 }
 
 function successResult(
@@ -108,20 +109,20 @@ function successResult(
     start: number,
     end: number,
     newName: string,
-    edits: TextEdit[],
+    plan: MethodPlan,
 ): Result {
     const location = locationOf(workspace, fileName, start, end);
     const range = `${location.start.line}:${location.start.column}-${location.end.line}:${location.end.column}`;
     return {
         status: "success",
         workspaceRoot: workspace.root,
-        edits: toProtocolEdits(workspace, edits),
+        edits: toProtocolEdits(workspace, plan.edits),
         warnings: [],
-        commit: {
-            subject: `. r Extract Method ${newName} in ${location.file} at line ${location.start.line}`,
-            body: "Behavior-preserving extraction of a function that is called where its code was.",
-            trailer: `Refactor: extract-method typescript ${location.file}:${range} ${newName}`,
-        },
+        commit: commitMessage(
+            `Extract Method \`${plan.newFunctionName}\`${enclosingPhrase("from", plan.selected)}`,
+            "Extract Method",
+            `Refactor: extract-method typescript ${location.file}:${range} ${newName}`,
+        ),
     };
 }
 
@@ -132,6 +133,10 @@ interface TypeChange {
 
 interface MethodPlan {
     edits: TextEdit[];
+    /** The new function's qualified name where it is declared. */
+    newFunctionName: string;
+    /** The first selected node, as it was before the edit. */
+    selected: ts.Node;
     changedText: string;
     positions: MovedTextMap;
     /** True for a position, in the changed file, in the new function's parameters or return type. */
@@ -1000,8 +1005,13 @@ class MethodPlanner {
         const callPosition = (mark: string) => start + call.offsetOf(mark);
         const functionPosition = (mark: string) => functionStart + header.offsetOf(mark);
 
+        let newFunctionName: string = newName;
+        if (classDeclaration) newFunctionName = `${qualifiedName(classDeclaration)}.#${newName}`;
+
         return {
             edits,
+            newFunctionName,
+            selected: this.first,
             changedText,
             positions,
             isInSignature(newPosition) {

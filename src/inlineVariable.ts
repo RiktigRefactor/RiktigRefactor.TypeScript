@@ -1,4 +1,5 @@
 import ts from "typescript";
+import { commitMessage, qualifiedName } from "./commitMessage.js";
 import { offsetOf, type TextEdit } from "./edits.js";
 import { isNeverWritten, isStable, statementEvaluatingExactlyOnceInOrder } from "./expressionSupport.js";
 import {
@@ -171,9 +172,11 @@ export function inlineVariable(workspace: Workspace, request: InlineVariableRequ
         return successResult(
             workspace,
             edits,
-            `. r Inline Variable ${identifier.text}`,
-            "",
-            `Refactor: inline-variable typescript ${workspace.relativePath(fileName)}:${request.position.line}:${request.position.column}`,
+            commitMessage(
+                `Inline Variable \`${qualifiedName(declaration)}\``,
+                "Inline Variable",
+                `Refactor: inline-variable typescript ${workspace.relativePath(fileName)}:${request.position.line}:${request.position.column}`,
+            ),
         );
     } catch (error) {
         if (error instanceof Refusal) return refusalResult(workspace, error);

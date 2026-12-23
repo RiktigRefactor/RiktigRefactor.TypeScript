@@ -1,4 +1,5 @@
 import ts from "typescript";
+import { commitMessage, qualifiedName } from "./commitMessage.js";
 import type { TextEdit } from "./edits.js";
 import { isStable } from "./expressionSupport.js";
 import { hasComment, offsetOfCursor, refusingWith, trailerFor } from "./cursorSupport.js";
@@ -135,9 +136,11 @@ export function removeDeadAssignment(workspace: Workspace, request: RemoveDeadAs
         return successResult(
             workspace,
             edits,
-            `. r Remove Dead Assignment to ${identifier.text}`,
-            "",
-            trailerFor(workspace, "remove-dead-assignment", fileName, request.position),
+            commitMessage(
+                `Remove Dead Assignment \`${qualifiedName(declaration)}\``,
+                "Remove Dead Assignment",
+                trailerFor(workspace, "remove-dead-assignment", fileName, request.position),
+            ),
         );
     });
 }

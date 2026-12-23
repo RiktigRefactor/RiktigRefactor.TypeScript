@@ -1,4 +1,5 @@
 import ts from "typescript";
+import { commitMessage, qualifiedName } from "./commitMessage.js";
 import type { TextEdit } from "./edits.js";
 import { lineIndentation, newlineOf } from "./expressionSupport.js";
 import { hasComment, isImportOrExportName, offsetOfCursor, refusingWith, trailerFor } from "./cursorSupport.js";
@@ -142,9 +143,11 @@ export function replaceParameterWithValue(workspace: Workspace, request: Replace
         return successResult(
             workspace,
             edits,
-            `. r Replace Parameter ${parameter.name.text} with Value ${literalText}`,
-            "",
-            trailerFor(workspace, "replace-parameter-with-value", fileName, request.position),
+            commitMessage(
+                `Replace Parameter \`${parameter.name.text}\` of \`${qualifiedName(func)}\` with Value`,
+                "Replace Parameter with Value",
+                trailerFor(workspace, "replace-parameter-with-value", fileName, request.position),
+            ),
         );
     });
 }

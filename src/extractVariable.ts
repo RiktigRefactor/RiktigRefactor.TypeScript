@@ -1,4 +1,5 @@
 import ts from "typescript";
+import { commitMessage, enclosingPhrase } from "./commitMessage.js";
 import type { TextEdit } from "./edits.js";
 import {
     expressionSpanning,
@@ -78,9 +79,11 @@ export function extractVariable(workspace: Workspace, request: ExtractVariableRe
         return successResult(
             workspace,
             edits,
-            `. r Extract Variable ${request.newName}`,
-            "",
-            `Refactor: extract-variable typescript ${workspace.relativePath(fileName)}:${request.start.line}:${request.start.column}`,
+            commitMessage(
+                `Extract Variable \`${request.newName}\`${enclosingPhrase("in", selection)}`,
+                "Extract Variable",
+                `Refactor: extract-variable typescript ${workspace.relativePath(fileName)}:${request.start.line}:${request.start.column}`,
+            ),
         );
     } catch (error) {
         if (error instanceof Refusal) return refusalResult(workspace, error);

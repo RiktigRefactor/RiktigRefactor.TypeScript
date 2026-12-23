@@ -1,4 +1,5 @@
 import ts from "typescript";
+import { commitMessage, enclosingPhrase } from "./commitMessage.js";
 import type { TextEdit } from "./edits.js";
 import { lineIndentation } from "./expressionSupport.js";
 import {
@@ -156,9 +157,11 @@ export function introduceGuardClause(workspace: Workspace, request: IntroduceGua
         return successResult(
             workspace,
             edits,
-            "^ F Introduce Guard Clause",
-            "",
-            trailerFor(workspace, "introduce-guard-clause", fileName, request.position),
+            commitMessage(
+                `Introduce Guard Clause${enclosingPhrase("in", ifStatement)}`,
+                "Introduce Guard Clause",
+                trailerFor(workspace, "introduce-guard-clause", fileName, request.position),
+            ),
         );
     });
 }

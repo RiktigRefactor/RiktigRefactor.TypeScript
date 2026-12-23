@@ -1,4 +1,5 @@
 import ts from "typescript";
+import { commitMessage, qualifiedName } from "./commitMessage.js";
 import type { TextEdit } from "./edits.js";
 import { hasComment, isImportOrExportName, offsetOfCursor, refusingWith, trailerFor } from "./cursorSupport.js";
 import { newlineOf } from "./expressionSupport.js";
@@ -222,9 +223,11 @@ export function moveToModule(workspace: Workspace, request: MoveToModuleRequest)
         return successResult(
             workspace,
             edits,
-            `. r Move ${name} to ${request.target}`,
-            "",
-            trailerFor(workspace, "move-to-module", fileName, request.position),
+            commitMessage(
+                `Move \`${qualifiedName(func)}\` to Module \`${request.target}\``,
+                "Move to Module",
+                trailerFor(workspace, "move-to-module", fileName, request.position),
+            ),
         );
     });
 }

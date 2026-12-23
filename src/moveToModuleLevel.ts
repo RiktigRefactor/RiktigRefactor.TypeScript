@@ -1,4 +1,5 @@
 import ts from "typescript";
+import { commitMessage, qualifiedName } from "./commitMessage.js";
 import type { TextEdit } from "./edits.js";
 import { isReservedOrInvalidName, newlineOf } from "./expressionSupport.js";
 import { offsetOfCursor, refusingWith, trailerFor } from "./cursorSupport.js";
@@ -106,9 +107,11 @@ export function moveToModuleLevel(workspace: Workspace, request: MoveToModuleLev
         return successResult(
             workspace,
             edits,
-            `. r Move ${declaration.name.text} to Module Level`,
-            "",
-            trailerFor(workspace, "move-to-module-level", fileName, request.position),
+            commitMessage(
+                `Move \`${qualifiedName(declaration)}\` to Module Level`,
+                "Move to Module Level",
+                trailerFor(workspace, "move-to-module-level", fileName, request.position),
+            ),
         );
     });
 }

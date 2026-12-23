@@ -1,4 +1,5 @@
 import ts from "typescript";
+import { commitMessage, qualifiedName } from "./commitMessage.js";
 import { type TextEdit } from "./edits.js";
 import { lineIndentation, newlineOf, isReservedOrInvalidName } from "./expressionSupport.js";
 import { hasComment, isImportOrExportName, offsetOfCursor, refusingWith, trailerFor } from "./cursorSupport.js";
@@ -237,9 +238,11 @@ export function extractObjectFromArguments(workspace: Workspace, request: Extrac
         return successResult(
             workspace,
             edits,
-            `. r Extract ${request.typeName} from the Arguments of ${func.name.text}`,
-            "",
-            trailerFor(workspace, "extract-object-from-arguments", fileName, request.position),
+            commitMessage(
+                `Extract Object \`${request.typeName}\` from Arguments of \`${qualifiedName(func)}\``,
+                "Extract Object from Arguments",
+                trailerFor(workspace, "extract-object-from-arguments", fileName, request.position),
+            ),
         );
     });
 }

@@ -1,4 +1,5 @@
 import ts from "typescript";
+import { commitMessage, enclosingPhrase } from "./commitMessage.js";
 import { EditMap, locationOf, type TextEdit, toProtocolEdits } from "./edits.js";
 import {
     checkIdentifierBindsTo,
@@ -66,7 +67,7 @@ export function extractIife(
     }
 
     const edits = plan.edits;
-    if (options.naive) return successResult(workspace, fileName, start, end, edits);
+    if (options.naive) return successResult(workspace, fileName, start, end, plan);
 
     const editMap = new EditMap(edits);
     const changedText = editMap.apply(fileName, text);
@@ -91,7 +92,7 @@ export function extractIife(
     if (verificationProblem) {
         return refuse(workspace, "internal-verification-failed", verificationProblem, site(), bugReportSuggestion);
     }
-    return successResult(workspace, fileName, start, end, edits);
+    return successResult(workspace, fileName, start, end, plan);
 }
 
 const arrowFunctionWording: ExtractedFunctionWording = {
@@ -100,24 +101,32 @@ const arrowFunctionWording: ExtractedFunctionWording = {
         `The selection uses \`${use}\`, which the arrow function would take from the enclosing function.`,
 };
 
-function successResult(workspace: Workspace, fileName: string, start: number, end: number, edits: TextEdit[]): Result {
+function successResult(
+    workspace: Workspace,
+    fileName: string,
+    start: number,
+    end: number,
+    plan: ExtractionPlan,
+): Result {
     const location = locationOf(workspace, fileName, start, end);
     const range = `${location.start.line}:${location.start.column}-${location.end.line}:${location.end.column}`;
     return {
         status: "success",
         workspaceRoot: workspace.root,
-        edits: toProtocolEdits(workspace, edits),
+        edits: toProtocolEdits(workspace, plan.edits),
         warnings: [],
-        commit: {
-            subject: `. r Extract Non-capturing Lambda / IIFE in ${location.file} at line ${location.start.line}`,
-            body: "Behavior-preserving extraction of an immediately-invoked arrow function.",
-            trailer: `Refactor: extract-iife typescript ${location.file}:${range}`,
-        },
+        commit: commitMessage(
+            `Extract IIFE${enclosingPhrase("in", plan.selected)}`,
+            "Extract IIFE",
+            `Refactor: extract-iife typescript ${location.file}:${range}`,
+        ),
     };
 }
 
 interface ExtractionPlan {
     edits: TextEdit[];
+    /** The first selected node, as it was before the edit. */
+    selected: ts.Node;
     isInAnnotation(editMap: EditMap, diagnostic: ts.Diagnostic): boolean;
     /** The selected expression's type must be the type of the call that replaces it. */
     findTypeChange(oldProgram: ts.Program, newProgram: ts.Program, editMap: EditMap): string | undefined;
@@ -201,6 +210,7 @@ function buildPlan(analysis: ExtractionAnalysis, extraction: Extraction): Extrac
 
     return {
         edits,
+        selected: selectedNodes[0],
         isInAnnotation(editMap, diagnostic) {
             if (diagnostic.file?.fileName !== fileName || diagnostic.start === undefined) return false;
             const origin = editMap.newToOld(fileName, diagnostic.start);
