@@ -16,6 +16,7 @@ import {
     type SelectionRequest,
     typeAsUsed,
 } from "./extractionAnalysis.js";
+import { describeType, findMovedExpressionTypeChange } from "./movedCodeTypes.js";
 import type { RefusalCode, Result } from "./protocol.js";
 import { bugReportSuggestion, refuse } from "./results.js";
 import { isClassFieldInitializerBoundary, isRuntimeFunction, runtimeProtocolNames } from "./semantics.js";
@@ -1021,47 +1022,30 @@ class MethodPlanner {
             findTypeChange(newProgram) {
                 const newChecker = newProgram.getTypeChecker();
                 const newSourceFile = newProgram.getSourceFile(fileName)!;
-                const describe = (typeChecker: ts.TypeChecker, type: ts.Type) =>
-                    typeChecker.typeToString(type, undefined, ts.TypeFormatFlags.NoTruncation);
-                const movedNodes = new Map<string, ts.Node>();
-                forEachDescendant(newSourceFile, (node) => {
-                    const nodeStart = node.getStart(newSourceFile);
-                    if (nodeStart < bodyStart || node.end > bodyStart + body.length) return;
-                    const key = `${nodeStart}:${node.end}:${node.kind}`;
-                    if (!movedNodes.has(key)) movedNodes.set(key, node);
-                });
+                const difference = findMovedExpressionTypeChange(
+                    { checker, sourceFile, selectedNodes },
+                    { checker: newChecker, sourceFile: newSourceFile, bodyStart, bodyEnd: bodyStart + body.length },
+                    (node) => positions.oldToNew(fileName, node.getStart(sourceFile)),
+                    (node) => positions.oldEndToNew(node.end),
+                );
                 let change: TypeChange | undefined;
-                const compare = (node: ts.Node) => {
-                    if (change) return;
-                    if (isExpressionWithAType(node)) {
-                        const newStart = positions.oldToNew(fileName, node.getStart(sourceFile));
-                        const moved = movedNodes.get(`${newStart}:${positions.oldEndToNew(node.end)}:${node.kind}`);
-                        const expression = node.getText(sourceFile);
-                        if (!moved) {
-                            change = {
-                                code: "internal-verification-failed",
-                                message: `The moved expression \`${expression}\` was not found in the new function.`,
-                            };
-                            return;
-                        }
-                        const oldType = describe(checker, checker.getTypeAtLocation(node));
-                        const newType = describe(newChecker, newChecker.getTypeAtLocation(moved));
-                        if (oldType !== newType) {
-                            let code: RefusalCode = "type-would-change";
-                            if (usesThis && /\bthis\b/.test(oldType)) code = "this-type";
-                            change = {
-                                code,
-                                message: `\`${expression}\` has type \`${oldType}\`, but in the new function it would have type \`${newType}\`.`,
-                            };
-                            return;
-                        }
-                    }
-                    ts.forEachChild(node, compare);
-                };
-                for (const selected of selectedNodes) compare(selected);
+                if (difference && !difference.newType) {
+                    change = {
+                        code: "internal-verification-failed",
+                        message: `The moved expression \`${difference.expression}\` was not found in the new function.`,
+                    };
+                } else if (difference) {
+                    const { expression, oldType, newType } = difference;
+                    let code: RefusalCode = "type-would-change";
+                    if (usesThis && /\bthis\b/.test(oldType)) code = "this-type";
+                    change = {
+                        code,
+                        message: `\`${expression}\` has type \`${oldType}\`, but in the new function it would have type \`${newType}\`.`,
+                    };
+                }
                 if (change || selection.kind !== "expression") return change;
 
-                const oldType = describe(checker, typeAsUsed(checker, selection.expression));
+                const oldType = describeType(checker, typeAsUsed(checker, selection.expression));
                 const newCall = findNodeAt(newSourceFile, callPosition("call"), callPosition("callEnd"));
                 if (!newCall) {
                     return {
@@ -1069,7 +1053,7 @@ class MethodPlanner {
                         message: "The call that replaces the expression was not found.",
                     };
                 }
-                const newType = describe(newChecker, newChecker.getTypeAtLocation(newCall));
+                const newType = describeType(newChecker, newChecker.getTypeAtLocation(newCall));
                 if (oldType === newType) return undefined;
                 let code: RefusalCode = "type-would-change";
                 if (usesThis && /\bthis\b/.test(oldType)) code = "this-type";
@@ -1224,9 +1208,4 @@ function isLookedUpInScope(identifier: ts.Identifier): boolean {
     if (ts.isMetaProperty(parent) || ts.isImportTypeNode(parent)) return false;
     if (ts.isTypePredicateNode(parent) && parent.parameterName === identifier) return false;
     return true;
-}
-
-function isExpressionWithAType(node: ts.Node): boolean {
-    if (node.kind === ts.SyntaxKind.ThisKeyword || ts.isOmittedExpression(node)) return false;
-    return ts.isExpression(node) && !ts.isPartOfTypeNode(node);
 }
