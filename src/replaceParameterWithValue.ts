@@ -142,7 +142,7 @@ export function replaceParameterWithValue(workspace: Workspace, request: Replace
         return successResult(
             workspace,
             edits,
-            `. r Replace parameter ${parameter.name.text} with value ${literalText}`,
+            `. r Replace Parameter ${parameter.name.text} with Value ${literalText}`,
             "",
             trailerFor(workspace, "replace-parameter-with-value", fileName, request.position),
         );

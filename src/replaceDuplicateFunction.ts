@@ -148,7 +148,7 @@ export function replaceDuplicateFunction(workspace: Workspace, request: ReplaceD
         return successResult(
             workspace,
             edits,
-            `. r Replace duplicate function ${duplicate.name.text} with ${kept.name.text}`,
+            `. r Replace Duplicate Function ${duplicate.name.text} with ${kept.name.text}`,
             "",
             trailerFor(workspace, "replace-duplicate-method", fileName, request.position),
         );

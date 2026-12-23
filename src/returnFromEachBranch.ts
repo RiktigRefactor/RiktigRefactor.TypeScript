@@ -147,7 +147,7 @@ export function returnFromEachBranch(workspace: Workspace, request: ReturnFromEa
         return successResult(
             workspace,
             edits,
-            `. r Return from each branch for ${name}`,
+            `. r Return from Each Branch for ${name}`,
             "",
             trailerFor(workspace, "return-from-each-branch", fileName, request.position),
         );

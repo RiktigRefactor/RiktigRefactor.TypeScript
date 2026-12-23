@@ -106,7 +106,7 @@ export function moveToModuleLevel(workspace: Workspace, request: MoveToModuleLev
         return successResult(
             workspace,
             edits,
-            `. r Move ${declaration.name.text} to module level`,
+            `. r Move ${declaration.name.text} to Module Level`,
             "",
             trailerFor(workspace, "move-to-module-level", fileName, request.position),
         );

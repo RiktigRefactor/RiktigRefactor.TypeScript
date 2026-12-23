@@ -171,7 +171,7 @@ export function inlineVariable(workspace: Workspace, request: InlineVariableRequ
         return successResult(
             workspace,
             edits,
-            `. r Inline variable ${identifier.text}`,
+            `. r Inline Variable ${identifier.text}`,
             "",
             `Refactor: inline-variable typescript ${workspace.relativePath(fileName)}:${request.position.line}:${request.position.column}`,
         );

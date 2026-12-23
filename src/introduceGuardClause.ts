@@ -156,7 +156,7 @@ export function introduceGuardClause(workspace: Workspace, request: IntroduceGua
         return successResult(
             workspace,
             edits,
-            "^ F Introduce guard clause",
+            "^ F Introduce Guard Clause",
             "",
             trailerFor(workspace, "introduce-guard-clause", fileName, request.position),
         );

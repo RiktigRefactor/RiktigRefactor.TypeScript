@@ -135,7 +135,7 @@ export function removeDeadAssignment(workspace: Workspace, request: RemoveDeadAs
         return successResult(
             workspace,
             edits,
-            `. r Remove dead assignment to ${identifier.text}`,
+            `. r Remove Dead Assignment to ${identifier.text}`,
             "",
             trailerFor(workspace, "remove-dead-assignment", fileName, request.position),
         );

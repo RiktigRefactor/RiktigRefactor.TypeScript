@@ -78,7 +78,7 @@ export function extractVariable(workspace: Workspace, request: ExtractVariableRe
         return successResult(
             workspace,
             edits,
-            `. r Extract variable ${request.newName}`,
+            `. r Extract Variable ${request.newName}`,
             "",
             `Refactor: extract-variable typescript ${workspace.relativePath(fileName)}:${request.start.line}:${request.start.column}`,
         );

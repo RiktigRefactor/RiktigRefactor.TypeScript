@@ -130,7 +130,7 @@ export function removeUnusedImport(workspace: Workspace, request: RemoveUnusedIm
         return successResult(
             workspace,
             edits,
-            `. r Remove unused import ${identifier.text}`,
+            `. r Remove Unused Import ${identifier.text}`,
             "",
             `Refactor: remove-unused-import typescript ${workspace.relativePath(fileName)}:${request.position.line}:${request.position.column}`,
         );

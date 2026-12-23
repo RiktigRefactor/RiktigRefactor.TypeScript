@@ -81,7 +81,7 @@ export function extractConstant(workspace: Workspace, request: ExtractConstantRe
         return successResult(
             workspace,
             edits,
-            `. r Extract constant ${request.name}`,
+            `. r Extract Constant ${request.name}`,
             "",
             `Refactor: extract-constant typescript ${workspace.relativePath(fileName)}:${request.start.line}:${request.start.column}`,
         );

@@ -135,7 +135,7 @@ export function unrollLoop(workspace: Workspace, request: UnrollLoopRequest): Re
         return successResult(
             workspace,
             edits,
-            `. r Unroll loop over ${name}`,
+            `. r Unroll Loop over ${name}`,
             "",
             trailerFor(workspace, "unroll-loop", fileName, request.position),
         );

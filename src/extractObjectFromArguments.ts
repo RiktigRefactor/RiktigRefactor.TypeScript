@@ -237,7 +237,7 @@ export function extractObjectFromArguments(workspace: Workspace, request: Extrac
         return successResult(
             workspace,
             edits,
-            `. r Extract ${request.typeName} from the arguments of ${func.name.text}`,
+            `. r Extract ${request.typeName} from the Arguments of ${func.name.text}`,
             "",
             trailerFor(workspace, "extract-object-from-arguments", fileName, request.position),
         );
