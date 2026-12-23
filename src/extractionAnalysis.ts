@@ -110,6 +110,7 @@ export class ExtractionAnalysis {
         if (selection.kind === "statements") this.tailReturn = findTailReturn(selection.statements, this.naive);
         if (!this.naive) {
             this.checkSelectionContext(selectedNodes[0]);
+            if (selection.kind === "statements") this.checkNoDirectiveMoves(selection.statements[0]);
             if (selection.kind === "expression") this.checkExpressionIsValue(selection.expression);
             for (const node of selectedNodes) this.checkContents(node);
             this.checkNoDirectEval();
@@ -189,6 +190,20 @@ export class ExtractionAnalysis {
                 throw new Refusal("invalid-selection", "The selection is in an ambient declaration.", current);
             }
         }
+    }
+
+    /**
+     * A string literal statement can be a directive, which applies to the function whose body it starts:
+     * it would no longer apply to the enclosing function, or it would become a directive of the new one.
+     */
+    private checkNoDirectiveMoves(first: ts.Statement) {
+        if (!ts.isExpressionStatement(first) || !ts.isStringLiteral(first.expression)) return;
+        throw new Refusal(
+            "invalid-selection",
+            `The selection starts with the string ${first.expression.getText(this.sourceFile)}, which is a directive such as "use strict" at the start of a function.`,
+            first,
+            "Shrink the selection to exclude the string.",
+        );
     }
 
     private checkExpressionIsValue(expression: ts.Expression) {
