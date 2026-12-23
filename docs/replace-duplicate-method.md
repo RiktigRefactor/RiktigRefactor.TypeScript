@@ -1,6 +1,6 @@
-# Replace duplicate method
+# Replace Duplicate Method
 
-Replace duplicate method deletes a function declaration that is identical to another one, and makes every call of it a call of the other.
+Replace Duplicate Method deletes a function declaration that is identical to another one, and makes every call of it a call of the other.
 The TypeScript form works on function declarations.
 The cursor goes on the name of the duplicate, and `keep` names the function to keep.
 

@@ -1,6 +1,6 @@
-# Inline variable
+# Inline Variable
 
-Inline variable replaces every use of a `const` with its initializer and deletes the declaration: `const sum = base + extra; return sum * 4;` becomes `return (base + extra) * 4;`.
+Inline Variable replaces every use of a `const` with its initializer and deletes the declaration: `const sum = base + extra; return sum * 4;` becomes `return (base + extra) * 4;`.
 The cursor goes on the variable's name, in its declaration or in a use.
 Parentheses are added where the initializer would otherwise bind differently, such as a sum used as an operand of `*`, or a negative number before `**`.
 

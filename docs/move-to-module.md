@@ -1,7 +1,7 @@
-# Move to module
+# Move to Module
 
-Move to module moves a top-level function (`--target src/pricing.ts`) to the end of another module, which exports it, and adds it to the function's file's existing import of that module.
-It is a narrow version of the specification's [Move static member](https://github.com/RiktigRefactor/riktigrefactor.spec/blob/main/refactorings/move-static-member.md).
+Move to Module moves a top-level function (`--target src/pricing.ts`) to the end of another module, which exports it, and adds it to the function's file's existing import of that module.
+It is a narrow version of the specification's [Move Static Member](https://github.com/RiktigRefactor/riktigrefactor.spec/blob/main/refactorings/move-static-member.md).
 Creating the target, and updating other files that use the function, are not supported yet.
 
 ## Imports
