@@ -1,0 +1,8 @@
+{
+  "options": {
+    "newName": "vat"
+  },
+  "spec": [
+    "TypeScript feature: ambient declarations"
+  ]
+}

@@ -96,7 +96,7 @@ export function rename(workspace: Workspace, request: RenameRequest): Result {
         const declaredName = ts.getNameOfDeclaration(declaration);
         return declaredName !== undefined && isRenamedName(declaredName);
     };
-    const ambient = findAmbientDeclaration(program, locations);
+    const ambient = findAmbientDeclaration(program, workspace, locations);
     if (ambient) {
         return refuse(
             workspace,
@@ -369,12 +369,18 @@ function renamedDeclaration(checker: ts.TypeChecker, symbol: ts.Symbol): ts.Name
  * A renamed declaration that only describes something which exists elsewhere under that name: in a `.d.ts` file, or with
  * `declare`. Types and parameters are not such, because their names do not exist at run time.
  */
-function findAmbientDeclaration(program: ts.Program, locations: readonly ts.RenameLocation[]): ts.Node | undefined {
+function findAmbientDeclaration(
+    program: ts.Program,
+    workspace: Workspace,
+    locations: readonly ts.RenameLocation[],
+): ts.Node | undefined {
     const names = locations
         .filter(isNameReplaced)
         .map(({ fileName, textSpan }) => identifierAt(program.getSourceFile(fileName)!, textSpan.start))
         .filter((name) => name !== undefined && (name.parent as ts.NamedDeclaration).name === name) as ts.Node[];
-    const member = names.find(({ parent }) => (isTypeMember(parent) || ts.isEnumMember(parent)) && isAmbient(parent));
+    const member = names.find(
+        ({ parent }) => (isTypeMember(parent) || ts.isEnumMember(parent)) && isAmbient(workspace, parent),
+    );
     if (member) return member;
     const values = names.filter(
         ({ parent }) =>
@@ -384,7 +390,7 @@ function findAmbientDeclaration(program: ts.Program, locations: readonly ts.Rena
             ts.isEnumDeclaration(parent) ||
             ts.isModuleDeclaration(parent),
     );
-    return values.every(({ parent }) => isAmbient(parent)) ? values[0] : undefined;
+    return values.every(({ parent }) => isAmbient(workspace, parent)) ? values[0] : undefined;
 }
 
 /** A declared value or function of the workspace that has the renamed member somewhere in its type. */
@@ -401,7 +407,7 @@ function findAmbientValueWithMember(
         const visit = (node: ts.Node) => {
             const isValue =
                 ts.isVariableDeclaration(node) || ts.isFunctionDeclaration(node) || ts.isClassDeclaration(node);
-            if (isValue && node.name && isAmbient(node)) {
+            if (isValue && node.name && isAmbient(workspace, node)) {
                 const symbol = checker.getSymbolAtLocation(node.name);
                 const reachable = symbol && declarationsReachableFrom(workspace, checker, [symbol]);
                 if (reachable && [...reachable].some(isRenamed)) found ??= node.name;
@@ -424,13 +430,22 @@ function isTypeMember(node: ts.Node): boolean {
     return ts.isClassElement(node) || (ts.isTypeElement(node) && !ts.isObjectLiteralElement(node));
 }
 
-function isAmbient(declaration: ts.Node): boolean {
+/** `declare module "./order.js"` adds to the types of a module of the workspace, whose objects are the workspace's. */
+function isAugmentationOfOwnModule(workspace: Workspace, node: ts.Node): boolean {
+    if (!ts.isModuleDeclaration(node) || !ts.isStringLiteral(node.name) || !node.name.text.startsWith("."))
+        return false;
+    const augmented = workspace.resolveModule(node.name)?.resolvedFileName;
+    return augmented !== undefined && workspace.files.has(augmented) && !/\.d\.[cm]?ts$/.test(augmented);
+}
+
+function isAmbient(workspace: Workspace, declaration: ts.Node): boolean {
     if (declaration.getSourceFile().isDeclarationFile) return true;
     const declared = ts.findAncestor(
         declaration,
         (node) =>
             ts.canHaveModifiers(node) &&
-            (ts.getModifiers(node) ?? []).some(({ kind }) => kind === ts.SyntaxKind.DeclareKeyword),
+            (ts.getModifiers(node) ?? []).some(({ kind }) => kind === ts.SyntaxKind.DeclareKeyword) &&
+            !isAugmentationOfOwnModule(workspace, node),
     );
     return declared !== undefined;
 }
