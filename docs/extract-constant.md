@@ -24,6 +24,7 @@ It refuses (see [refusal codes](../refusal-codes.md)) when:
 - the selection is not exactly one such literal; object and array literals are refused because every use would share one mutable object (`not-a-literal`);
 - the file is a script, so the constant would become a global (`not-a-module`);
 - the name is not a valid identifier (`invalid-identifier`) or is already declared where the constant would be visible: a local, a parameter, a module-level declaration, or a global (`conflicting-declaration`);
+- the name is one that the module system or the compiler's emitted code uses, such as `module` or `__dirname` (`runtime-protocol-name`);
 - the literal is where a name would not mean the same: a directive, a property name, an enum initializer, a type, a decorator, a module specifier, a case label, a bracket access key, or a template (`literal-position`);
 - the literal is in a top-level function declaration and the file is in an import cycle, so another module could call the function before the constant is initialized (`initialization-order`);
 - the file calls `eval` directly (`direct-eval`).

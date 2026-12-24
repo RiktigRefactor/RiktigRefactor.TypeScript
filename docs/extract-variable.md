@@ -18,6 +18,7 @@ function totalCost(price: number, qty: number, shipping: number) {
 The new statement runs before everything else in the statement, so the tool must prove the expression is still evaluated exactly once, in an order nothing can observe.
 It refuses when:
 
+- the new name is one that the module system or the compiler's emitted code uses, such as `module` or `__dirname` (`runtime-protocol-name`);
 - the expression might run zero or several times: the right operand of `&&`, `||`, `??` or their assignment forms, a branch of a conditional expression, a loop condition or `for` update, an `else if` condition, a `case` selector, a nested function or arrow body, a default parameter value, a field initializer, an optional chain, or an unbraced statement body (`not-evaluated-once`);
 - something evaluated earlier in the statement is not provably unaffected by it: an earlier call, argument, array element, property value, receiver, the method looked up for a call, or the target of a compound assignment, unless that part is stable (a literal, or a read of a `const` or of a variable nothing assigns) or the selection itself is stable (`evaluation-order`);
 - the selection is not exactly one expression, or is a name, a type, a partial binary expression, or `typeof name`, also with the name in parentheses or a type assertion (`invalid-selection`);

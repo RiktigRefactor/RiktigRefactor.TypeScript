@@ -1,4 +1,5 @@
 import ts from "typescript";
+import { isUsedByEmittedCode } from "./emittedNames.js";
 import { commitMessage, enclosingPhrase } from "./commitMessage.js";
 import type { TextEdit } from "./edits.js";
 import {
@@ -46,6 +47,12 @@ export function extractVariable(workspace: Workspace, request: ExtractVariableRe
                 "conflicting-declaration",
                 `\`${request.newName}\` is already declared where the variable would be.`,
                 selection,
+            );
+        }
+        if (isUsedByEmittedCode(analysis.program, sourceFile, request.newName)) {
+            throw new Refusal(
+                "runtime-protocol-name",
+                `\`${request.newName}\` is a name that the module system or the compiler's emitted code uses.`,
             );
         }
         const newline = newlineOf(text);

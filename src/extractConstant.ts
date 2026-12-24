@@ -1,4 +1,5 @@
 import ts from "typescript";
+import { isUsedByEmittedCode } from "./emittedNames.js";
 import { commitMessage } from "./commitMessage.js";
 import type { TextEdit } from "./edits.js";
 import {
@@ -53,6 +54,12 @@ export function extractConstant(workspace: Workspace, request: ExtractConstantRe
                 "conflicting-declaration",
                 `\`${request.name}\` is already declared where the constant would be visible.`,
                 selection,
+            );
+        }
+        if (isUsedByEmittedCode(analysis.program, sourceFile, request.name)) {
+            throw new Refusal(
+                "runtime-protocol-name",
+                `\`${request.name}\` is a name that the module system or the compiler's emitted code uses.`,
             );
         }
         if (isInHoistedFunction(selection) && isInImportCycle(analysis.program, workspace, fileName)) {

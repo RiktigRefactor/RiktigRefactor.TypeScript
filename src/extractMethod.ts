@@ -19,6 +19,7 @@ import {
 import { describeType, findMovedExpressionTypeChange, withSortedUnions } from "./movedCodeTypes.js";
 import type { RefusalCode, Result } from "./protocol.js";
 import { bugReportSuggestion, refuse } from "./results.js";
+import { isUsedByEmittedCode, jsxFactoryNames, namesTheEmittedModuleUses } from "./emittedNames.js";
 import { isClassFieldInitializerBoundary, isRuntimeFunction, runtimeProtocolNames } from "./semantics.js";
 import { forEachDescendant, isValidIdentifierText } from "./syntax.js";
 import { findSignatureChange, tailReturnTypeText } from "./tailReturn.js";
@@ -293,17 +294,6 @@ const functionsWithABody = new Set([
     ts.SyntaxKind.Constructor,
     ts.SyntaxKind.GetAccessor,
     ts.SyntaxKind.SetAccessor,
-]);
-
-/**
- * Names the module wrapper or the compiler's emitted code uses in a module's top-level scope:
- * the emitted code has no identifier in the source for the re-binding check to compare.
- */
-const namesTheEmittedModuleUses = new Set([
-    ...["exports", "require", "module", "define", "System", "global", "globalThis"],
-    ...["Object", "Array", "Symbol", "Promise", "Reflect", "WeakMap", "WeakSet", "Map", "Set", "Function"],
-    ...["Error", "TypeError", "RangeError", "SyntaxError", "ReferenceError", "String", "Number", "Boolean", "Math"],
-    ...["Iterator", "AsyncIterator", "SuppressedError", "DisposableStack", "AsyncDisposableStack", "BigInt", "Proxy"],
 ]);
 
 const lookupMeanings = [ts.SymbolFlags.Value, ts.SymbolFlags.Type, ts.SymbolFlags.Namespace];
@@ -615,8 +605,7 @@ class MethodPlanner {
         if (!isValidIdentifierText(name) || isKeyword || name === "eval" || name === "arguments") {
             throw new Refusal("invalid-identifier", `\`${name}\` is not a valid name for a function.`);
         }
-        const isUsedByEmittedCode = namesTheEmittedModuleUses.has(name) || this.jsxFactoryNames().has(name);
-        if (runtimeProtocolNames.has(name) || name.startsWith("__") || isUsedByEmittedCode) {
+        if (runtimeProtocolNames.has(name) || isUsedByEmittedCode(this.program, this.sourceFile, name)) {
             throw new Refusal(
                 "runtime-protocol-name",
                 `\`${name}\` is a name that the runtime, the module system or the compiler's emitted code looks up by spelling.`,
@@ -650,19 +639,6 @@ class MethodPlanner {
                 );
             }
         }
-    }
-
-    /** The names that the code emitted for JSX looks up in the file's scope, when the file may hold JSX. */
-    private jsxFactoryNames(): Set<string> {
-        const names = new Set<string>();
-        if (this.sourceFile.languageVariant !== ts.LanguageVariant.JSX) return names;
-        const options = this.program.getCompilerOptions();
-        const firstName = (entity: string) => entity.split(".")[0];
-        names.add(options.reactNamespace ?? "React");
-        if (options.jsxFactory) names.add(firstName(options.jsxFactory));
-        if (options.jsxFragmentFactory) names.add(firstName(options.jsxFragmentFactory));
-        for (const pragma of this.text.matchAll(/@jsx(?:Frag)?\s+([\w$.]+)/g)) names.add(firstName(pragma[1]));
-        return names;
     }
 
     /** The innermost declaration of the name, with the meaning, that code at the location sees. */
@@ -731,7 +707,7 @@ class MethodPlanner {
      */
     private checkEmittedCodeBindsAtHome(home: Home) {
         const passedIn = new Set(this.extraction.parameters.map((parameter) => parameter.symbol));
-        for (const name of [...namesTheEmittedModuleUses, ...this.jsxFactoryNames()]) {
+        for (const name of [...namesTheEmittedModuleUses, ...jsxFactoryNames(this.program, this.sourceFile)]) {
             const atSelection = this.lookup(this.first, name, ts.SymbolFlags.Value);
             if (!atSelection || this.isDeclaredInSelection(atSelection) || passedIn.has(atSelection)) continue;
             const atHome = this.lookup(home.scope, name, ts.SymbolFlags.Value);
