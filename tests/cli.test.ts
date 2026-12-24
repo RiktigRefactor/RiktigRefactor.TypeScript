@@ -349,3 +349,21 @@ for (const [what, location] of [
         }
     });
 }
+
+test("--apply leaves a file that is not UTF-8 as it is, and writes no other file", () => {
+    const directory = createProject();
+    const orderFile = path.join(directory, "src", "order.ts");
+    const latinFile = path.join(directory, "src", "z.ts");
+    fs.appendFileSync(orderFile, "export const rate = 1;\n");
+    // 0xE9 is é in Latin-1 and is not UTF-8 on its own; writing the text back would change the string.
+    const latin = Buffer.from('import { rate } from "./order.js";\nexport const cafe = ["caf\xe9", rate];\n', "latin1");
+    fs.writeFileSync(latinFile, latin);
+    const before = fs.readFileSync(orderFile);
+    const argv = ["rename", "--experimental", "--workspace", path.join(directory, "tsconfig.json")];
+    const result = run([...argv, "--file", "src/order.ts", "--at", "5:14", "--new-name", "tax", "--apply"]);
+    assert.equal(result.exitCode, 2, result.out + result.err);
+    assert.match(result.err, /not UTF-8/);
+    assert.doesNotMatch(result.err, /This is a bug/);
+    assert.deepEqual(fs.readFileSync(latinFile), latin);
+    assert.deepEqual(fs.readFileSync(orderFile), before);
+});

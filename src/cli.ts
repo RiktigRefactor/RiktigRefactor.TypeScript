@@ -7,12 +7,13 @@ import { refusalWithoutOptIn, runRequest, type Request } from "./request.js";
 import type { RequestedLocation } from "./selectionPattern.js";
 import { unifiedDiff } from "./diff.js";
 import { explainCode, formatGuidance, unknownCodeMessage } from "./explain.js";
-import { applyProtocolEdits, toTextEdits } from "./edits.js";
+import { toTextEdits } from "./edits.js";
 import { installInstructionsFrom } from "./installInstructions.js";
 import type { Position, Result } from "./protocol.js";
 import { currentDoctorContext, doctorCommand } from "./doctor.js";
 import { startCheckingForNewerVersion } from "./newerVersion.js";
 import { crashNotice, currentToolEnvironment, issueDraft, type ToolEnvironment } from "./reportIssue.js";
+import { writeEdits } from "./writeEdits.js";
 import { RequestError, Workspace } from "./workspace.js";
 
 export interface Output {
@@ -222,10 +223,7 @@ export function main(
         const { result, workspace } = runRequest(requestFrom(name, tsconfig, values));
         report(result, values.json === true, output, workspace);
         if (result.status !== "success") return 1;
-        if (values.apply && workspace) {
-            for (const [fileName, text] of applyProtocolEdits(workspace, result.edits))
-                fs.writeFileSync(fileName, text);
-        }
+        if (values.apply && workspace) writeEdits(workspace, result.edits);
         return 0;
     } catch (error) {
         if (error instanceof UsageError || isBadCommandLine(error)) output.err(`${error.message}\n\n${usage}\n`);
