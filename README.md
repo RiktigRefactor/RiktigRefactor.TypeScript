@@ -70,10 +70,10 @@ The tool has these refactorings:
 | [Move to Module Level](docs/move-to-module-level.md) | 🟡 |
 | [Remove Dead Assignment](docs/remove-dead-assignment.md) | 🟡 |
 | [Introduce Guard Clause](docs/introduce-guard-clause.md) | 🟡 |
-| Extract Generator | N/A: TypeScript generators can't be split by delegating with `yield*` without changing `return` values and `next(value)` flow |
+| Extract Generator | ❌ |
 | [Move to Module](docs/move-to-module.md) | 🟡 |
 
-✅ available · 🚧 in development · 🟡 prototype: may change behavior of your program · ❌ not yet · N/A not applicable to TypeScript
+✅ available · 🚧 in development · 🟡 prototype: may change behavior of your program · ❌ not yet
 
 ### Rename
 
