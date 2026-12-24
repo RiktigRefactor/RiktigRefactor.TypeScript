@@ -1,0 +1,14 @@
+{
+  "options": {
+    "newName": "VERSION"
+  },
+  "refuse": "not-renameable",
+  "naiveShouldFail": true,
+  "nodeArguments": [
+    "-r",
+    "./define.cjs"
+  ],
+  "spec": [
+    "TypeScript feature: ambient declarations"
+  ]
+}

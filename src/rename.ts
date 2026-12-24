@@ -79,6 +79,15 @@ export function rename(workspace: Workspace, request: RenameRequest): Result {
         });
         if (refusal) return refusal;
     }
+    const ambient = findAmbientDeclaration(program, locations);
+    if (ambient) {
+        return refuse(
+            workspace,
+            "not-renameable",
+            `\`${oldName}\` is only declared here; what has the name is somewhere the rename can't reach, such as a package, the environment, or a JavaScript file.`,
+            siteOf(ambient.getSourceFile(), ambient),
+        );
+    }
     const outside = locations.find((location) => !workspace.files.has(location.fileName));
     if (outside) {
         return refuse(
@@ -278,6 +287,43 @@ function renamedDeclaration(checker: ts.TypeChecker, symbol: ts.Symbol): ts.Name
         if (target.name === symbol.name) symbol = target;
     }
     return (symbol.declarations ?? []).slice(0, 1);
+}
+
+/**
+ * A renamed declaration that only describes something which exists elsewhere under that name: in a `.d.ts` file, or with
+ * `declare`. Types and parameters are not such, because their names do not exist at run time.
+ */
+function findAmbientDeclaration(program: ts.Program, locations: readonly ts.RenameLocation[]): ts.Node | undefined {
+    const names = locations
+        .filter(isNameReplaced)
+        .map(({ fileName, textSpan }) => identifierAt(program.getSourceFile(fileName)!, textSpan.start))
+        .filter((name) => name !== undefined && (name.parent as ts.NamedDeclaration).name === name) as ts.Node[];
+    const member = names.find(({ parent }) => (isTypeMember(parent) || ts.isEnumMember(parent)) && isAmbient(parent));
+    if (member) return member;
+    const values = names.filter(
+        ({ parent }) =>
+            ts.isVariableDeclaration(parent) ||
+            ts.isFunctionDeclaration(parent) ||
+            ts.isClassDeclaration(parent) ||
+            ts.isEnumDeclaration(parent) ||
+            ts.isModuleDeclaration(parent),
+    );
+    return values.every(({ parent }) => isAmbient(parent)) ? values[0] : undefined;
+}
+
+function isTypeMember(node: ts.Node): boolean {
+    return ts.isClassElement(node) || (ts.isTypeElement(node) && !ts.isObjectLiteralElement(node));
+}
+
+function isAmbient(declaration: ts.Node): boolean {
+    if (declaration.getSourceFile().isDeclarationFile) return true;
+    const declared = ts.findAncestor(
+        declaration,
+        (node) =>
+            ts.canHaveModifiers(node) &&
+            (ts.getModifiers(node) ?? []).some(({ kind }) => kind === ts.SyntaxKind.DeclareKeyword),
+    );
+    return declared !== undefined;
 }
 
 /** False where the edit keeps the old name for others, as in `export { newName as oldName }` and `{ oldName: newName }`. */

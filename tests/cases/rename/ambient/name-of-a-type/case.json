@@ -1,0 +1,8 @@
+{
+  "options": {
+    "newName": "Sale"
+  },
+  "spec": [
+    "TypeScript feature: ambient declarations"
+  ]
+}

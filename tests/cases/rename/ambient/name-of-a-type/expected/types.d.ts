@@ -1,0 +1,3 @@
+interface Sale {
+    total: number;
+}

@@ -1,0 +1,14 @@
+{
+  "options": {
+    "newName": "WELCOME"
+  },
+  "refuse": "not-renameable",
+  "naiveShouldFail": true,
+  "nodeArguments": [
+    "-r",
+    "./define.cjs"
+  ],
+  "spec": [
+    "TypeScript feature: ambient declarations"
+  ]
+}

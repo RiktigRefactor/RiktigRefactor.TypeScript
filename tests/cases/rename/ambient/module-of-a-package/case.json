@@ -1,0 +1,13 @@
+{
+  "options": {
+    "newName": "toSlug"
+  },
+  "refuse": "not-renameable",
+  "naiveShouldFail": true,
+  "links": {
+    "node_modules/slug-lib": "packages/slug-lib"
+  },
+  "spec": [
+    "TypeScript feature: ambient declarations"
+  ]
+}
