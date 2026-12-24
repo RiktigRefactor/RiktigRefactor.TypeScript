@@ -149,7 +149,19 @@ test("Trailer: the experimental opt-in is not an option in it", () => {
     assert.equal(refactorLineOf(result), 'Refactor: rename typescript main.ts:1:14 {"newName":"total"}');
 });
 
-test("Trailer: a further location is as the request gave it, not as it was resolved", () => {
+test("Trailer: an option given as false stays in", () => {
+    const { workspace, file, position } = select("export const /*|*/totl = 1;");
+
+    const result = rename(workspace, { file, position, newName: "total", allowDynamicAccess: false });
+
+    assert.equal(
+        refactorLineOf(result),
+        'Refactor: rename typescript main.ts:1:14 {"allowDynamicAccess":false,"newName":"total"}',
+    );
+});
+
+/** The `Refactor:` line for a request that keeps `total` and replaces `sum`, its duplicate in `main.ts`. */
+function replaceDuplicateLine(keep: (directory: string) => object): string {
     const directory = fs.mkdtempSync(path.join(os.tmpdir(), "riktig-ts-trailer-"));
     const tsconfig = path.join(directory, "tsconfig.json");
     fs.writeFileSync(tsconfig, JSON.stringify({ files: ["main.ts"] }));
@@ -162,12 +174,30 @@ test("Trailer: a further location is as the request gave it, not as it was resol
         refactoring: "replace-duplicate-method",
         workspace: tsconfig,
         location: { file: "main.ts", selectionPattern: "function (sum)" },
-        options: { keep: { selectionPattern: "function (total)" }, experimental: true },
+        options: { keep: keep(directory), experimental: true },
     });
 
+    return refactorLineOf(result);
+}
+
+test("Trailer: a further location is as the request gave it, not as it was resolved", () => {
+    const line = replaceDuplicateLine(() => ({ selectionPattern: "function (total)" }));
+
     assert.equal(
-        refactorLineOf(result),
+        line,
         'Refactor: replace-duplicate-method typescript main.ts:2:10 {"keep":{"selectionPattern":"function (total)"}}',
+    );
+});
+
+test("Trailer: a file in an option is relative to the workspace root, also when given absolutely", () => {
+    const line = replaceDuplicateLine((directory) => ({
+        file: path.join(directory, "main.ts"),
+        selectionPattern: "function (total)",
+    }));
+
+    assert.equal(
+        line,
+        'Refactor: replace-duplicate-method typescript main.ts:2:10 {"keep":{"file":"main.ts","selectionPattern":"function (total)"}}',
     );
 });
 

@@ -26,11 +26,11 @@ export interface TrailerRequest {
 export function commitTrailer(workspace: Workspace, refactoring: string, request: TrailerRequest): string {
     // The opt-in changes no edit, so it is left out; so is, by JSON, whatever is undefined.
     const { file, position, start, end, ...options } = { ...request, experimental: undefined };
-    const relativeFile = workspace.relativePath(workspace.absolutePath(file));
-    let location = `${relativeFile}:${lineAndColumn((position ?? start)!)}`;
+    const fromRoot = (name: string) => workspace.relativePath(workspace.absolutePath(name));
+    let location = `${fromRoot(file)}:${lineAndColumn((position ?? start)!)}`;
     if (end) location += `-${lineAndColumn(end)}`;
     let refactorLine = `Refactor: ${refactoring} typescript ${location}`;
-    const json = JSON.stringify(withSortedKeys(options));
+    const json = JSON.stringify(replayable(options, fromRoot));
     if (json !== "{}") refactorLine += ` ${json}`;
     return `${refactorLine}\nRefactor-Tool: riktig-ts ${currentToolEnvironment().version}`;
 }
@@ -39,11 +39,17 @@ function lineAndColumn({ line, column }: Position): string {
     return `${line}:${column}`;
 }
 
-function withSortedKeys(value: unknown): unknown {
-    if (Array.isArray(value)) return value.map(withSortedKeys);
+/** The value with sorted keys, and every `file` in it relative to the workspace root. */
+function replayable(value: unknown, fromRoot: (file: string) => string): unknown {
+    if (Array.isArray(value)) return value.map((item) => replayable(item, fromRoot));
     if (typeof value !== "object" || value === null) return value;
     const sorted = Object.entries(value).sort(([a], [b]) => (a < b ? -1 : 1));
-    return Object.fromEntries(sorted.map(([key, item]) => [key, withSortedKeys(item)]));
+    return Object.fromEntries(
+        sorted.map(([key, item]) => {
+            if (key === "file" && typeof item === "string") return [key, fromRoot(item)];
+            return [key, replayable(item, fromRoot)];
+        }),
+    );
 }
 
 /** A commit message in Arlo's Commit Notation; a refactoring by a trusted tool is `. r`. */
