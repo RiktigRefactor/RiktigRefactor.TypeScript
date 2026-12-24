@@ -31,6 +31,9 @@ const usage = `Usage:
   riktig-ts report-issue
       Prints a draft issue to fill in and file. It sends nothing.
 
+  riktig-ts mcp
+      Runs an MCP server on stdin and stdout, until stdin ends.
+
   riktig-ts explain-refusal CODE [--json]
       Says what a refusal or warning code means, and what to do about it.
 
@@ -211,6 +214,7 @@ export function main(
             return 0;
         }
         if (command === "explain-refusal") return explainRefusalCommand(rest, output);
+        if (command === "mcp") throw new UsageError("Usage: riktig-ts mcp takes no arguments.");
         const values = parseRefactoringArguments(rest);
         const name = refactoringNames.find((candidate) => candidate === command);
         if (!name) throw new UsageError(`Unknown command ${command ?? "(none)"}.`);
@@ -284,7 +288,12 @@ function report(result: Result, asJson: boolean, output: Output, workspace?: Wor
 if (require.main === module) {
     const argv = process.argv.slice(2);
     let tellAboutNewerVersion = () => {};
-    if (argv[0] === "doctor") {
+    if (argv[0] === "mcp" && argv.length === 1) {
+        // Loaded only here, so that the other commands start without the SDK.
+        void import("./mcp.js").then((mcp) => {
+            mcp.serveMcp(currentToolEnvironment);
+        });
+    } else if (argv[0] === "doctor") {
         // doctor waits for the registry itself, so the launcher's notice would only repeat it.
         const output = {
             out: (text: string) => process.stdout.write(text),

@@ -29,6 +29,7 @@
     "format:check": "prettier --check \"src/**/*.ts\" \"tests/**/*.ts\""
   },
   "dependencies": {
+    "@modelcontextprotocol/server": "2.6.0",
     "typescript": "6.0.3"
   },
   "devDependencies": {

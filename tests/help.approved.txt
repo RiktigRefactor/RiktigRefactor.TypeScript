@@ -9,6 +9,9 @@ Usage:
   riktig-ts report-issue
       Prints a draft issue to fill in and file. It sends nothing.
 
+  riktig-ts mcp
+      Runs an MCP server on stdin and stdout, until stdin ends.
+
   riktig-ts explain-refusal CODE [--json]
       Says what a refusal or warning code means, and what to do about it.
 
