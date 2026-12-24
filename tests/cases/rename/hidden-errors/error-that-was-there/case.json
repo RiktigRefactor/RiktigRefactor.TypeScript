@@ -1,0 +1,12 @@
+{
+  "options": {
+    "newName": "sum"
+  },
+  "refuse": "would-introduce-errors",
+  "naiveShouldFail": true,
+  "hasErrors": true,
+  "spec": [
+    "TypeScript feature: structural typing"
+  ],
+  "notes": "Only the message of the error changes."
+}

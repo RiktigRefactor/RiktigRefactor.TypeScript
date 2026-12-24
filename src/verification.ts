@@ -184,20 +184,42 @@ export function allDiagnostics(program: ts.Program): readonly ts.Diagnostic[] {
     return ts.getPreEmitDiagnostics(program);
 }
 
-/** Diagnostics of the changed program that the original program (positions mapped through the edits) did not have. */
+/**
+ * Diagnostics of the changed workspace that the original (positions mapped through the edits) did not have,
+ * also those that the workspace hides from its users.
+ * A message that changes tells of a new problem at an old place. The names that the change replaces count as the same.
+ */
 export function findNewDiagnostics(
-    oldProgram: ts.Program,
-    newProgram: ts.Program,
+    oldWorkspace: Workspace,
+    newWorkspace: Workspace,
     editMap: PositionMap,
+    replacedNames: readonly string[] = [],
 ): ts.Diagnostic[] {
+    const revealed = [oldWorkspace.withHiddenErrors(), newWorkspace.withHiddenErrors()] as const;
+    const found = compareDiagnostics(...revealed, editMap, replacedNames);
+    // An error that `@ts-expect-error` expects can also go away, which is an error itself.
+    const expectsErrors = [...oldWorkspace.files.values()].some((text) => text.includes("@ts-expect-error"));
+    if (found.length > 0 || !expectsErrors) return found;
+    return compareDiagnostics(oldWorkspace, newWorkspace, editMap, replacedNames);
+}
+
+function compareDiagnostics(
+    oldWorkspace: Workspace,
+    newWorkspace: Workspace,
+    editMap: PositionMap,
+    replacedNames: readonly string[],
+): ts.Diagnostic[] {
+    const withoutReplacedNames = (message: string) =>
+        message.replace(/[\p{ID_Continue}$]+/gu, (word) => (replacedNames.includes(word) ? "_" : word));
     const keyOf = (diagnostic: ts.Diagnostic, mapPosition: DeclarationPositionMapper) => {
-        if (!diagnostic.file || diagnostic.start === undefined) {
-            return `#${diagnostic.code}#${ts.flattenDiagnosticMessageText(diagnostic.messageText, "\n")}`;
-        }
-        return `${diagnostic.file.fileName}#${mapPosition(diagnostic.file.fileName, diagnostic.start)}#${diagnostic.code}`;
+        const message = withoutReplacedNames(ts.flattenDiagnosticMessageText(diagnostic.messageText, "\n"));
+        if (!diagnostic.file || diagnostic.start === undefined) return `#${diagnostic.code}#${message}`;
+        const { fileName } = diagnostic.file;
+        return `${fileName}#${mapPosition(fileName, diagnostic.start)}#${diagnostic.code}#${message}`;
     };
-    const oldKeys = new Set(allDiagnostics(oldProgram).map((d) => keyOf(d, (f, p) => editMap.oldToNew(f, p))));
-    return allDiagnostics(newProgram).filter((d) => !oldKeys.has(keyOf(d, (_, p) => p)));
+    const diagnosticsOf = (workspace: Workspace) => allDiagnostics(workspace.createLanguageService().getProgram()!);
+    const oldKeys = new Set(diagnosticsOf(oldWorkspace).map((d) => keyOf(d, (f, p) => editMap.oldToNew(f, p))));
+    return diagnosticsOf(newWorkspace).filter((d) => !oldKeys.has(keyOf(d, (_, p) => p)));
 }
 
 export function describeDiagnostic(diagnostic: ts.Diagnostic): string {

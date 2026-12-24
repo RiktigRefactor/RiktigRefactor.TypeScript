@@ -25,6 +25,7 @@ export class Workspace {
     private readonly disk?: FilesOnDisk;
     private readonly host: WorkspaceHost;
     private service?: ts.LanguageService;
+    private revealed?: Workspace;
     /** Several checks look at the same change, and each would type-check it again. */
     private lastChanged?: { changed: ReadonlyMap<string, string>; workspace: Workspace };
 
@@ -149,6 +150,24 @@ export class Workspace {
         const workspace = new Workspace(this.root, files, this.compilerOptions, this.disk);
         this.lastChanged = { changed: new Map(changed), workspace };
         return workspace;
+    }
+
+    /**
+     * The same files at the same positions, with the errors that the workspace hides: those in JavaScript, and after
+     * `@ts-nocheck`, `@ts-ignore` and `@ts-expect-error`. It is this workspace if none can be hidden.
+     */
+    withHiddenErrors(): Workspace {
+        if (this.revealed) return this.revealed;
+        const files = new Map<string, string>();
+        for (const [fileName, text] of this.files)
+            files.set(fileName, text.replace(/@ts-(?=nocheck|ignore|expect-error)/g, "@ts_"));
+        const isSuppressed = [...files].some(([fileName, text]) => text !== this.files.get(fileName));
+        const hasUncheckedJavaScript =
+            !this.compilerOptions.checkJs && [...files.keys()].some((fileName) => /\.[cm]?jsx?$/.test(fileName));
+        this.revealed = this;
+        if (isSuppressed || hasUncheckedJavaScript)
+            this.revealed = new Workspace(this.root, files, { ...this.compilerOptions, checkJs: true }, this.disk);
+        return this.revealed;
     }
 
     /** The one service of this workspace, whose files never change. */

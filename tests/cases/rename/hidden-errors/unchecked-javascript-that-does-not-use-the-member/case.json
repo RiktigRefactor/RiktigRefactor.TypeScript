@@ -1,0 +1,9 @@
+{
+  "options": {
+    "newName": "sum"
+  },
+  "spec": [
+    "TypeScript feature: type checking of JavaScript files"
+  ],
+  "notes": "The errors that the JavaScript already has are no reason to refuse."
+}

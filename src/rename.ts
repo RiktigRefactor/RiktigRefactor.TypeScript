@@ -229,7 +229,7 @@ export function rename(workspace: Workspace, request: RenameRequest): Result {
     const renamedWorkspace = workspace.withChangedFiles(changedFiles);
     const renamedProgram = renamedWorkspace.createLanguageService().getProgram()!;
 
-    const newDiagnostics = findNewDiagnostics(program, renamedProgram, editMap);
+    const newDiagnostics = findNewDiagnostics(workspace, renamedWorkspace, editMap, [oldName, newName]);
     if (newDiagnostics.length > 0) {
         const isDuplicate = newDiagnostics.some((diagnostic) => duplicateDeclarationCodes.has(diagnostic.code));
         return refuse(

@@ -1,5 +1,5 @@
 import ts from "typescript";
-import { isDestructuringTarget, type NamedSite, siteOf, skipParenthesesDownward } from "./semantics.js";
+import { isDestructuringTarget, type NamedSite, siteOf, skipParenthesesDownward, typeOfObject } from "./semantics.js";
 import { memberNameText } from "./methodSupport.js";
 import { forEachDescendant } from "./syntax.js";
 import type { Workspace } from "./workspace.js";
@@ -96,13 +96,13 @@ function membersReadAt(checker: ts.TypeChecker, node: ts.Node): { name: string; 
         const object = checker.getTypeAtLocation(node.right);
         return literalTexts(checker.getTypeAtLocation(node.left)).map((name) => ({ name, object }));
     }
-    const isPattern =
-        ts.isObjectBindingPattern(node) || (ts.isObjectLiteralExpression(node) && isDestructuringTarget(node));
-    if (!isPattern) return [];
-    const object = checker.getTypeAtLocation(node);
-    const keys = ts.isObjectBindingPattern(node)
-        ? node.elements.map((element) => element.propertyName ?? element.name)
-        : node.properties.map((property) => property.name);
+    let keys: (ts.Node | undefined)[];
+    if (ts.isObjectBindingPattern(node)) keys = node.elements.map(({ propertyName, name }) => propertyName ?? name);
+    else if (ts.isObjectLiteralExpression(node) && isDestructuringTarget(node))
+        keys = node.properties.map((property) => property.name);
+    else return [];
+    const object = typeOfObject(checker, node);
+    if (!object) return [];
     return keys
         .map((key) => key && memberNameText(key as ts.PropertyName))
         .filter((name) => name !== undefined)

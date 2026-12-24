@@ -76,7 +76,7 @@ export function extractIife(
     const extractedWorkspace = workspace.withChangedFiles(new Map([[fileName, changedText]]));
     const extractedProgram = extractedWorkspace.createLanguageService().getProgram()!;
 
-    const newDiagnostics = findNewDiagnostics(program, extractedProgram, editMap);
+    const newDiagnostics = findNewDiagnostics(workspace, extractedWorkspace, editMap);
     if (newDiagnostics.length > 0) {
         const annotationProblem = newDiagnostics.find((diagnostic) => plan.isInAnnotation(editMap, diagnostic));
         return refuse(

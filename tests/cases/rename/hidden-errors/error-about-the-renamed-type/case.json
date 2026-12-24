@@ -1,0 +1,10 @@
+{
+  "options": {
+    "newName": "Sale"
+  },
+  "hasErrors": true,
+  "spec": [
+    "TypeScript feature: structural typing"
+  ],
+  "notes": "The message of the error has the new name, and nothing else in it changes."
+}

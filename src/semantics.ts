@@ -85,33 +85,55 @@ export function findDynamicMemberAccesses(
         const sourceFile = program.getSourceFile(fileName);
         if (!sourceFile) continue;
         forEachDescendant(sourceFile, (node) => {
-            let nameNode: ts.Node | undefined;
-            let name: string | undefined;
-            if (ts.isPropertyAccessExpression(node) && ts.isIdentifier(node.name)) {
-                nameNode = node.name;
-                name = node.name.text;
-            } else if (ts.isElementAccessExpression(node) && ts.isStringLiteralLike(node.argumentExpression)) {
-                nameNode = node.argumentExpression;
-                name = node.argumentExpression.text;
-            } else if (ts.isBindingElement(node) && ts.isObjectBindingPattern(node.parent)) {
-                const key = node.propertyName ?? node.name;
-                if (ts.isIdentifier(key) || ts.isStringLiteral(key)) {
-                    nameNode = key;
-                    name = key.text;
-                }
+            for (const { name, nameNode, object } of membersTakenAt(node)) {
+                if (!names.includes(name)) continue;
+                const type = typeOfObject(checker, object);
+                if (!type || isUntypedObject(type) || isMissingMember(checker, type, name))
+                    sites.push({ name, site: siteOf(sourceFile, nameNode) });
             }
-            if (!nameNode || name === undefined || !names.includes(name)) return;
-            if (ts.isBindingElement(node)) {
-                const patternType = checker.getTypeAtLocation(node.parent);
-                if (isUntypedObject(patternType)) sites.push({ name, site: siteOf(sourceFile, nameNode) });
-                return;
-            }
-            const receiver = (node as ts.PropertyAccessExpression | ts.ElementAccessExpression).expression;
-            if (isUntypedObject(checker.getTypeAtLocation(receiver)))
-                sites.push({ name, site: siteOf(sourceFile, nameNode) });
         });
     }
     return sites;
+}
+
+/** The names by which the node takes members from an object, and the node that has the object's type. */
+function membersTakenAt(node: ts.Node): { name: string; nameNode: ts.Node; object: ts.Node }[] {
+    if (ts.isPropertyAccessExpression(node) && ts.isIdentifier(node.name))
+        return [{ name: node.name.text, nameNode: node.name, object: node.expression }];
+    if (ts.isElementAccessExpression(node) && ts.isStringLiteralLike(node.argumentExpression))
+        return [{ name: node.argumentExpression.text, nameNode: node.argumentExpression, object: node.expression }];
+    let keys: (ts.Node | undefined)[] = [];
+    if (ts.isObjectBindingPattern(node)) keys = node.elements.map(({ propertyName, name }) => propertyName ?? name);
+    // `({ total } = order)`
+    else if (ts.isObjectLiteralExpression(node) && isDestructuringTarget(node))
+        keys = node.properties.map((property) => property.name);
+    return keys
+        .filter((key) => key !== undefined)
+        .filter((key) => ts.isIdentifier(key) || ts.isStringLiteral(key))
+        .map((key) => ({ name: key.text, nameNode: key, object: node }));
+}
+
+/** The type of an object that members are taken from; for the pattern of an assignment, of what is assigned if known. */
+export function typeOfObject(checker: ts.TypeChecker, object: ts.Node): ts.Type | undefined {
+    if (!ts.isObjectLiteralExpression(object) || !isDestructuringTarget(object))
+        return checker.getTypeAtLocation(object);
+    const outer = skipParenthesesUpward(object);
+    const { parent } = outer;
+    if (ts.isBinaryExpression(parent) && parent.left === outer) return checker.getTypeAtLocation(parent.right);
+    if (!ts.isPropertyAssignment(parent) || !ts.isIdentifier(parent.name)) return undefined;
+    const member = typeOfObject(checker, parent.parent)?.getProperty(parent.name.text);
+    return member && checker.getTypeOfSymbol(member);
+}
+
+/** An access that is an error, also where the workspace does not show it, such as in JavaScript. */
+function isMissingMember(checker: ts.TypeChecker, type: ts.Type, name: string): boolean {
+    const apparent = checker.getApparentType(checker.getNonNullableType(type));
+    if (apparent.flags & ts.TypeFlags.Never) return false;
+    const parts = apparent.isUnion() ? apparent.types : [apparent];
+    return parts.some((part) => {
+        const object = checker.getApparentType(part);
+        return !checker.getPropertyOfType(object, name) && !object.getStringIndexType();
+    });
 }
 
 export function findDynamicMemberAccess(

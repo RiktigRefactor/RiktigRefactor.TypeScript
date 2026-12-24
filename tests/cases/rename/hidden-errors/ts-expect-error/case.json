@@ -1,0 +1,10 @@
+{
+  "options": {
+    "newName": "sum"
+  },
+  "refuse": "would-introduce-errors",
+  "naiveShouldFail": true,
+  "spec": [
+    "TypeScript feature: @ts-nocheck, @ts-ignore and @ts-expect-error comments"
+  ]
+}

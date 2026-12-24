@@ -317,7 +317,7 @@ export function verifyEdits(
         changed.set(fileName, editMap.apply(fileName, workspace.files.get(fileName)!));
     const newWorkspace = workspace.withChangedFiles(changed);
     const newProgram = newWorkspace.createLanguageService().getProgram()!;
-    const newDiagnostics = findNewDiagnostics(analysis.program, newProgram, editMap);
+    const newDiagnostics = findNewDiagnostics(workspace, newWorkspace, editMap);
     if (newDiagnostics.length > 0) {
         return refuse(
             workspace,

@@ -81,7 +81,7 @@ export function extractMethod(
     const changedWorkspace = workspace.withChangedFiles(new Map([[fileName, plan.changedText]]));
     const changedProgram = changedWorkspace.createLanguageService().getProgram()!;
 
-    const newDiagnostics = findNewDiagnostics(program, changedProgram, plan.positions);
+    const newDiagnostics = findNewDiagnostics(workspace, changedWorkspace, plan.positions);
     if (newDiagnostics.length > 0) {
         const isInSignature = newDiagnostics.some(
             (diagnostic) => diagnostic.file?.fileName === fileName && plan.isInSignature(diagnostic.start),
