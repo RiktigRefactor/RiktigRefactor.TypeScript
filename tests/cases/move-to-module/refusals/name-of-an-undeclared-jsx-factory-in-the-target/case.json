@@ -1,0 +1,10 @@
+{
+  "refuse": "runtime-protocol-name",
+  "options": {
+    "target": "bold.jsx"
+  },
+  "spec": [
+    "TypeScript feature: JSX"
+  ],
+  "notes": "The code emitted for `<b />` in the target calls `React.createElement`, which would find the moved function instead of the global."
+}

@@ -23,6 +23,7 @@ See [refusal-codes.md](../refusal-codes.md) for the codes.
 - The cursor is not on the name of a top-level function declaration, or it is exported, ambient, overloaded, or used in another file (`not-movable`).
 - The target does not exist in the workspace or is the function's own file (`target-not-found`), or is not a module (`not-a-module`).
 - The target already declares or can see the function's name (`conflicting-declaration`).
+- The function's name is one that the module system or the compiler's emitted code uses in the target, such as `module` or an undeclared JSX factory (`runtime-protocol-name`).
 - The function names anything but globals and its own declarations (`depends-on-module`), or a global it names would mean something else in the target (`binding-would-change`).
 - A file calls `eval` directly (`direct-eval`).
 - The result would not compile, or a name would mean something else (`would-introduce-errors`, `binding-would-change`).

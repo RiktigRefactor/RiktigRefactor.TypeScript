@@ -6,6 +6,7 @@ import { newlineOf } from "./expressionSupport.js";
 import {
     analyze,
     checkIsNotMocked,
+    checkIsNotUsedByEmittedCode,
     findReferences,
     movedRange,
     Refusal,
@@ -84,6 +85,7 @@ export function moveToModule(workspace: Workspace, request: MoveToModuleRequest)
                 identifier,
             );
         }
+        checkIsNotUsedByEmittedCode(analysis, targetFile, name, identifier, "Rename the function first.");
         // Everything the function names must mean the same in the target: only globals and its own declarations qualify.
         forEachDescendant(func, (node) => {
             if (!ts.isIdentifier(node)) return;
