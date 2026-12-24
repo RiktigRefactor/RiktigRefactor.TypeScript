@@ -33,7 +33,7 @@ So every command needs `--experimental`, and without it refuses with `experiment
 | `move-to-module --target FILE` | cursor on the function | Moves a module-level function to another module. |
 | `inline-function` | cursor on the call | Replaces a call with the function's body. |
 | `extract-object-from-arguments --parameters A,B --type-name NAME` | cursor on the function | Groups parameters into a new type and updates the calls. |
-| `replace-duplicate-method --keep NAME` | cursor on the duplicate | Calls the identical function `NAME` instead, and deletes the duplicate. |
+| `replace-duplicate-method --keep-at LINE:COLUMN [--keep-file FILE]` | cursor on the duplicate | Calls the identical function at `--keep-at` instead, and deletes the duplicate. |
 
 ## Locations
 

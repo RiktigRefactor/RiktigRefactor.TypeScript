@@ -54,6 +54,8 @@ interface Selection {
 const cursorMarker = "/*|*/";
 const rangeStartMarker = "/*[*/";
 const rangeEndMarker = "/*]*/";
+/** A labeled marker: the cursor of the function to keep. */
+const keepMarker = "/*keep:|*/";
 
 function findCaseDirectories(directory: string): string[] {
     if (fs.existsSync(path.join(directory, "case.json"))) return [directory];
@@ -75,10 +77,27 @@ function readFilesRecursively(directory: string): Map<string, string> {
     return files;
 }
 
-function removeMarkers(files: Map<string, string>): { files: Map<string, string>; selection: Selection } {
+function removeMarkers(files: Map<string, string>): {
+    files: Map<string, string>;
+    selection: Selection;
+    keep?: { file: string; start: Position };
+} {
     const unmarked = new Map<string, string>();
     let selection: Selection | undefined;
-    for (const [file, text] of files) {
+    let keep: { file: string; start: Position } | undefined;
+    for (const [file, marked] of files) {
+        let text = marked;
+        const keepOffset = text.indexOf(keepMarker);
+        if (keepOffset >= 0) {
+            text = text.replace(keepMarker, "");
+            const before = [cursorMarker, rangeStartMarker, rangeEndMarker].reduce(
+                (remaining, marker) => remaining.replace(marker, ""),
+                text.slice(0, keepOffset),
+            );
+            const unmarkedText = before + text.slice(keepOffset);
+            keep = { file, start: positionOf(unmarkedText, before.length) };
+            unmarked.set(file, text);
+        }
         const cursor = text.indexOf(cursorMarker);
         const rangeStart = text.indexOf(rangeStartMarker);
         if (cursor >= 0) {
@@ -104,7 +123,7 @@ function removeMarkers(files: Map<string, string>): { files: Map<string, string>
         }
     }
     assert.ok(selection, "The input has no selection marker");
-    return { files: unmarked, selection };
+    return { files: unmarked, selection, keep };
 }
 
 type RangeRefactoring = (
@@ -230,7 +249,8 @@ for (const refactoring of fs.readdirSync(casesRoot).sort()) {
                     "case.json must cite the language-specification sections it covers",
                 );
                 const inputDirectory = path.join(caseDirectory, "input");
-                const { files, selection } = removeMarkers(readFilesRecursively(inputDirectory));
+                const { files, selection, keep } = removeMarkers(readFilesRecursively(inputDirectory));
+                if (keep) metadata.options = { ...metadata.options, keep };
                 assert.ok(files.has("main.ts"), "The input needs a main.ts entry point");
                 const workspace = Workspace.fromRelativeFiles(inputDirectory, files);
 

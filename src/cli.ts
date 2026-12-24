@@ -25,6 +25,7 @@ import {
     replaceParameterWithValue,
     returnFromEachBranch,
     unrollLoop,
+    type KeepLocation,
 } from "./index.js";
 import { applyProtocolEdits, toTextEdits } from "./edits.js";
 import { installInstructionsFrom } from "./installInstructions.js";
@@ -72,7 +73,7 @@ const usage = `Usage:
   riktig-ts move-to-module --workspace tsconfig.json --file src/foo.ts --at 12:10 --target src/pricing.ts --experimental [--apply] [--json]
   riktig-ts inline-function --workspace tsconfig.json --file src/foo.ts --at 12:5 --experimental [--apply] [--json]
   riktig-ts extract-object-from-arguments --workspace tsconfig.json --file src/foo.ts --at 12:10 --parameters price,qty --type-name QuoteLine --experimental [--apply] [--json]
-  riktig-ts replace-duplicate-method --workspace tsconfig.json --file src/foo.ts --at 12:10 --keep total --experimental [--apply] [--json]
+  riktig-ts replace-duplicate-method --workspace tsconfig.json --file src/foo.ts --at 12:10 --keep-at 3:10 [--keep-file src/foo.ts] --experimental [--apply] [--json]
 
 Every refactoring is experimental, so each one also needs --experimental.
 Positions are line:column, 1-based; columns count Unicode scalar values.
@@ -92,6 +93,8 @@ interface OptionValues {
     parameters?: string;
     "type-name"?: string;
     keep?: string;
+    "keep-at"?: string;
+    "keep-file"?: string;
     receiver?: string;
     "receiver-name"?: string;
     target?: string;
@@ -181,7 +184,7 @@ const commands: Record<string, (workspace: Workspace, file: string, values: Opti
             experimental: true,
             file,
             position: parsePosition(values.at, "at"),
-            keep: required(values.keep, "keep"),
+            keep: keepOption(values),
         }),
     "make-method-static": (workspace, file, values) =>
         makeMethodStatic(workspace, {
@@ -198,6 +201,13 @@ const commands: Record<string, (workspace: Workspace, file: string, values: Opti
             target: required(values.target, "target"),
         }),
 };
+
+/** `--keep-at` with `--keep-file`, or the older `--keep NAME`. */
+function keepOption(values: OptionValues): KeepLocation | string {
+    if (values.keep && !values["keep-at"] && !values["keep-file"]) return values.keep;
+    if (values.keep) throw new UsageError("Give the function to keep with --keep-at or with --keep, not both.");
+    return { file: values["keep-file"], start: parsePosition(values["keep-at"], "keep-at") };
+}
 
 function parsePosition(text: string | undefined, option: string): Position {
     const match = /^(\d+):(\d+)$/.exec(text ?? "");
@@ -247,6 +257,8 @@ export function main(
                 parameters: { type: "string" },
                 "type-name": { type: "string" },
                 keep: { type: "string" },
+                "keep-at": { type: "string" },
+                "keep-file": { type: "string" },
                 receiver: { type: "string" },
                 "receiver-name": { type: "string" },
                 target: { type: "string" },

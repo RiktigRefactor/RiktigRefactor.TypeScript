@@ -1,0 +1,6 @@
+{
+  "spec": [
+    "ECMAScript §10.2 ECMAScript Function Objects"
+  ],
+  "notes": "The function to keep is given by a cursor on a use of it, labeled `keep:`."
+}

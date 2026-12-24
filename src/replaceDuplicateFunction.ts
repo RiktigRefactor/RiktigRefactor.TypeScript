@@ -4,6 +4,7 @@ import type { TextEdit } from "./edits.js";
 import { offsetOfCursor, refusingWith, trailerFor, hasComment } from "./cursorSupport.js";
 import {
     analyze,
+    type Analysis,
     findReferences,
     movedRange,
     nameResolvesTo,
@@ -20,8 +21,18 @@ export interface ReplaceDuplicateFunctionRequest {
     file: string;
     /** The cursor is on the name of the duplicate, which is deleted. */
     position: Position;
-    /** The name of the function to keep; it is declared next to the duplicate. */
-    keep: string;
+    /**
+     * The function to keep, declared next to the duplicate: a cursor on its declaration or on a use of it.
+     * Its name is accepted too.
+     */
+    keep: KeepLocation | string;
+}
+
+/** A further location of a request; without a file, it is in the request's file. */
+export interface KeepLocation {
+    file?: string;
+    start: Position;
+    end?: Position;
 }
 
 export function replaceDuplicateFunction(workspace: Workspace, request: ReplaceDuplicateFunctionRequest): Result {
@@ -42,12 +53,13 @@ export function replaceDuplicateFunction(workspace: Workspace, request: ReplaceD
             throw notDuplicate("The cursor is not on the name of a function declaration with a body.");
         }
         const container = duplicate.parent;
+        const isAskedFor = keptTest(workspace, analysis, request);
         const kept = (container as ts.Block).statements?.find(
             (statement): statement is ts.FunctionDeclaration =>
-                ts.isFunctionDeclaration(statement) && statement.name?.text === request.keep && statement !== duplicate,
+                ts.isFunctionDeclaration(statement) && statement !== duplicate && isAskedFor.matches(statement),
         );
         if (!kept?.body || !kept.name)
-            throw notDuplicate(`There is no function named ${request.keep} next to the duplicate.`);
+            throw notDuplicate(`There is no function ${isAskedFor.description} next to the duplicate.`);
         const duplicateSymbol = analysis.checker.getSymbolAtLocation(duplicate.name)!;
         const keptSymbol = analysis.checker.getSymbolAtLocation(kept.name)!;
         if ((duplicateSymbol.declarations ?? []).length !== 1 || (keptSymbol.declarations ?? []).length !== 1) {
@@ -158,6 +170,22 @@ export function replaceDuplicateFunction(workspace: Workspace, request: ReplaceD
             visibleOutsideWarnings(workspace, analysis.program, [duplicate], "it removed"),
         );
     });
+}
+
+/** Which function `keep` asks for: the one with that name, or the one that the location names. */
+function keptTest(workspace: Workspace, analysis: Analysis, request: ReplaceDuplicateFunctionRequest) {
+    const { keep } = request;
+    if (typeof keep === "string") {
+        return { description: `named ${keep}`, matches: (func: ts.FunctionDeclaration) => func.name?.text === keep };
+    }
+    const file = keep.file ?? request.file;
+    const { fileName, offset } = offsetOfCursor(workspace, file, keep.start);
+    const identifier = identifierAt(analysis.program.getSourceFile(fileName)!, offset);
+    const declaration = identifier && analysis.checker.getSymbolAtLocation(identifier)?.valueDeclaration;
+    return {
+        description: `at ${file}:${keep.start.line}:${keep.start.column}`,
+        matches: (func: ts.FunctionDeclaration) => func === declaration,
+    };
 }
 
 function isInside(node: ts.Node, container: ts.Node): boolean {

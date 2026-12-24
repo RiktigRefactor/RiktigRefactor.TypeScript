@@ -35,7 +35,7 @@ export type { ReturnFromEachBranchRequest } from "./returnFromEachBranch.js";
 export type { UnrollLoopRequest } from "./unrollLoop.js";
 export type { ExtractObjectFromArgumentsRequest } from "./extractObjectFromArguments.js";
 export type { InlineFunctionRequest } from "./inlineFunction.js";
-export type { ReplaceDuplicateFunctionRequest } from "./replaceDuplicateFunction.js";
+export type { ReplaceDuplicateFunctionRequest, KeepLocation } from "./replaceDuplicateFunction.js";
 export type { ConvertToInstanceMethodRequest } from "./convertToInstanceMethod.js";
 export type { MoveToModuleRequest } from "./moveToModule.js";
 export type { MakeMethodStaticRequest } from "./makeMethodStatic.js";

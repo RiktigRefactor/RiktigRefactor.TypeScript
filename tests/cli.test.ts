@@ -295,3 +295,28 @@ test("without --experimental it refuses before it loads the workspace", () => {
     assert.equal(parsed.reasons[0].code, "experimental-refactoring");
     assert.equal(parsed.reasons[0].suggestion, "Add --experimental.");
 });
+
+test("replace-duplicate-method takes the function to keep as --keep-at or as --keep", () => {
+    for (const keep of [
+        ["--keep-at", "1:10"],
+        ["--keep", "half"],
+    ]) {
+        const project = createProject();
+        fs.writeFileSync(
+            path.join(project, "src", "order.ts"),
+            "function half(a: number) { return a / 2; }\nfunction halve(a: number) { return a / 2; }\nexport const total = half(2) + halve(4);\n",
+        );
+        const workspace = path.join(project, "tsconfig.json");
+        const location = ["--file", "src/order.ts", "--at", "2:10"];
+        const result = run([
+            "replace-duplicate-method",
+            "--experimental",
+            "--workspace",
+            workspace,
+            ...location,
+            ...keep,
+        ]);
+        assert.equal(result.exitCode, 0, result.err);
+        assert.match(result.out, /half\(2\) \+ half\(4\)/);
+    }
+});
