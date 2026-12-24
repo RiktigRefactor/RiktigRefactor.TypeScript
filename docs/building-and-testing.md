@@ -31,3 +31,14 @@ These fields of `case.json`, which the shared format doesn't have, are for such 
 
 TypeScript has no current language specification, and its run-time behavior is JavaScript's.
 Following the [specification's citation table](https://github.com/RiktigRefactor/riktigrefactor.spec/blob/main/test-case-format.md#citations), every test case lists, in its `spec` field, either sections of the ECMAScript specification, written as `ECMAScript §<number> <title>` and numbered as in [ECMA-262, 16th edition (ES2025)](https://262.ecma-international.org/16.0/), for example `ECMAScript §14.3.1 Let and Const Declarations`; or, for TypeScript's type-system features, the feature's name, written as `TypeScript feature: <name>`, for example `TypeScript feature: declaration merging`.
+
+## Publishing
+
+`./release` starts the publishing workflow on GitHub, which publishes what `main` on `origin` holds, not your local commits:
+
+```shell
+./release 1.2.3       # a release
+./release prerelease  # a prerelease, such as 0.1.0-main.9
+```
+
+It needs a GitHub login: run `mise exec -- gh auth login` once.

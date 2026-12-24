@@ -1,7 +1,7 @@
 name: Publish
 
 # Every push to main builds the npm package, as a workflow artifact, and publishes nothing.
-# Publishing is started by hand: Actions > Publish > Run workflow.
+# Publishing is started by hand: ./release, or Actions > Publish > Run workflow.
 # Without a version (or: gh workflow run publish.yml), it publishes a prerelease,
 # <package.json version>-main.<run number>, under the npm dist-tag "next".
 # With a version such as 1.2.3 (or: gh workflow run publish.yml -f version=1.2.3), it publishes under "latest" and

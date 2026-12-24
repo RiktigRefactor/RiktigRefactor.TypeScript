@@ -1,5 +1,6 @@
 [tools]
 dotnet = "latest"
+gh = "2.108.0"
 node = "22"
 
 [tasks.mdsnippets]
@@ -13,3 +14,7 @@ run = [
   "npm run build",
   "npm test",
 ]
+
+[tasks.release]
+description = "Publish from main on origin: X.Y.Z or prerelease"
+run = "bash scripts/release.sh"
