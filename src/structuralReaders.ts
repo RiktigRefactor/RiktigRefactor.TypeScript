@@ -31,15 +31,65 @@ export function findUseAsTypeWithOptionalMember(
         if (!sourceFile) continue;
         let found: NamedSite | undefined;
         forEachDescendant(sourceFile, (node) => {
-            if (found || !ts.isExpression(node)) return;
-            const usedAs = checker.getContextualType(node);
-            if (!usedAs) return;
-            const name = flow.hiddenName(checker.getTypeAtLocation(node), usedAs, 0);
-            if (name !== undefined) found = { name, site: siteOf(sourceFile, node) };
+            if (found) return;
+            for (const [source, target] of typesThatMeetAt(checker, node)) {
+                const name = flow.hiddenName(source, target, 0);
+                if (name !== undefined) found = { name, site: siteOf(sourceFile, node) };
+            }
         });
         if (found) return found;
     }
     return undefined;
+}
+
+/** Pairs of the type that a value or a type argument has here, and the type that it is used as. */
+function typesThatMeetAt(checker: ts.TypeChecker, node: ts.Node): [source: ts.Type, target: ts.Type][] {
+    const result: [ts.Type, ts.Type][] = [];
+    if (ts.isExpression(node)) {
+        const usedAs = checker.getContextualType(node);
+        if (usedAs) result.push([checker.getTypeAtLocation(node), usedAs]);
+    }
+    // The contextual type of an argument has the inferred type arguments; the function's body sees their constraints.
+    const declaration = ts.isCallLikeExpression(node) ? checker.getResolvedSignature(node)?.declaration : undefined;
+    if (declaration && !ts.isJSDocSignature(declaration)) {
+        const typeParameters = declaration.typeParameters ?? typeParametersOfClass(declaration);
+        const signature = typeParameters && checker.getSignatureFromDeclaration(declaration);
+        const passed = ts.isCallExpression(node) || ts.isNewExpression(node) ? (node.arguments ?? []) : [];
+        for (const [index, argument] of passed.entries()) {
+            const parameter = signature?.getParameters()[index];
+            if (parameter) result.push([checker.getTypeAtLocation(argument), checker.getTypeOfSymbol(parameter)]);
+        }
+    }
+    const typeArguments = (node as { typeArguments?: ts.NodeArray<ts.TypeNode> }).typeArguments ?? [];
+    if (typeArguments.length > 0) {
+        const parameters = declaration?.typeParameters ?? typeParametersNamedBy(checker, node);
+        for (const [index, argument] of typeArguments.entries()) {
+            const constraint = parameters?.[index]?.constraint;
+            if (constraint) result.push([checker.getTypeAtLocation(argument), checker.getTypeAtLocation(constraint)]);
+        }
+    }
+    return result;
+}
+
+type TypeParameters = ts.NodeArray<ts.TypeParameterDeclaration> | undefined;
+
+function typeParametersOfClass(declaration: ts.SignatureDeclaration): TypeParameters {
+    return ts.isConstructorDeclaration(declaration) ? declaration.parent.typeParameters : undefined;
+}
+
+function typeParametersNamedBy(checker: ts.TypeChecker, node: ts.Node): TypeParameters {
+    let name: ts.Node | undefined;
+    if (ts.isTypeReferenceNode(node)) name = node.typeName;
+    else if (ts.isExpressionWithTypeArguments(node) || ts.isNewExpression(node)) name = node.expression;
+    let symbol = name && checker.getSymbolAtLocation(name);
+    if (symbol && symbol.flags & ts.SymbolFlags.Alias) symbol = checker.getAliasedSymbol(symbol);
+    const generic = symbol?.declarations?.find(
+        (declaration) =>
+            ts.isClassLike(declaration) ||
+            ts.isInterfaceDeclaration(declaration) ||
+            ts.isTypeAliasDeclaration(declaration),
+    );
+    return (generic as ts.ClassLikeDeclaration | undefined)?.typeParameters;
 }
 
 /** A quick look at the names only, which spares most renames the search through every expression. */
@@ -91,8 +141,10 @@ class FlowOfMember {
         }
         const { oldName, newName } = this.member;
         const providesMember = this.isRenamed(source.getProperty(oldName));
+        // `getProperty` does not find a member named by a symbol, such as `Symbol.iterator`.
+        const providedByName = new Map(source.getProperties().map((property) => [property.escapedName, property]));
         for (const property of this.checker.getPropertiesOfType(target)) {
-            const provided = source.getProperty(property.name);
+            const provided = providedByName.get(property.escapedName);
             if (provided === property) continue;
             const isAffected = property.name === oldName || (property.name === newName && !provided);
             const isOptional = (property.flags & ts.SymbolFlags.Optional) !== 0;

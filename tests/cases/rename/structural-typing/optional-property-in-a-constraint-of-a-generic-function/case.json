@@ -1,0 +1,10 @@
+{
+  "options": {
+    "newName": "w"
+  },
+  "refuse": "structurally-related-type",
+  "spec": [
+    "TypeScript feature: structural typing"
+  ],
+  "notes": "Only the constraint of the type parameter has the optional property."
+}

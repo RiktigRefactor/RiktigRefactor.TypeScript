@@ -1,0 +1,10 @@
+{
+  "options": {
+    "newName": "w"
+  },
+  "refuse": "structurally-related-type",
+  "spec": [
+    "TypeScript feature: structural typing"
+  ],
+  "notes": "The objects are the elements of an iterable."
+}
