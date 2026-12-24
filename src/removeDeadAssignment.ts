@@ -7,6 +7,7 @@ import { analyze, findReferences, movedRange, Refusal, successResult, verifyEdit
 import type { Position, Result } from "./protocol.js";
 import { enclosingRuntimeFunction, findDirectEval } from "./semantics.js";
 import { identifierAt } from "./syntax.js";
+import { isUsingDeclaration } from "./movedStatements.js";
 import type { Workspace } from "./workspace.js";
 
 export interface RemoveDeadAssignmentRequest {
@@ -97,6 +98,9 @@ export function removeDeadAssignment(workspace: Workspace, request: RemoveDeadAs
                 "The variable is assigned elsewhere, which would lose its declaration; remove those assignments first.",
                 references[0],
             );
+        }
+        if (ts.isVariableStatement(statement) && isUsingDeclaration(statement)) {
+            throw new Refusal("value-has-effects", "A `using` declaration disposes its value.", statement);
         }
         if (!isEffectFree(analysis, workspace, value)) {
             throw new Refusal(

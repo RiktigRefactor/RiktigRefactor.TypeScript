@@ -24,6 +24,7 @@ It refuses when:
 - the variable is not a single-declarator `const` with an initializer and no type annotation (`let`, `var`, a parameter, a destructuring pattern), or it is exported;
 - a use can't be replaced by a value: a shorthand property, an export specifier, or `typeof x` in a type;
 - a use is the callee of a call, also in parentheses or a type assertion, where an inlined member would supply a `this` that the variable did not (`selection-is-reference`);
+- the declaration is `using` or `await using`, whose value is disposed (`not-inlinable`);
 - the variable is never used;
 - a name in the initializer would mean something else at a use (for example, shadowed by a local);
 - the initializer is not stable and has several uses, or its one use is not in the next statement (`initializer-not-stable`);

@@ -17,6 +17,7 @@ import type { Position, Result } from "./protocol.js";
 import { forEachDescendant } from "./syntax.js";
 import { visibleOutsideWarnings } from "./visibility.js";
 import { findDirectEval } from "./semantics.js";
+import { isUsingDeclaration } from "./movedStatements.js";
 import type { Workspace } from "./workspace.js";
 
 export interface InlineVariableRequest {
@@ -51,6 +52,7 @@ export function inlineVariable(workspace: Workspace, request: InlineVariableRequ
         if (!declaration.initializer || declaration.type) {
             throw notInlinable("has no initializer, or has a type annotation that inlining would drop.");
         }
+        if (isUsingDeclaration(statement)) throw notInlinable("is disposed at the end of its block.");
         if (statement.modifiers?.length) throw notInlinable("is exported or ambient.");
         if (!(
             ts.isBlock(statement.parent) ||

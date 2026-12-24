@@ -7,6 +7,7 @@ import { analyze, Refusal, successResult, verifyEdits } from "./methodSupport.js
 import type { Position, Result } from "./protocol.js";
 import { findDirectEval, isRuntimeFunction } from "./semantics.js";
 import { forEachDescendant, identifierAt } from "./syntax.js";
+import { isUsingDeclaration } from "./movedStatements.js";
 import type { Workspace } from "./workspace.js";
 
 export interface InlineFunctionRequest {
@@ -70,6 +71,10 @@ export function inlineFunction(workspace: Workspace, request: InlineFunctionRequ
                 'The body starts with a directive such as "use strict", which would mean nothing at the call.',
                 statements[0],
             );
+        }
+        const disposable = bodyStatements.find(isUsingDeclaration);
+        if (disposable) {
+            throw notInlinable("The body has a `using` declaration, which would be disposed later.", disposable);
         }
         for (const statement of bodyStatements) {
             if (

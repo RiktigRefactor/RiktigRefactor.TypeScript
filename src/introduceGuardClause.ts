@@ -6,6 +6,7 @@ import { enclosingNode, offsetOfCursor, refusingWith, removeIndentationEdits, tr
 import { analyze, Refusal, successResult, verifyEdits } from "./methodSupport.js";
 import type { Position, Result } from "./protocol.js";
 import { isRuntimeFunction } from "./semantics.js";
+import { disposesOnLeaving } from "./movedStatements.js";
 import type { Workspace } from "./workspace.js";
 
 export interface IntroduceGuardClauseRequest {
@@ -41,6 +42,10 @@ export function introduceGuardClause(workspace: Workspace, request: IntroduceGua
         const ind = lineIndentation(text, ifStatement.getStart(sourceFile));
         const condition = ifStatement.expression;
 
+        const movedFrom = ifStatement.elseStatement ?? ifStatement.thenStatement;
+        if (disposesOnLeaving(parent) || disposesOnLeaving(movedFrom)) {
+            throw noForm("A block has a `using` declaration, which would be disposed at another time.");
+        }
         if (!ifStatement.elseStatement) {
             // The if is the last statement of a function or loop body: invert it and leave early.
             const jump = jumpForLastStatement(parent, ifStatement);

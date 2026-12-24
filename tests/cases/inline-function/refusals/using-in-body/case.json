@@ -1,0 +1,7 @@
+{
+  "refuse": "not-inlinable",
+  "spec": [
+    "TypeScript feature: using declarations"
+  ],
+  "notes": "Inlined, the resource would be disposed at the end of the caller's block."
+}

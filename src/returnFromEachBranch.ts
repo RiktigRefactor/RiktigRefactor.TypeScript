@@ -6,6 +6,7 @@ import { analyze, findReferences, movedRange, Refusal, successResult, verifyEdit
 import type { Position, Result } from "./protocol.js";
 import { enclosingRuntimeFunction, findArgumentsThatCanSee } from "./semantics.js";
 import { identifierAt } from "./syntax.js";
+import { disposesOnLeaving } from "./movedStatements.js";
 import type { Workspace } from "./workspace.js";
 
 export interface ReturnFromEachBranchRequest {
@@ -95,6 +96,9 @@ export function returnFromEachBranch(workspace: Workspace, request: ReturnFromEa
         }
 
         function addBranch(branchStatement: ts.Statement) {
+            if (disposesOnLeaving(branchStatement) || disposesOnLeaving(returnStatement.parent)) {
+                throw shape("A block has a `using` declaration, which would be disposed at another time.", ifStatement);
+            }
             const last = ts.isBlock(branchStatement) ? branchStatement.statements.at(-1) : branchStatement;
             if (
                 !last ||

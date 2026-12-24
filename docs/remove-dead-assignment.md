@@ -26,6 +26,7 @@ It refuses when:
 - the cursor is not on such a variable, the variable is not a local (a parameter, a top-level or exported variable), the declaration has no value or several declarators, or the statement is not directly in a block, function body or case clause (`not-a-dead-assignment`);
 - the variable is read, updated by `+=` or `++`, assigned inside a nested function, or assigned elsewhere while the cursor is on its declaration (`binding-is-used`);
 - the value might have an effect, throw, or depend on state (`value-has-effects`);
+- the declaration is `using` or `await using`, whose value is disposed (`value-has-effects`);
 - the file calls `eval` directly, which can read variables by name (`direct-eval`).
 
 After the change it type-checks the result and re-binds every identifier.

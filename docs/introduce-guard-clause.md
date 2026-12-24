@@ -64,6 +64,8 @@ It refuses when:
 - a comment would be deleted (`comment-would-be-lost`): one in the condition, next to the braces of the block or of the `else`, or between the block and `else`.
 
 Moving statements out of a block changes their scope.
+It also refuses when a block that statements would move into or out of has a `using` declaration, which would then be disposed at another time.
+
 After the change it type-checks the result and re-binds every identifier, and refuses with `would-introduce-errors` when, for example, a `const` moved out of an `else` block clashes with a later declaration of the same name, or a `let` clashes with a parameter.
 
 ## Command

@@ -1,0 +1,7 @@
+{
+  "refuse": "no-guard-form",
+  "spec": [
+    "TypeScript feature: using declarations"
+  ],
+  "notes": "Moved out of the block, the resource would be disposed later."
+}
