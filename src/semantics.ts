@@ -337,6 +337,7 @@ export function findStringsNamingMember(
     checker: ts.TypeChecker,
     name: string,
     renamedSpans: ReadonlySet<string> = new Set(),
+    isTheMember: (declaration: ts.Declaration) => boolean = () => false,
 ) {
     const sites: ReturnType<typeof siteOf>[] = [];
     for (const fileName of workspace.files.keys()) {
@@ -350,6 +351,10 @@ export function findStringsNamingMember(
                     sites.push(siteOf(sourceFile, node));
                 return;
             }
+            if (ts.isElementAccessExpression(node) && !ts.isStringLiteralLike(node.argumentExpression)) {
+                if (isIndexedByConstantKey(node)) sites.push(siteOf(sourceFile, node.argumentExpression));
+                return;
+            }
             if (!ts.isStringLiteralLike(node) || node.text !== name) return;
             if (renamedSpans.has(`${fileName}#${node.getStart(sourceFile) + 1}`)) return;
             const parent = node.parent;
@@ -359,8 +364,41 @@ export function findStringsNamingMember(
                 parent.left === node;
             const isBracketKey = ts.isElementAccessExpression(parent) && parent.argumentExpression === node;
             const isLiteralType = ts.isLiteralTypeNode(parent);
-            if (isInOperand || isBracketKey || isLiteralType) sites.push(siteOf(sourceFile, node));
+            if (isInOperand || isBracketKey || isLiteralType || isPassedWithTheMember(node, parent))
+                sites.push(siteOf(sourceFile, node));
         });
     }
     return sites;
+
+    /** `bag[key]`, where the key is known and an index signature lets the read compile without the member. */
+    function isIndexedByConstantKey({ expression, argumentExpression }: ts.ElementAccessExpression): boolean {
+        const key = checker.getTypeAtLocation(argumentExpression);
+        const keys = key.isUnion() ? key.types : [key];
+        if (!keys.some((part) => part.isStringLiteral() && part.value === name)) return false;
+        const object = checker.getApparentType(checker.getTypeAtLocation(expression));
+        return object.getStringIndexType() !== undefined && object.getProperty(name) !== undefined;
+    }
+
+    /** `mock.method(order, "total")` and `Object.hasOwn(order, "total")`: the function can look up the member by name. */
+    function isPassedWithTheMember(name: ts.StringLiteralLike, call: ts.Node): boolean {
+        if (!ts.isCallExpression(call) || !call.arguments.includes(name)) return false;
+        const others = call.arguments.filter((argument) => argument !== name);
+        if (ts.isPropertyAccessExpression(call.expression)) others.push(call.expression.expression);
+        const looksUpByName = isReflectiveCall(call);
+        return others.some((other) => {
+            const type = checker.getTypeAtLocation(other);
+            if (looksUpByName && type.flags & (ts.TypeFlags.NonPrimitive | ts.TypeFlags.Any | ts.TypeFlags.Unknown))
+                return true;
+            const parts = type.isUnion() ? type.types : [type];
+            return parts.some((part) => part.getProperty(name.text)?.declarations?.some(isTheMember));
+        });
+    }
+}
+
+/** A call of a function of the language that takes an object and the name of a member. */
+function isReflectiveCall({ expression }: ts.CallExpression): boolean {
+    if (!ts.isPropertyAccessExpression(expression)) return false;
+    const { name } = expression;
+    if (ts.isIdentifier(expression.expression) && expression.expression.text === "Reflect") return true;
+    return ["hasOwn", "hasOwnProperty", "defineProperty", "getOwnPropertyDescriptor"].includes(name.text);
 }

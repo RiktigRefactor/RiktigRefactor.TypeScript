@@ -1,0 +1,10 @@
+{
+  "options": {
+    "target": "clock.ts#Time"
+  },
+  "refuse": "string-names-symbol",
+  "naiveShouldFail": true,
+  "spec": [
+    "ECMAScript §16.2 Modules"
+  ]
+}

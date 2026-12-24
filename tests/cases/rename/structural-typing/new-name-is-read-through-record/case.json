@@ -1,0 +1,10 @@
+{
+  "options": {
+    "newName": "discount"
+  },
+  "refuse": "structurally-related-type",
+  "naiveShouldFail": true,
+  "spec": [
+    "TypeScript feature: index signatures"
+  ]
+}

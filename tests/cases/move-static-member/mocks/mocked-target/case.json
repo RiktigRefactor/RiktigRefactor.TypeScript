@@ -1,0 +1,13 @@
+{
+  "options": {
+    "target": "fees.ts#Fees"
+  },
+  "refuse": "module-is-mocked",
+  "naiveShouldFail": true,
+  "nodeArguments": [
+    "--experimental-test-module-mocks"
+  ],
+  "spec": [
+    "ECMAScript §16.2 Modules"
+  ]
+}

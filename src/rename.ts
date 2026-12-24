@@ -13,7 +13,8 @@ import {
     runtimeProtocolNames,
     siteOf,
 } from "./semantics.js";
-import { findUseAsTypeWithOptionalMember } from "./structuralReaders.js";
+import { findNameInManualMock, findNameInMocks } from "./moduleMocks.js";
+import { findUseAsTypeWithOptionalMember, renamedMember } from "./structuralReaders.js";
 import { forEachDescendant, identifierAt, isReservedWord, isValidIdentifierText } from "./syntax.js";
 import { collectBoundOccurrences, describeDiagnostic, findBindingChanges, findNewDiagnostics } from "./verification.js";
 import { visibleOutsideWarnings } from "./visibility.js";
@@ -121,20 +122,25 @@ export function rename(workspace: Workspace, request: RenameRequest): Result {
         }
     }
 
-    if (isMember) {
-        const renamedSpans = new Set(locations.map((location) => `${location.fileName}#${location.textSpan.start}`));
-        const isRenamed = (declaration: ts.Declaration) => {
-            const declaredName = ts.getNameOfDeclaration(declaration);
-            if (!declaredName) return false;
-            const quote = ts.isStringLiteral(declaredName) ? 1 : 0;
-            return renamedSpans.has(`${declaredName.getSourceFile().fileName}#${declaredName.getStart() + quote}`);
-        };
-        const otherUse = findUseAsTypeWithOptionalMember(program, workspace, { oldName, newName, isRenamed });
+    const renamedSpans = new Set(
+        locations.filter(isNameReplaced).map((location) => `${location.fileName}#${location.textSpan.start}`),
+    );
+    const isRenamedName = (name: ts.Node) => {
+        const quote = ts.isStringLiteral(name) ? 1 : 0;
+        return renamedSpans.has(`${name.getSourceFile().fileName}#${name.getStart() + quote}`);
+    };
+    const isRenamed = (declaration: ts.Declaration) => {
+        const declaredName = ts.getNameOfDeclaration(declaration);
+        return declaredName !== undefined && isRenamedName(declaredName);
+    };
+    if (isMember || isExported(symbol)) {
+        const member = renamedMember(oldName, newName, isRenamed);
+        const otherUse = findUseAsTypeWithOptionalMember(program, workspace, member);
         if (otherUse) {
             return refuse(
                 workspace,
                 "structurally-related-type",
-                `An object with the renamed member is used here as a type whose optional member \`${otherUse.name}\` is not renamed, so its value could get lost or appear without a compile error.`,
+                `An object with the renamed member is used here as a type where \`${otherUse.name}\` is optional or is read through an index signature, and is not renamed, so its value could get lost or appear without a compile error.`,
                 otherUse.site,
             );
         }
@@ -161,14 +167,28 @@ export function rename(workspace: Workspace, request: RenameRequest): Result {
             }
         }
         if (isMember) {
-            const renamedSpans = new Set(
-                locations!.map((location) => `${location.fileName}#${location.textSpan.start}`),
-            );
-            for (const site of findStringsNamingMember(program, workspace, checker, oldName, renamedSpans)) {
+            const strings = findStringsNamingMember(program, workspace, checker, oldName, renamedSpans, isRenamed);
+            for (const site of strings) {
                 uses.push({
                     code: "string-names-symbol",
                     message: `A string names the member \`${oldName}\` where the property name reaches the runtime as text, and the rename would not change it.`,
                     site,
+                });
+            }
+        }
+        if (isMember || isExported(symbol!)) {
+            const names = [oldName, newName];
+            const mocked =
+                findNameInMocks(program, workspace, names, isRenamedName) ??
+                renamed
+                    .map((declaration) => declaration.getSourceFile().fileName)
+                    .map((file) => findNameInManualMock(program, workspace, file, names))
+                    .find((site) => site !== undefined);
+            if (mocked) {
+                uses.push({
+                    code: "string-names-symbol",
+                    message: `A mock of a module has the key \`${mocked.name}\`, which may stand in for the renamed symbol, and the rename would not change it.`,
+                    site: mocked.site,
                 });
             }
         }
@@ -258,6 +278,11 @@ function renamedDeclaration(checker: ts.TypeChecker, symbol: ts.Symbol): ts.Name
         if (target.name === symbol.name) symbol = target;
     }
     return (symbol.declarations ?? []).slice(0, 1);
+}
+
+/** False where the edit keeps the old name for others, as in `export { newName as oldName }` and `{ oldName: newName }`. */
+function isNameReplaced({ prefixText, suffixText }: ts.RenameLocation): boolean {
+    return prefixText === undefined && !suffixText?.startsWith(" as ");
 }
 
 /** An exported name is a property of the module's object, which a value of type `any` can hold. */

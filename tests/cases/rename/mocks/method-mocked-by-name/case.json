@@ -1,0 +1,10 @@
+{
+  "options": {
+    "newName": "current"
+  },
+  "refuse": "string-names-symbol",
+  "naiveShouldFail": true,
+  "spec": [
+    "ECMAScript §16.2 Modules"
+  ]
+}

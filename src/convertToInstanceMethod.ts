@@ -5,6 +5,7 @@ import { lineIndentation, newlineOf } from "./expressionSupport.js";
 import { offsetOfCursor, refusingWith, trailerFor } from "./cursorSupport.js";
 import {
     analyze,
+    checkMemberIsNotOptionalElsewhere,
     findReferences,
     mayBeNamed,
     movedRange,
@@ -14,7 +15,7 @@ import {
 } from "./methodSupport.js";
 import type { Position, Result } from "./protocol.js";
 import { checkIsInstanceOf } from "./receivers.js";
-import { isAssignmentTarget, findDirectEval, runtimeProtocolNames } from "./semantics.js";
+import { isAssignmentTarget, isSubtypeByHeritage, findDirectEval, runtimeProtocolNames } from "./semantics.js";
 import { forEachDescendant, identifierAt } from "./syntax.js";
 import { visibleOutsideWarnings } from "./visibility.js";
 import type { Workspace } from "./workspace.js";
@@ -138,6 +139,13 @@ export function convertToInstanceMethod(workspace: Workspace, request: ConvertTo
         bodyVisit(func.body, false);
         if (bodyProblem) throw bodyProblem;
 
+        const classType = analysis.checker.getTypeAtLocation(classDeclaration);
+        checkMemberIsNotOptionalElsewhere(
+            analysis,
+            workspace,
+            methodName,
+            (type) => type.isClass() && isSubtypeByHeritage(analysis.checker, type, classType),
+        );
         const references = findReferences(analysis, workspace, func);
         const edits: TextEdit[] = [];
         for (const reference of references) {

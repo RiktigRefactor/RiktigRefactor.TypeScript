@@ -1,0 +1,10 @@
+{
+  "options": {
+    "newName": "sum"
+  },
+  "refuse": "string-names-symbol",
+  "naiveShouldFail": true,
+  "spec": [
+    "TypeScript feature: index signatures"
+  ]
+}

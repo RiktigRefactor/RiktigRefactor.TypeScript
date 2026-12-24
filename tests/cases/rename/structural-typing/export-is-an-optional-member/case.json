@@ -1,0 +1,11 @@
+{
+  "options": {
+    "newName": "prepare"
+  },
+  "refuse": "structurally-related-type",
+  "naiveShouldFail": true,
+  "spec": [
+    "TypeScript feature: structural typing"
+  ],
+  "notes": "A module's namespace object is used as a plugin."
+}

@@ -1,0 +1,12 @@
+{
+  "options": {
+    "newName": "charge"
+  },
+  "nodeArguments": [
+    "--experimental-test-module-mocks"
+  ],
+  "spec": [
+    "ECMAScript §16.2 Modules"
+  ],
+  "notes": "The mock does not give the renamed export."
+}

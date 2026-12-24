@@ -1,0 +1,10 @@
+{
+  "options": {
+    "newName": "prepare"
+  },
+  "refuse": "structurally-related-type",
+  "naiveShouldFail": true,
+  "spec": [
+    "TypeScript feature: structural typing"
+  ]
+}

@@ -110,6 +110,16 @@ export class Workspace {
             .resolvedModule;
     }
 
+    /** Resolves without the rules that are only of Node.js, such as that a relative path needs an extension. */
+    resolveAsBundler(name: string, fromFile: string): ts.ResolvedModuleFull | undefined {
+        const options = {
+            ...this.compilerOptions,
+            module: ts.ModuleKind.ESNext,
+            moduleResolution: ts.ModuleResolutionKind.Bundler,
+        };
+        return ts.resolveModuleName(name, fromFile, options, this.host).resolvedModule;
+    }
+
     readFile(fileName: string): string | undefined {
         return this.host.readFile(fileName);
     }

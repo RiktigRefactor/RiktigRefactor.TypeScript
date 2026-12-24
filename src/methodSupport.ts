@@ -1,5 +1,7 @@
 import ts from "typescript";
-import { EditMap, locationOf, type TextEdit, toProtocolEdits } from "./edits.js";
+import { EditMap, locationOf, positionOf, type TextEdit, toProtocolEdits } from "./edits.js";
+import { findMockOf, findNameInManualMock, findNameInMocks } from "./moduleMocks.js";
+import { findUseAsTypeWithOptionalMember } from "./structuralReaders.js";
 import { findUnresolvedImport } from "./moduleGraph.js";
 import type { CommitMessage, RefusalCode, Result, Warning } from "./protocol.js";
 import { bugReportSuggestion, refuse } from "./results.js";
@@ -32,6 +34,38 @@ export function refusalResult(workspace: Workspace, refusal: Refusal): Result {
         site = { fileName: sourceFile.fileName, start: refusal.node.getStart(sourceFile), end: refusal.node.end };
     }
     return refuse(workspace, refusal.code, refusal.message, site, refusal.suggestion);
+}
+
+/** Refuses when a test replaces one of the files by a mock, so where a function is decides whether the mock has it. */
+export function checkIsNotMocked({ program }: Analysis, workspace: Workspace, fileNames: readonly string[]) {
+    const site = findMockOf(program, workspace, fileNames);
+    if (!site) return;
+    const start = positionOf(workspace.files.get(site.fileName)!, site.start);
+    throw new Refusal(
+        "module-is-mocked",
+        `A test replaces one of the modules involved by a mock, at ${workspace.relativePath(site.fileName)}:${start.line}, so other code would be replaced after the change.`,
+    );
+}
+
+/** Refuses when an object that gets or loses the member by the change is used where that shows without a compile error. */
+export function checkMemberIsNotOptionalElsewhere(
+    { program }: Analysis,
+    workspace: Workspace,
+    memberName: string,
+    changesIn: (type: ts.Type) => boolean,
+    changed?: ts.Declaration,
+) {
+    const use = findUseAsTypeWithOptionalMember(program, workspace, {
+        names: [memberName],
+        isChanged: (declaration) => declaration === changed,
+        namesChangedIn: (type) => (changesIn(type) ? [memberName] : []),
+    });
+    if (!use) return;
+    const { line } = positionOf(workspace.files.get(use.site.fileName)!, use.site.start);
+    throw new Refusal(
+        "structurally-related-type",
+        `At ${workspace.relativePath(use.site.fileName)}:${line}, an object that gets or loses \`${memberName}\` is used as a type where that member is optional or is read through an index signature, so it could get lost or appear without a compile error.`,
+    );
 }
 
 /** The refusal that the check throws, if it does. */
@@ -113,11 +147,26 @@ export function canBeUsedInOtherFiles(checker: ts.TypeChecker, declaration: ts.D
     });
 }
 
+function checkUsesInOtherFiles(analysis: Analysis, workspace: Workspace, declaration: ts.Declaration, name: ts.Node) {
+    const names = ts.isIdentifier(name) ? [name.text] : [];
+    checkUsesAreVisible(analysis, workspace, names);
+    const { fileName } = declaration.getSourceFile();
+    const mocked =
+        findNameInMocks(analysis.program, workspace, names) ??
+        findNameInManualMock(analysis.program, workspace, fileName, names);
+    if (mocked) {
+        throw new Refusal(
+            "string-names-symbol",
+            `A mock of a module has the key \`${mocked.name}\` at ${workspace.relativePath(mocked.site.fileName)}, which may stand in for this one and would not change with it.`,
+        );
+    }
+}
+
 /** Every identifier in the workspace, other than declaration names, that refers to the symbol. */
 export function findReferences(analysis: Analysis, workspace: Workspace, declaration: ts.NamedDeclaration): ts.Node[] {
     const name = declaration.name!;
     if (canBeUsedInOtherFiles(analysis.checker, declaration))
-        checkUsesAreVisible(analysis, workspace, ts.isIdentifier(name) ? [name.text] : []);
+        checkUsesInOtherFiles(analysis, workspace, declaration, name);
     const sourceFile = declaration.getSourceFile();
     const referenced = analysis.service.findReferences(sourceFile.fileName, name.getStart(sourceFile)) ?? [];
     const result: ts.Node[] = [];

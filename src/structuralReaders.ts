@@ -1,31 +1,49 @@
 import ts from "typescript";
-import { type NamedSite, siteOf } from "./semantics.js";
+import { isDestructuringTarget, type NamedSite, siteOf, skipParenthesesDownward } from "./semantics.js";
 import { memberNameText } from "./methodSupport.js";
 import { forEachDescendant } from "./syntax.js";
 import type { Workspace } from "./workspace.js";
 
 const maximumDepth = 8;
 
-export interface RenamedMember {
-    oldName: string;
-    newName: string;
-    /** True for a declaration whose name the rename changes. */
-    isRenamed(declaration: ts.Declaration): boolean;
+/** A member that an object stops or starts to have under a name, without a change to the types of its readers. */
+export interface ChangedMember {
+    /** The names that an object can stop or start to have. */
+    names: readonly string[];
+    /** True for a declaration of a member that is changed, not of another one with such a name. */
+    isChanged(declaration: ts.Declaration): boolean;
+    /** The names that an object of the type stops or starts to have. */
+    namesChangedIn(type: ts.Type): readonly string[];
+}
+
+/** Every declaration whose name the rename replaces: an object that has it loses the old name and gets the new one. */
+export function renamedMember(
+    oldName: string,
+    newName: string,
+    isRenamed: (declaration: ts.Declaration) => boolean,
+): ChangedMember {
+    return {
+        names: [oldName, newName],
+        isChanged: isRenamed,
+        namesChangedIn: (type) => (type.getProperty(oldName)?.declarations?.some(isRenamed) ? [oldName, newName] : []),
+    };
 }
 
 /**
- * An object can be used as another type with an optional property of the member's old or new name.
+ * An object can be used as another type with an optional property of a name that it loses or gets,
+ * or as one that code reads by that name through an index signature, such as `Record<string, number>`.
  * That type's readers then lose the member's value, or start to see it, without a compile error.
- * Finds an expression where an object with the renamed member is used as such a type, also inside another object.
+ * Finds an expression where an object with the changed member is used as such a type, also inside another object.
  */
 export function findUseAsTypeWithOptionalMember(
     program: ts.Program,
     workspace: Workspace,
-    member: RenamedMember,
+    member: ChangedMember,
 ): NamedSite | undefined {
-    if (!isNameOfAnotherMember(program, member)) return undefined;
     const checker = program.getTypeChecker();
-    const flow = new FlowOfMember(checker, member);
+    const readThroughIndex = namesReadThroughIndexSignature(program, workspace, checker, member.names);
+    if (readThroughIndex.size === 0 && !isNameOfAnotherMember(program, member)) return undefined;
+    const flow = new FlowOfMember(program, checker, member, readThroughIndex);
     for (const fileName of workspace.files.keys()) {
         const sourceFile = program.getSourceFile(fileName);
         if (!sourceFile) continue;
@@ -42,12 +60,71 @@ export function findUseAsTypeWithOptionalMember(
     return undefined;
 }
 
+/** The names, of those given, by which some code reads an object that only has an index signature for them. */
+function namesReadThroughIndexSignature(
+    program: ts.Program,
+    workspace: Workspace,
+    checker: ts.TypeChecker,
+    names: readonly string[],
+): ReadonlySet<string> {
+    const read = new Set<string>();
+    for (const fileName of workspace.files.keys()) {
+        const sourceFile = program.getSourceFile(fileName);
+        if (!sourceFile || !names.some((name) => sourceFile.text.includes(name))) continue;
+        forEachDescendant(sourceFile, (node) => {
+            for (const { name, object } of membersReadAt(checker, node)) {
+                if (!names.includes(name) || read.has(name)) continue;
+                const type = checker.getApparentType(checker.getNonNullableType(object));
+                const parts = type.isUnion() ? type.types : [type];
+                if (parts.some((part) => !part.getProperty(name) && part.getStringIndexType())) read.add(name);
+            }
+        });
+    }
+    return read;
+}
+
+/** The members that the node takes from an object by a name that is known, and the object's type. */
+function membersReadAt(checker: ts.TypeChecker, node: ts.Node): { name: string; object: ts.Type }[] {
+    if (ts.isPropertyAccessExpression(node))
+        return [{ name: node.name.text, object: checker.getTypeAtLocation(node.expression) }];
+    if (ts.isElementAccessExpression(node)) {
+        const object = checker.getTypeAtLocation(node.expression);
+        return literalTexts(checker.getTypeAtLocation(node.argumentExpression)).map((name) => ({ name, object }));
+    }
+    const isInTest = ts.isBinaryExpression(node) && node.operatorToken.kind === ts.SyntaxKind.InKeyword;
+    if (isInTest) {
+        const object = checker.getTypeAtLocation(node.right);
+        return literalTexts(checker.getTypeAtLocation(node.left)).map((name) => ({ name, object }));
+    }
+    const isPattern =
+        ts.isObjectBindingPattern(node) || (ts.isObjectLiteralExpression(node) && isDestructuringTarget(node));
+    if (!isPattern) return [];
+    const object = checker.getTypeAtLocation(node);
+    const keys = ts.isObjectBindingPattern(node)
+        ? node.elements.map((element) => element.propertyName ?? element.name)
+        : node.properties.map((property) => property.name);
+    return keys
+        .map((key) => key && memberNameText(key as ts.PropertyName))
+        .filter((name) => name !== undefined)
+        .map((name) => ({ name, object }));
+}
+
+function literalTexts(type: ts.Type): string[] {
+    const parts = type.isUnion() ? type.types : [type];
+    return parts.filter((part) => part.isStringLiteral()).map((part) => part.value);
+}
+
 /** Pairs of the type that a value or a type argument has here, and the type that it is used as. */
 function typesThatMeetAt(checker: ts.TypeChecker, node: ts.Node): [source: ts.Type, target: ts.Type][] {
     const result: [ts.Type, ts.Type][] = [];
     if (ts.isExpression(node)) {
         const usedAs = checker.getContextualType(node);
-        if (usedAs) result.push([checker.getTypeAtLocation(node), usedAs]);
+        if (usedAs) {
+            result.push([checker.getTypeAtLocation(node), usedAs]);
+            // `order as object` still is the order.
+            const asserted = skipParenthesesDownward(node);
+            if (asserted !== node) result.push([checker.getTypeAtLocation(asserted), usedAs]);
+        }
     }
     // The contextual type of an argument has the inferred type arguments; the function's body sees their constraints.
     const declaration = ts.isCallLikeExpression(node) ? checker.getResolvedSignature(node)?.declaration : undefined;
@@ -93,8 +170,8 @@ function typeParametersNamedBy(checker: ts.TypeChecker, node: ts.Node): TypePara
 }
 
 /** A quick look at the names only, which spares most renames the search through every expression. */
-function isNameOfAnotherMember(program: ts.Program, member: RenamedMember): boolean {
-    const names = [member.oldName, member.newName];
+function isNameOfAnotherMember(program: ts.Program, member: ChangedMember): boolean {
+    const { names } = member;
     return program.getSourceFiles().some((sourceFile) => {
         if (!names.some((name) => sourceFile.text.includes(name))) return false;
         let found = false;
@@ -102,7 +179,7 @@ function isNameOfAnotherMember(program: ts.Program, member: RenamedMember): bool
             if (found || !(ts.isTypeElement(node) || ts.isClassElement(node) || ts.isObjectLiteralElement(node)))
                 return;
             const name = node.name && memberNameText(node.name as ts.PropertyName);
-            if (name !== undefined && names.includes(name) && !member.isRenamed(node)) found = true;
+            if (name !== undefined && names.includes(name) && !member.isChanged(node)) found = true;
         });
         return found;
     });
@@ -112,8 +189,10 @@ class FlowOfMember {
     private readonly visited = new Map<ts.Type, Set<ts.Type>>();
 
     constructor(
+        private readonly program: ts.Program,
         private readonly checker: ts.TypeChecker,
-        private readonly member: RenamedMember,
+        private readonly member: ChangedMember,
+        private readonly readThroughIndex: ReadonlySet<string>,
     ) {}
 
     /** The optional member of the target type that an object of the source type would stop or start to provide. */
@@ -139,16 +218,19 @@ class FlowOfMember {
             }
             return undefined;
         }
-        const { oldName, newName } = this.member;
-        const providesMember = this.isRenamed(source.getProperty(oldName));
+        const changedNames = this.member.namesChangedIn(source);
+        if (this.hasIndexSignatureOfWorkspace(target)) {
+            const read = changedNames.find((name) => this.readThroughIndex.has(name) && !target.getProperty(name));
+            if (read !== undefined) return read;
+        }
         // `getProperty` does not find a member named by a symbol, such as `Symbol.iterator`.
         const providedByName = new Map(source.getProperties().map((property) => [property.escapedName, property]));
         for (const property of this.checker.getPropertiesOfType(target)) {
             const provided = providedByName.get(property.escapedName);
             if (provided === property) continue;
-            const isAffected = property.name === oldName || (property.name === newName && !provided);
+            const isAffected = changedNames.includes(property.name) && (!provided || this.isChanged(provided));
             const isOptional = (property.flags & ts.SymbolFlags.Optional) !== 0;
-            if (providesMember && isAffected && isOptional && !this.isRenamed(property)) return property.name;
+            if (isAffected && isOptional && !this.isChanged(property)) return property.name;
             if (!provided) continue;
             const name = this.hiddenName(
                 this.checker.getTypeOfSymbol(provided),
@@ -212,8 +294,17 @@ class FlowOfMember {
         return parts.filter((part) => part.flags & (ts.TypeFlags.Object | ts.TypeFlags.Intersection));
     }
 
-    private isRenamed(symbol: ts.Symbol | undefined): boolean {
-        return symbol?.declarations?.some((declaration) => this.member.isRenamed(declaration)) ?? false;
+    /** An index signature of the standard library is for functions that go over all members, such as `Object.values`. */
+    private hasIndexSignatureOfWorkspace(type: ts.Type): boolean {
+        const index = this.checker.getIndexInfoOfType(type, ts.IndexKind.String);
+        if (!index) return false;
+        const declaringFile = index.declaration?.getSourceFile();
+        // `Record<string, T>` has an index signature without a declaration.
+        return !declaringFile || !this.program.isSourceFileDefaultLibrary(declaringFile);
+    }
+
+    private isChanged(symbol: ts.Symbol): boolean {
+        return symbol.declarations?.some((declaration) => this.member.isChanged(declaration)) ?? false;
     }
 
     private isVisited(source: ts.Type, target: ts.Type): boolean {

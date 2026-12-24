@@ -3,7 +3,15 @@ import { commitMessage, qualifiedName } from "./commitMessage.js";
 import type { TextEdit } from "./edits.js";
 import { offsetOfCursor, refusingWith, trailerFor } from "./cursorSupport.js";
 import { newlineOf } from "./expressionSupport.js";
-import { analyze, findReferences, movedRange, Refusal, successResult, verifyEdits } from "./methodSupport.js";
+import {
+    analyze,
+    checkIsNotMocked,
+    findReferences,
+    movedRange,
+    Refusal,
+    successResult,
+    verifyEdits,
+} from "./methodSupport.js";
 import { importIsRetained, isUsableBeforeItsModuleRan } from "./moduleGraph.js";
 import type { Position, Result } from "./protocol.js";
 import { findDirectEval } from "./semantics.js";
@@ -147,6 +155,7 @@ export function moveToModule(workspace: Workspace, request: MoveToModuleRequest)
             targetFile,
             request.allowCallerInfoChanges === true,
         );
+        checkIsNotMocked(analysis, workspace, [fileName, targetFileName]);
         const references = findReferences(analysis, workspace, func);
         for (const reference of references) {
             if (reference.getSourceFile() !== sourceFile)

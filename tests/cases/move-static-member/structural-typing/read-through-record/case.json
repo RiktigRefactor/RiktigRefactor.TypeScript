@@ -1,0 +1,10 @@
+{
+  "options": {
+    "target": "clock.ts#Time"
+  },
+  "refuse": "structurally-related-type",
+  "naiveShouldFail": true,
+  "spec": [
+    "TypeScript feature: index signatures"
+  ]
+}

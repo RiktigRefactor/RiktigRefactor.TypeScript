@@ -1,0 +1,14 @@
+{
+  "options": {
+    "newName": "taxRate"
+  },
+  "refuse": "string-names-symbol",
+  "naiveShouldFail": true,
+  "nodeArguments": [
+    "--experimental-test-module-mocks"
+  ],
+  "spec": [
+    "ECMAScript §16.2 Modules"
+  ],
+  "notes": "The keys are in a variable outside the factory."
+}

@@ -1,0 +1,14 @@
+{
+  "options": {
+    "newName": "taxRate"
+  },
+  "refuse": "string-names-symbol",
+  "naiveShouldFail": true,
+  "nodeArguments": [
+    "--import",
+    "./hook.mjs"
+  ],
+  "spec": [
+    "ECMAScript §16.2 Modules"
+  ]
+}

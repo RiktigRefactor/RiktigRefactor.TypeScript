@@ -7,6 +7,8 @@ import {
     analyze,
     type Analysis,
     checkImportsStay,
+    checkIsNotMocked,
+    checkMemberIsNotOptionalElsewhere,
     insertionInto,
     movedRange,
     reindent,
@@ -81,6 +83,8 @@ export function moveStaticMember(
         const targetName = target.name!.text;
 
         if (!naive) checkMember(analysis, workspace, member, source, target, memberName);
+        if (!naive)
+            checkIsNotMocked(analysis, workspace, [member.getSourceFile().fileName, target.getSourceFile().fileName]);
         const callerWarnings = naive
             ? []
             : checkFileRelativeCode(workspace, member, target.getSourceFile(), request.allowCallerInfoChanges === true);
@@ -242,13 +246,37 @@ function checkMember(
             `\`${memberName}\` is accessed on a value of type \`any\` or \`unknown\`, which may be this member.`,
         );
     }
-    const [textUse] = findStringsNamingMember(analysis.program, workspace, analysis.checker, memberName);
+    const [textUse] = findStringsNamingMember(
+        analysis.program,
+        workspace,
+        analysis.checker,
+        memberName,
+        undefined,
+        (declaration) => declaration === member,
+    );
     if (textUse) {
         throw new Refusal(
             "string-names-symbol",
             `A string names \`${memberName}\` where the property name reaches the runtime as text, such as with \`in\`.`,
         );
     }
+    const targetType = analysis.checker.getTypeAtLocation(target);
+    checkMemberIsNotOptionalElsewhere(
+        analysis,
+        workspace,
+        memberName,
+        (type) => {
+            if (type.getProperty(memberName)?.declarations?.includes(member)) return true;
+            const isClassObject = type.getConstructSignatures().length > 0 && type.getProperty("prototype");
+            return (
+                Boolean(isClassObject) &&
+                type
+                    .getConstructSignatures()
+                    .some((signature) => isSubtypeByHeritage(analysis.checker, signature.getReturnType(), targetType))
+            );
+        },
+        member,
+    );
     const files = new Set([member.getSourceFile().fileName, target.getSourceFile().fileName]);
     if (findDirectEval(analysis.program, workspace, files)) {
         throw new Refusal("direct-eval", "A file calls eval directly, which can see names as text.");

@@ -249,7 +249,14 @@ function checkDeclaration(
             `\`${methodName}\` is accessed on a value of type \`any\` or \`unknown\`, which may be this method.`,
         );
     }
-    const [textUse] = findStringsNamingMember(analysis.program, workspace, analysis.checker, methodName);
+    const [textUse] = findStringsNamingMember(
+        analysis.program,
+        workspace,
+        analysis.checker,
+        methodName,
+        undefined,
+        (declaration) => declaration === method,
+    );
     if (textUse) {
         throw new Refusal(
             "string-names-symbol",

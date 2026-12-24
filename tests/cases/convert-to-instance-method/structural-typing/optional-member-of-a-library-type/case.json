@@ -1,0 +1,9 @@
+{
+  "options": {
+    "receiver": "listener"
+  },
+  "refuse": "structurally-related-type",
+  "spec": [
+    "TypeScript feature: structural typing"
+  ]
+}

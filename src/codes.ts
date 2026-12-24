@@ -68,7 +68,7 @@ export const refusals = {
     },
     "string-names-symbol": {
         summary:
-            "Rename, Make Method Static, Move Static Member: a string equal to the member's old name is used where property names reach the runtime as text (the left side of `in`, a bracket access, a string literal type), or a computed key's type includes the old name.",
+            "Rename, Make Method Static, Move Static Member, and for a mock every refactoring that changes something other files can use: a string equal to the member's old name is used where property names reach the runtime as text (the left side of `in`, a bracket access, a string literal type), or a computed key's type includes the old name; the string is passed to a function together with an object that has the member, as in `mock.method(order, \"total\")`; or a mock of a module has a key with the old or new name.",
         why: "The string would keep the old name, and the code that uses it would no longer find the member.",
         nextSteps: [
             "Replace the string with a use the compiler can follow, such as dot access, then retry.",
@@ -77,7 +77,7 @@ export const refusals = {
     },
     "structurally-related-type": {
         summary:
-            "Rename: an object with the renamed member is used as another type with an optional member of the old or new name, whose readers would lose or gain the value without a compile error.",
+            "Rename, Move Static Member, Convert to Instance Method: an object (also a module's namespace, or a class) that gets or loses the member is used as another type with an optional member of the old or new name, or as one that code reads by that name through an index signature, such as `Record<string, number>`; its readers would lose or gain the value without a compile error.",
         why: "An optional property may be absent without an error, so its readers would silently get another value.",
         nextSteps: [
             "Give the two types' members different names first.",
@@ -519,6 +519,12 @@ export const refusals = {
             "Make the import resolve: install the packages, generate the missing file, or correct the path.",
             "For JavaScript, set `allowJs` in the tsconfig, or write a declaration file for it.",
         ],
+    },
+    "module-is-mocked": {
+        summary:
+            "Move Static Member, Move to Module: a test replaces the module that the code leaves or goes to, or one that exports something of it, by a mock (`mock.module`, `jest.mock`, `vi.mock`, or a file in `__mocks__`).",
+        why: "The mock would replace the moved code too, or no longer replace it.",
+        nextSteps: ["Move it to a module that no test mocks.", "Change the test first."],
     },
     "caller-info-would-change": {
         summary:
