@@ -65,6 +65,12 @@ export function inlineFunction(workspace: Workspace, request: InlineFunctionRequ
         }
         const localNames = new Set<string>(func.parameters.map((parameter) => (parameter.name as ts.Identifier).text));
         const bodyStatements = statements.slice(0, -1);
+        if (ts.isExpressionStatement(statements[0]) && ts.isStringLiteral(statements[0].expression)) {
+            throw notInlinable(
+                'The body starts with a directive such as "use strict", which would mean nothing at the call.',
+                statements[0],
+            );
+        }
         for (const statement of bodyStatements) {
             if (
                 !ts.isVariableStatement(statement) ||

@@ -40,6 +40,7 @@ It refuses when:
 - a parameter is optional, has a default, is a rest parameter or is destructured, or the call spreads an argument or passes a different number of arguments than there are parameters (`not-inlinable`);
 - the body has a statement other than `const`, `let`, and expression statements before its final `return` of a value, an early `return`, a destructured local, a `var`, `await` or `yield` (`not-inlinable`);
 - the body creates a function or class, uses `this`, `super`, `new.target` or `arguments`, or calls the function itself (`not-inlinable`);
+- the body starts with a directive such as `"use strict"` (`not-inlinable`);
 - a parameter or local of the body is already declared where the call is, including when the argument is the caller's own variable of that name (`conflicting-declaration`);
 - a name the body uses from outside would mean something else at the call (`binding-would-change`);
 - the call might run zero or several times, such as after `&&`, `||` or `??`, in a conditional's branch, a loop condition, an `else if`, an arrow function's expression body, or an optional chain (`not-evaluated-once`);
