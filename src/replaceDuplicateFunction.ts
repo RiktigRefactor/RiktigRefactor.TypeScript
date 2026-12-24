@@ -1,7 +1,7 @@
 import ts from "typescript";
-import { commitMessage, qualifiedName } from "./commitMessage.js";
+import { commitMessage, commitTrailer, qualifiedName } from "./commitMessage.js";
 import type { TextEdit } from "./edits.js";
-import { offsetOfCursor, refusingWith, trailerFor } from "./cursorSupport.js";
+import { offsetOfCursor, refusingWith } from "./cursorSupport.js";
 import {
     analyze,
     type Analysis,
@@ -157,7 +157,7 @@ export function replaceDuplicateFunction(workspace: Workspace, request: ReplaceD
             commitMessage(
                 `Replace \`${qualifiedName(duplicate)}\` with \`${qualifiedName(kept)}\``,
                 "Replace Duplicate Method with Call",
-                trailerFor(workspace, "replace-duplicate-method", fileName, request.position),
+                commitTrailer(workspace, "replace-duplicate-method", request),
             ),
             visibleOutsideWarnings(workspace, analysis.program, [duplicate], "it removed"),
         );

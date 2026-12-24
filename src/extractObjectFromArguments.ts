@@ -1,14 +1,8 @@
 import ts from "typescript";
-import { commitMessage, qualifiedName } from "./commitMessage.js";
+import { commitMessage, commitTrailer, qualifiedName } from "./commitMessage.js";
 import { type TextEdit } from "./edits.js";
 import { lineIndentation, newlineOf, isReservedOrInvalidName } from "./expressionSupport.js";
-import {
-    isImportOrExportName,
-    isReadOfParameterCount,
-    offsetOfCursor,
-    refusingWith,
-    trailerFor,
-} from "./cursorSupport.js";
+import { isImportOrExportName, isReadOfParameterCount, offsetOfCursor, refusingWith } from "./cursorSupport.js";
 import { analyze, findReferences, Refusal, successResult, verifyEdits } from "./methodSupport.js";
 import type { Position, Result } from "./protocol.js";
 import { isThisParameter, parametersWithArguments } from "./semantics.js";
@@ -216,7 +210,7 @@ export function extractObjectFromArguments(workspace: Workspace, request: Extrac
             commitMessage(
                 `Extract Object \`${request.typeName}\` from Arguments of \`${qualifiedName(func)}\``,
                 "Extract Object from Arguments",
-                trailerFor(workspace, "extract-object-from-arguments", fileName, request.position),
+                commitTrailer(workspace, "extract-object-from-arguments", request),
             ),
             visibleOutsideWarnings(workspace, analysis.program, [func], "other parameters"),
         );

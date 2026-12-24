@@ -24,10 +24,6 @@ export function refusingWith(workspace: Workspace, body: () => Result): Result {
     }
 }
 
-export function trailerFor(workspace: Workspace, refactoring: string, fileName: string, position: Position): string {
-    return `Refactor: ${refactoring} typescript ${workspace.relativePath(fileName)}:${position.line}:${position.column}`;
-}
-
 /** An import or export specifier (or clause) that names a symbol without using it; the node or its name. */
 export function isImportOrExportName(node: ts.Node): boolean {
     const isSpecifier = (candidate: ts.Node) =>

@@ -33,6 +33,7 @@ See [checking the location](https://github.com/RiktigRefactor/riktigrefactor.spe
 - `--experimental` is needed by every refactoring, because they are all experimental; without it the command refuses with `experimental-refactoring`.
 - `--apply` writes the changes to disk.
 - `--json` prints the result using the shared protocol, without the diff.
+- `--commit-message` prints a generated [commit message](https://github.com/RiktigRefactor/riktigrefactor.spec/blob/main/commit-message-generation.md) after the diff; with `--json`, it adds `commit` to the result, which is otherwise left out.
 
 The exit code is 0 on success, 1 when the refactoring is refused, and 2 on an error such as an unknown file.
 Each refusal has a code, listed in [refusal codes](../refusal-codes.md); see also [refusals and limitations](limitations.md).

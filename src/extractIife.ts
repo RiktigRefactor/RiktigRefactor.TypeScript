@@ -1,6 +1,6 @@
 import ts from "typescript";
-import { commitMessage, enclosingPhrase } from "./commitMessage.js";
-import { EditMap, locationOf, type TextEdit, toProtocolEdits } from "./edits.js";
+import { commitMessage, commitTrailer, enclosingPhrase } from "./commitMessage.js";
+import { EditMap, type TextEdit, toProtocolEdits } from "./edits.js";
 import {
     checkIdentifierBindsTo,
     type ExtractedFunctionWording,
@@ -69,7 +69,7 @@ export function extractIife(
     }
 
     const edits = plan.edits;
-    if (options.naive) return successResult(workspace, fileName, start, end, plan);
+    if (options.naive) return successResult(workspace, request, plan);
 
     const editMap = new EditMap(edits);
     const changedText = editMap.apply(fileName, text);
@@ -96,7 +96,7 @@ export function extractIife(
             return refuse(workspace, "binding-would-change", verificationProblem.conflict, site());
         return refuse(workspace, "internal-verification-failed", verificationProblem, site(), bugReportSuggestion);
     }
-    return successResult(workspace, fileName, start, end, plan);
+    return successResult(workspace, request, plan);
 }
 
 const arrowFunctionWording: ExtractedFunctionWording = {
@@ -105,15 +105,7 @@ const arrowFunctionWording: ExtractedFunctionWording = {
         `The selection uses \`${use}\`, which the arrow function would take from the enclosing function.`,
 };
 
-function successResult(
-    workspace: Workspace,
-    fileName: string,
-    start: number,
-    end: number,
-    plan: ExtractionPlan,
-): Result {
-    const location = locationOf(workspace, fileName, start, end);
-    const range = `${location.start.line}:${location.start.column}-${location.end.line}:${location.end.column}`;
+function successResult(workspace: Workspace, request: ExtractIifeRequest, plan: ExtractionPlan): Result {
     return {
         status: "success",
         workspaceRoot: workspace.root,
@@ -122,7 +114,7 @@ function successResult(
         commit: commitMessage(
             `Extract IIFE${enclosingPhrase("in", plan.selected)}`,
             "Extract IIFE",
-            `Refactor: extract-iife typescript ${location.file}:${range}`,
+            commitTrailer(workspace, "extract-iife", request),
         ),
     };
 }

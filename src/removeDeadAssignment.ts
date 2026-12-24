@@ -1,8 +1,8 @@
 import ts from "typescript";
-import { commitMessage, enclosingPhrase } from "./commitMessage.js";
+import { commitMessage, commitTrailer, enclosingPhrase } from "./commitMessage.js";
 import type { TextEdit } from "./edits.js";
 import { isStable } from "./expressionSupport.js";
-import { offsetOfCursor, refusingWith, trailerFor } from "./cursorSupport.js";
+import { offsetOfCursor, refusingWith } from "./cursorSupport.js";
 import { analyze, findReferences, movedRange, Refusal, successResult, verifyEdits } from "./methodSupport.js";
 import type { Position, Result } from "./protocol.js";
 import { enclosingRuntimeFunction, findDirectEval } from "./semantics.js";
@@ -129,7 +129,7 @@ export function removeDeadAssignment(workspace: Workspace, request: RemoveDeadAs
             commitMessage(
                 `Remove Dead Assignment \`${declaration.name.getText()}\`${enclosingPhrase("in", declaration)}`,
                 "Remove Dead Assignment",
-                trailerFor(workspace, "remove-dead-assignment", fileName, request.position),
+                commitTrailer(workspace, "remove-dead-assignment", request),
             ),
         );
     });

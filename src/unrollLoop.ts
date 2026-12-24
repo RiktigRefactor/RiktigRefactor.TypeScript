@@ -1,8 +1,8 @@
 import ts from "typescript";
-import { commitMessage, enclosingPhrase } from "./commitMessage.js";
+import { commitMessage, commitTrailer, enclosingPhrase } from "./commitMessage.js";
 import type { TextEdit } from "./edits.js";
 import { lineIndentation, newlineOf } from "./expressionSupport.js";
-import { enclosingNode, offsetOfCursor, refusingWith, trailerFor } from "./cursorSupport.js";
+import { enclosingNode, offsetOfCursor, refusingWith } from "./cursorSupport.js";
 import { analyze, Refusal, successResult, verifyEdits } from "./methodSupport.js";
 import type { Position, Result } from "./protocol.js";
 import { isAssignmentTarget, isRuntimeFunction } from "./semantics.js";
@@ -128,7 +128,7 @@ export function unrollLoop(workspace: Workspace, request: UnrollLoopRequest): Re
             commitMessage(
                 `Unroll Loop${enclosingPhrase("in", loop)}`,
                 "Unroll Loop",
-                trailerFor(workspace, "unroll-loop", fileName, request.position),
+                commitTrailer(workspace, "unroll-loop", request),
             ),
         );
     });

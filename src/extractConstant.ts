@@ -1,6 +1,6 @@
 import ts from "typescript";
 import { isUsedByEmittedCode } from "./emittedNames.js";
-import { commitMessage } from "./commitMessage.js";
+import { commitMessage, commitTrailer } from "./commitMessage.js";
 import type { TextEdit } from "./edits.js";
 import {
     expressionSpanning,
@@ -100,7 +100,7 @@ export function extractConstant(workspace: Workspace, request: ExtractConstantRe
             commitMessage(
                 `Extract Constant \`${request.newName}\``,
                 "Extract Constant",
-                `Refactor: extract-constant typescript ${workspace.relativePath(fileName)}:${request.start.line}:${request.start.column}`,
+                commitTrailer(workspace, "extract-constant", request),
             ),
         );
     } catch (error) {

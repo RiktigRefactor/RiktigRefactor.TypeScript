@@ -1,6 +1,6 @@
 import ts from "typescript";
-import { commitMessage, enclosingPhrase, qualifiedName } from "./commitMessage.js";
-import { locationOf, type NewPositionOrigin, type PositionMap, type TextEdit, toProtocolEdits } from "./edits.js";
+import { commitMessage, commitTrailer, enclosingPhrase, qualifiedName } from "./commitMessage.js";
+import { type NewPositionOrigin, type PositionMap, type TextEdit, toProtocolEdits } from "./edits.js";
 import {
     checkIdentifierBindsTo,
     type ExtractedFunctionWording,
@@ -76,7 +76,7 @@ export function extractMethod(
             return refuse(workspace, error.code, error.message, site(error.node), error.suggestion);
         throw error;
     }
-    if (naive) return successResult(workspace, fileName, start, end, request.newName, plan);
+    if (naive) return successResult(workspace, request, plan);
 
     const changedWorkspace = workspace.withChangedFiles(new Map([[fileName, plan.changedText]]));
     const changedProgram = changedWorkspace.createLanguageService().getProgram()!;
@@ -105,19 +105,10 @@ export function extractMethod(
             return refuse(workspace, "binding-would-change", verificationProblem.conflict, site());
         return refuse(workspace, "internal-verification-failed", verificationProblem, site(), bugReportSuggestion);
     }
-    return successResult(workspace, fileName, start, end, request.newName, plan);
+    return successResult(workspace, request, plan);
 }
 
-function successResult(
-    workspace: Workspace,
-    fileName: string,
-    start: number,
-    end: number,
-    newName: string,
-    plan: MethodPlan,
-): Result {
-    const location = locationOf(workspace, fileName, start, end);
-    const range = `${location.start.line}:${location.start.column}-${location.end.line}:${location.end.column}`;
+function successResult(workspace: Workspace, request: ExtractMethodRequest, plan: MethodPlan): Result {
     return {
         status: "success",
         workspaceRoot: workspace.root,
@@ -126,7 +117,7 @@ function successResult(
         commit: commitMessage(
             `Extract Method \`${plan.newFunctionName}\`${enclosingPhrase("from", plan.selected)}`,
             "Extract Method",
-            `Refactor: extract-method typescript ${location.file}:${range} ${newName}`,
+            commitTrailer(workspace, "extract-method", request),
         ),
     };
 }

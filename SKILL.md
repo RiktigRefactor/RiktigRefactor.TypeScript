@@ -93,6 +93,7 @@ The options are `newName` for `--new-name` and so on, in `options`, with `"exper
 ## Results
 
 By default the command prints a diff and writes nothing; `--apply` writes the files, and `--json` prints the result as JSON.
+`--commit-message` also prints a commit message for the change, or with `--json` adds it to the result as `commit`.
 The exit code is 0 on success, 1 on a refusal, and 2 on an error.
 
 A success can have warnings, on stderr or in `warnings`; tell the user about them.
@@ -116,4 +117,5 @@ Report an issue when the output changed behavior or did not compile, the tool cr
 
 ## Commits
 
-Commit refactorings separately from behavior changes, with the message in the result's `commit`.
+Commit refactorings separately from behavior changes, with the message in the result's `commit`: `subject`, `body` and `trailer`, separated by blank lines.
+An MCP result always has `commit`; on the command line, give `--commit-message`.

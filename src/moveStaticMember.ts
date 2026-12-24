@@ -1,5 +1,5 @@
 import ts from "typescript";
-import { commitMessage, qualifiedName } from "./commitMessage.js";
+import { commitMessage, commitTrailer, qualifiedName } from "./commitMessage.js";
 import { offsetOf, type TextEdit } from "./edits.js";
 import { isConstantLiteral, runsNoCode } from "./inertCode.js";
 import { isUsableBeforeItsModuleRan } from "./moduleGraph.js";
@@ -11,7 +11,6 @@ import {
     insertionInto,
     movedRange,
     reindent,
-    cursorTrailer,
     findReferences,
     findRelatedMemberNamed,
     memberNameText,
@@ -167,7 +166,7 @@ export function moveStaticMember(
             commitMessage(
                 `Move \`${qualifiedName(member)}\` -> \`${qualifiedName(target)}.${memberName}\``,
                 "Move Static Member",
-                `${cursorTrailer(workspace, "move-static-member", fileName, offset)} -> ${request.target}`,
+                commitTrailer(workspace, "move-static-member", request),
                 { files: new Set(edits.map((edit) => edit.fileName)).size, references: references.length },
             ),
             visibleOutsideWarnings(workspace, analysis.program, [member], "it in another class").concat(callerWarnings),

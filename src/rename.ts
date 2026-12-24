@@ -1,5 +1,5 @@
 import ts from "typescript";
-import { commitMessage, definitionOf, qualifiedName } from "./commitMessage.js";
+import { commitMessage, commitTrailer, definitionOf, qualifiedName } from "./commitMessage.js";
 import { EditMap, locationOf, offsetOf, type TextEdit, toProtocolEdits } from "./edits.js";
 import { isUsedByEmittedCode } from "./emittedNames.js";
 import { canBeUsedInOtherFiles, checkHasNoPlatformVariant, checkUsesAreVisible, findRefusal } from "./methodSupport.js";
@@ -350,7 +350,7 @@ export function rename(workspace: Workspace, request: RenameRequest): Result {
         commit: commitMessage(
             `Rename \`${qualifiedName(definition)}\` -> \`${qualifiedName(definition, newName)}\``,
             "Rename",
-            `Refactor: rename typescript ${workspace.relativePath(fileName)}:${position.line}:${position.column} ${oldName} -> ${newName}`,
+            commitTrailer(workspace, "rename", { ...request, position }),
             { files: fileCount, references: edits.length },
         ),
     };

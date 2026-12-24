@@ -1,8 +1,8 @@
 import ts from "typescript";
-import { commitMessage, qualifiedName } from "./commitMessage.js";
+import { commitMessage, commitTrailer, qualifiedName } from "./commitMessage.js";
 import type { TextEdit } from "./edits.js";
 import { isReservedOrInvalidName, newlineOf } from "./expressionSupport.js";
-import { offsetOfCursor, refusingWith, trailerFor } from "./cursorSupport.js";
+import { offsetOfCursor, refusingWith } from "./cursorSupport.js";
 import { analyze, findReferences, movedRange, reindent, Refusal, successResult, verifyEdits } from "./methodSupport.js";
 import type { Position, Result } from "./protocol.js";
 import { findDirectEval } from "./semantics.js";
@@ -118,7 +118,7 @@ export function moveToModuleLevel(workspace: Workspace, request: MoveToModuleLev
             commitMessage(
                 `Move \`${qualifiedName(declaration)}\` to Module Level`,
                 "Move to Module Level",
-                trailerFor(workspace, "move-to-module-level", fileName, request.position),
+                commitTrailer(workspace, "move-to-module-level", request),
             ),
         );
     });

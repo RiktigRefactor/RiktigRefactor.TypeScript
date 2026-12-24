@@ -1,6 +1,6 @@
 import ts from "typescript";
 import { isUsedByEmittedCode } from "./emittedNames.js";
-import { commitMessage, enclosingPhrase } from "./commitMessage.js";
+import { commitMessage, commitTrailer, enclosingPhrase } from "./commitMessage.js";
 import type { TextEdit } from "./edits.js";
 import {
     expressionSpanning,
@@ -89,7 +89,7 @@ export function extractVariable(workspace: Workspace, request: ExtractVariableRe
             commitMessage(
                 `Extract Variable \`${request.newName}\`${enclosingPhrase("in", selection)}`,
                 "Extract Variable",
-                `Refactor: extract-variable typescript ${workspace.relativePath(fileName)}:${request.start.line}:${request.start.column}`,
+                commitTrailer(workspace, "extract-variable", request),
             ),
         );
     } catch (error) {

@@ -1,5 +1,5 @@
 import ts from "typescript";
-import { EditMap, locationOf, positionOf, type TextEdit, toProtocolEdits } from "./edits.js";
+import { EditMap, positionOf, type TextEdit, toProtocolEdits } from "./edits.js";
 import { findMockOf, findNameInManualMock, findNameInMocks } from "./moduleMocks.js";
 import { findUseAsTypeWithOptionalMember } from "./structuralReaders.js";
 import { findUnresolvedImport } from "./moduleGraph.js";
@@ -466,11 +466,6 @@ export function successResult(
         warnings,
         commit,
     };
-}
-
-export function cursorTrailer(workspace: Workspace, refactoring: string, fileName: string, offset: number): string {
-    const position = locationOf(workspace, fileName, offset, offset).start;
-    return `Refactor: ${refactoring} typescript ${workspace.relativePath(fileName)}:${position.line}:${position.column}`;
 }
 
 export { bugReportSuggestion };

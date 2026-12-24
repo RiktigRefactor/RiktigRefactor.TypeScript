@@ -12,6 +12,7 @@ import { extractObjectFromArguments } from "../src/extractObjectFromArguments.js
 import { extractVariable } from "../src/extractVariable.js";
 import { inlineFunction } from "../src/inlineFunction.js";
 import { inlineVariable } from "../src/inlineVariable.js";
+import { rename as renameInLibrary } from "../src/index.js";
 import { introduceGuardClause } from "../src/introduceGuardClause.js";
 import { makeMethodStatic } from "../src/makeMethodStatic.js";
 import { moveStaticMember } from "../src/moveStaticMember.js";
@@ -20,7 +21,9 @@ import { moveToModuleLevel } from "../src/moveToModuleLevel.js";
 import type { CommitMessage, Position, Result } from "../src/protocol.js";
 import { removeDeadAssignment } from "../src/removeDeadAssignment.js";
 import { removeUnusedImport } from "../src/removeUnusedImport.js";
+import { currentToolEnvironment } from "../src/reportIssue.js";
 import { rename } from "../src/rename.js";
+import { runRequest } from "../src/request.js";
 import { replaceDuplicateFunction } from "../src/replaceDuplicateFunction.js";
 import { replaceParameterWithValue } from "../src/replaceParameterWithValue.js";
 import { returnFromEachBranch } from "../src/returnFromEachBranch.js";
@@ -75,14 +78,127 @@ function renameTo(newName: string, sources: string | Record<string, string>) {
     return rename(workspace, { file, position, newName });
 }
 
+const toolTrailer = `Refactor-Tool: riktig-ts ${currentToolEnvironment().version}`;
+
+/** The `Refactor:` line of the result's trailer. */
+function refactorLineOf(result: Result): string {
+    const [refactorLine, ...rest] = commitOf(result).trailer.split("\n");
+    assert.deepEqual(rest, [toolTrailer]);
+    return refactorLine;
+}
+
 test("Rename: the message", () => {
     const result = renameTo("total", "export class Order { /*|*/totl() { return 1; } }\nnew Order().totl();");
 
     assert.deepEqual(commitOf(result), {
         subject: ". r Rename `Order.totl` -> `Order.total`",
         body: "Behavior-preserving Rename across 1 file (2 references).",
-        trailer: "Refactor: rename typescript main.ts:1:22 totl -> total",
+        trailer: `Refactor: rename typescript main.ts:1:22 {"newName":"total"}\n${toolTrailer}`,
     });
+});
+
+test("Trailer: a range, and no options", () => {
+    const { workspace, file, start, end } = select("export const x = /*[*/1 + 2/*]*/;");
+
+    const result = extractIife(workspace, { file, start, end });
+
+    assert.equal(refactorLineOf(result), "Refactor: extract-iife typescript main.ts:1:18-1:23");
+});
+
+test("Trailer: a cursor, and no options", () => {
+    const { workspace, file, position } = select("function total() { return 1; }\nexport const x = /*|*/total();");
+
+    const result = inlineFunction(workspace, { file, position });
+
+    assert.equal(refactorLineOf(result), "Refactor: inline-function typescript main.ts:2:18");
+});
+
+test("Trailer: several options are sorted, with an allow option", () => {
+    const { workspace, file, position } = select("export const /*|*/totl = 1;");
+
+    const result = rename(workspace, {
+        newName: "total",
+        file,
+        position,
+        allowDynamicAccess: true,
+    });
+
+    assert.equal(
+        refactorLineOf(result),
+        'Refactor: rename typescript main.ts:1:14 {"allowDynamicAccess":true,"newName":"total"}',
+    );
+});
+
+test("Trailer: a non-ASCII name, and characters that JSON does not require to escape", () => {
+    const result = renameTo("été", "export const /*|*/summer = 1;");
+
+    assert.equal(refactorLineOf(result), 'Refactor: rename typescript main.ts:1:14 {"newName":"été"}');
+});
+
+test("Trailer: a range with an option", () => {
+    const result = extractConstantNamed("NAME", 'export const greeting = () => /*[*/"Ada"/*]*/;');
+
+    assert.equal(refactorLineOf(result), 'Refactor: extract-constant typescript main.ts:1:31-1:36 {"newName":"NAME"}');
+});
+
+test("Trailer: the experimental opt-in is not an option in it", () => {
+    const { workspace, file, position } = select("export const /*|*/totl = 1;");
+
+    const result = renameInLibrary(workspace, { file, position, newName: "total", experimental: true });
+
+    assert.equal(refactorLineOf(result), 'Refactor: rename typescript main.ts:1:14 {"newName":"total"}');
+});
+
+test("Trailer: an option given as false stays in", () => {
+    const { workspace, file, position } = select("export const /*|*/totl = 1;");
+
+    const result = rename(workspace, { file, position, newName: "total", allowDynamicAccess: false });
+
+    assert.equal(
+        refactorLineOf(result),
+        'Refactor: rename typescript main.ts:1:14 {"allowDynamicAccess":false,"newName":"total"}',
+    );
+});
+
+/** The `Refactor:` line for a request that keeps `total` and replaces `sum`, its duplicate in `main.ts`. */
+function replaceDuplicateLine(keep: (directory: string) => object): string {
+    const directory = fs.mkdtempSync(path.join(os.tmpdir(), "riktig-ts-trailer-"));
+    const tsconfig = path.join(directory, "tsconfig.json");
+    fs.writeFileSync(tsconfig, JSON.stringify({ files: ["main.ts"] }));
+    fs.writeFileSync(
+        path.join(directory, "main.ts"),
+        "function total() { return 1; }\nfunction sum() { return 1; }\nexport const x = sum() + total();\n",
+    );
+
+    const { result } = runRequest({
+        refactoring: "replace-duplicate-method",
+        workspace: tsconfig,
+        location: { file: "main.ts", selectionPattern: "function (sum)" },
+        options: { keep: keep(directory), experimental: true },
+    });
+
+    return refactorLineOf(result);
+}
+
+test("Trailer: a further location is as the request gave it, not as it was resolved", () => {
+    const line = replaceDuplicateLine(() => ({ selectionPattern: "function (total)" }));
+
+    assert.equal(
+        line,
+        'Refactor: replace-duplicate-method typescript main.ts:2:10 {"keep":{"selectionPattern":"function (total)"}}',
+    );
+});
+
+test("Trailer: a file in an option is relative to the workspace root, also when given absolutely", () => {
+    const line = replaceDuplicateLine((directory) => ({
+        file: path.join(directory, "main.ts"),
+        selectionPattern: "function (total)",
+    }));
+
+    assert.equal(
+        line,
+        'Refactor: replace-duplicate-method typescript main.ts:2:10 {"keep":{"file":"main.ts","selectionPattern":"function (total)"}}',
+    );
 });
 
 test("Rename: a cursor on a use in another file names the definition", () => {

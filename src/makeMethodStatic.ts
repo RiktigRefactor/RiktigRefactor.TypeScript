@@ -1,9 +1,8 @@
 import ts from "typescript";
-import { commitMessage, qualifiedName } from "./commitMessage.js";
+import { commitMessage, commitTrailer, qualifiedName } from "./commitMessage.js";
 import { offsetOf, type TextEdit } from "./edits.js";
 import {
     analyze,
-    cursorTrailer,
     findReferences,
     findRelatedMemberNamed,
     lowerCamelCase,
@@ -166,7 +165,7 @@ export function makeMethodStatic(
             commitMessage(
                 `Make Static \`${qualifiedName(method)}\``,
                 "Make Method Static",
-                cursorTrailer(workspace, "make-method-static", fileName, offset),
+                commitTrailer(workspace, "make-method-static", request),
                 { files: new Set(edits.map((edit) => edit.fileName)).size, references: calls.length },
             ),
             visibleOutsideWarnings(
