@@ -2,7 +2,7 @@ import ts from "typescript";
 import { commitMessage, definitionOf, qualifiedName } from "./commitMessage.js";
 import { EditMap, locationOf, offsetOf, type TextEdit, toProtocolEdits } from "./edits.js";
 import { isUsedByEmittedCode } from "./emittedNames.js";
-import { canBeUsedInOtherFiles, checkUsesAreVisible, findRefusal } from "./methodSupport.js";
+import { canBeUsedInOtherFiles, checkHasNoPlatformVariant, checkUsesAreVisible, findRefusal } from "./methodSupport.js";
 import type { Position, RefusalCode, Result, Warning, WarningCode } from "./protocol.js";
 import { refuse, type RefusalSite } from "./results.js";
 import {
@@ -14,6 +14,7 @@ import {
     siteOf,
 } from "./semantics.js";
 import { findNameInManualMock, findNameInMocks } from "./moduleMocks.js";
+import { findMergeWithSameName, findPossibleOverride, findTestForNewName } from "./runtimeCollisions.js";
 import { findUseAsTypeWithOptionalMember, renamedMember } from "./structuralReaders.js";
 import { forEachDescendant, identifierAt, isReservedWord, isValidIdentifierText } from "./syntax.js";
 import { collectBoundOccurrences, describeDiagnostic, findBindingChanges, findNewDiagnostics } from "./verification.js";
@@ -66,15 +67,20 @@ export function rename(workspace: Workspace, request: RenameRequest): Result {
     if (!renameInfo.canRename)
         return refuse(workspace, "not-renameable", renameInfo.localizedErrorMessage, identifierSite);
 
-    const locations = service.findRenameLocations(fileName, identifierSite.start, false, false, {
+    const found = service.findRenameLocations(fileName, identifierSite.start, false, false, {
         providePrefixAndSuffixTextForRename: true,
     });
-    if (!locations || locations.length === 0) {
+    // The service gives a place in `typeof import()` twice when the file also has an `import()` of the module.
+    const placeOf = (location: ts.RenameLocation) => `${location.fileName}#${location.textSpan.start}`;
+    const locations = [...new Map(found?.map((location) => [placeOf(location), location])).values()];
+    if (locations.length === 0) {
         return refuse(workspace, "no-symbol", `Found no references to \`${oldName}\`.`, identifierSite);
     }
     const renamed = renamedDeclaration(checker, symbol);
     if (renamed.some((declaration) => canBeUsedInOtherFiles(checker, declaration))) {
         const refusal = findRefusal(workspace, () => {
+            for (const { fileName } of renamed.map((declaration) => declaration.getSourceFile()))
+                checkHasNoPlatformVariant(workspace, fileName);
             checkUsesAreVisible({ service, program, checker }, workspace, [oldName]);
         });
         if (refusal) return refusal;
@@ -103,6 +109,27 @@ export function rename(workspace: Workspace, request: RenameRequest): Result {
             workspace,
             "runtime-protocol-name",
             `The runtime or a library may look up the member \`${runtimeProtocolNames.has(oldName) ? oldName : newName}\` by name, so renaming it could change behavior.`,
+            identifierSite,
+        );
+    }
+    // `await import()` calls an exported `then`.
+    if (!isMember && isExported(symbol) && (oldName === "then" || newName === "then")) {
+        return refuse(
+            workspace,
+            "runtime-protocol-name",
+            "The runtime calls the export `then` of a module that `import()` loads.",
+            identifierSite,
+        );
+    }
+    const nameOfJsx = [oldName, newName].find((name) => namesThatJsxTakes.has(name));
+    const isUsedNearJsx = locations.some(
+        ({ fileName }) => program.getSourceFile(fileName)!.languageVariant === ts.LanguageVariant.JSX,
+    );
+    if (isMember && nameOfJsx && isUsedNearJsx) {
+        return refuse(
+            workspace,
+            "runtime-protocol-name",
+            `JSX gives the attribute \`${nameOfJsx}\` a meaning of its own, so a component might not get it.`,
             identifierSite,
         );
     }
@@ -155,9 +182,31 @@ export function rename(workspace: Workspace, request: RenameRequest): Result {
         }
     }
 
+    if (isMember) {
+        const member = { oldName, newName, isRenamed };
+        const override = findPossibleOverride(program, workspace, member);
+        if (override) {
+            return refuse(
+                workspace,
+                "dynamic-dispatch",
+                `The base of this class is not known, as in a mixin or without types, so its member could override the one named \`${oldName}\` or \`${newName}\`, or the reverse.`,
+                override,
+            );
+        }
+        const merge = findMergeWithSameName(program, workspace, member);
+        if (merge) {
+            return refuse(
+                workspace,
+                "structurally-related-type",
+                `This object with the renamed member is copied into one with something else that has the name \`${oldName}\` or \`${newName}\`, so the rename could change which value the result has.`,
+                merge,
+            );
+        }
+    }
+
     function findUsesByName() {
         const uses: { code: RefusalCode & WarningCode; message: string; site: RefusalSite }[] = [];
-        const evalCall = findDirectEval(program, workspace, new Set(locations!.map((location) => location.fileName)));
+        const evalCall = findDirectEval(program, workspace, new Set(locations.map((location) => location.fileName)));
         if (evalCall) {
             uses.push({
                 code: "dynamic-access-possible",
@@ -176,6 +225,24 @@ export function rename(workspace: Workspace, request: RenameRequest): Result {
             }
         }
         if (isMember) {
+            const decorated = renamed.find(
+                (declaration) => ts.canHaveDecorators(declaration) && ts.getDecorators(declaration)?.length,
+            );
+            if (decorated) {
+                uses.push({
+                    code: "string-names-symbol",
+                    message: `A decorator gets the name of the member it is on, \`${oldName}\`, as text.`,
+                    site: siteOf(decorated.getSourceFile(), decorated.name!),
+                });
+            }
+            const test = findTestForNewName(program, workspace, { oldName, newName, isRenamed });
+            if (test) {
+                uses.push({
+                    code: "string-names-symbol",
+                    message: `This looks for a member named \`${newName}\`, which an object with the renamed member would start to have.`,
+                    site: test,
+                });
+            }
             const strings = findStringsNamingMember(program, workspace, checker, oldName, renamedSpans, isRenamed);
             for (const site of strings) {
                 uses.push({
@@ -339,6 +406,9 @@ function isExported(symbol: ts.Symbol): boolean {
             (ts.getCombinedModifierFlags(declaration) & ts.ModifierFlags.Export) !== 0,
     );
 }
+
+/** A component does not get `key`, and in older versions of React `ref`; `children` can come from between the tags. */
+const namesThatJsxTakes = new Set(["key", "ref", "children"]);
 
 const duplicateDeclarationCodes = new Set([2300, 2393, 2440, 2451, 2567, 2718]);
 

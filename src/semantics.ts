@@ -418,7 +418,7 @@ export function findStringsNamingMember(
 }
 
 /** A call of a function of the language that takes an object and the name of a member. */
-function isReflectiveCall({ expression }: ts.CallExpression): boolean {
+export function isReflectiveCall({ expression }: ts.CallExpression): boolean {
     if (!ts.isPropertyAccessExpression(expression)) return false;
     const { name } = expression;
     if (ts.isIdentifier(expression.expression) && expression.expression.text === "Reflect") return true;

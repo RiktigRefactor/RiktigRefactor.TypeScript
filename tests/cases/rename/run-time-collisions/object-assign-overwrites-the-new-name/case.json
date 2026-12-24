@@ -1,0 +1,10 @@
+{
+  "options": {
+    "newName": "width"
+  },
+  "refuse": "structurally-related-type",
+  "naiveShouldFail": true,
+  "spec": [
+    "ECMAScript §20.1.2.1 Object.assign"
+  ]
+}

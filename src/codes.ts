@@ -53,7 +53,7 @@ export const refusals = {
     },
     "runtime-protocol-name": {
         summary:
-            "Rename: the member's old or new name is one the runtime or common libraries look up by spelling (such as `toString`, `then`, `next`, or `toJSON`). Make Method Static, Convert to Instance Method, Move Static Member: the member's name is one of these. Rename of another symbol, Extract Constant, Extract Variable: the new name is one the module system or the compiler's emitted code uses. Extract Method: the new name is such a name, starts with `__`, or is one the module system or the compiler's emitted code uses (such as `exports`, `Object`, or the JSX factory in a JSX file); or the selection assigns a variable named `__proto__` and another one, which would be returned in an object literal.",
+            "Rename: the member's old or new name is one the runtime or common libraries look up by spelling (such as `toString`, `then`, `next`, or `toJSON`), is `key`, `ref` or `children` near JSX, or an export is or becomes `then`. Make Method Static, Convert to Instance Method, Move Static Member: the member's name is one of these. Rename of another symbol, Extract Constant, Extract Variable: the new name is one the module system or the compiler's emitted code uses. Extract Method: the new name is such a name, starts with `__`, or is one the module system or the compiler's emitted code uses (such as `exports`, `Object`, or the JSX factory in a JSX file); or the selection assigns a variable named `__proto__` and another one, which would be returned in an object literal.",
         why: "Code outside what the compiler sees calls or reads these by spelling, so a change of name or of where the member is changes what runs.",
         nextSteps: ["Choose another name.", "Leave this member as it is."],
     },
@@ -68,7 +68,7 @@ export const refusals = {
     },
     "string-names-symbol": {
         summary:
-            "Rename, Make Method Static, Move Static Member, and for a mock every refactoring that changes something other files can use: a string equal to the member's old name is used where property names reach the runtime as text (the left side of `in`, a bracket access, a string literal type), or a computed key's type includes the old name; the string is passed to a function together with an object that has the member, as in `mock.method(order, \"total\")`; or a mock of a module has a key with the old or new name.",
+            "Rename, Make Method Static, Move Static Member, and for a mock every refactoring that changes something other files can use: a string equal to the member's old name is used where property names reach the runtime as text (the left side of `in`, a bracket access, a string literal type), or a computed key's type includes the old name; the string is passed to a function together with an object that has the member, as in `mock.method(order, \"total\")`; a string with the new name is looked for with `in` or `Object.hasOwn`; the member has a decorator; or a mock of a module has a key with the old or new name.",
         why: "The string would keep the old name, and the code that uses it would no longer find the member.",
         nextSteps: [
             "Replace the string with a use the compiler can follow, such as dot access, then retry.",
@@ -77,7 +77,7 @@ export const refusals = {
     },
     "structurally-related-type": {
         summary:
-            "Rename, Move Static Member, Convert to Instance Method: an object (also a module's namespace, or a class) that gets or loses the member is used as another type with an optional member of the old or new name, or as one that code reads by that name through an index signature, such as `Record<string, number>`; its readers would lose or gain the value without a compile error.",
+            "Rename, Move Static Member, Convert to Instance Method: an object (also a module's namespace, or a class) that gets or loses the member is used as another type with an optional member of the old or new name, or as one that code reads by that name through an index signature, such as `Record<string, number>`; its readers would lose or gain the value without a compile error. Rename: the object is copied into one with something else of the old or new name, as in `{ ...defaults, ...order }`.",
         why: "An optional property may be absent without an error, so its readers would silently get another value.",
         nextSteps: [
             "Give the two types' members different names first.",
@@ -203,7 +203,7 @@ export const refusals = {
     },
     "dynamic-dispatch": {
         summary:
-            "Make Method Static: a related class or interface, or any interface or object type, has a member with the method's name, or the method is abstract, overrides another, or is called through `super`.",
+            "Make Method Static: a related class or interface, or any interface or object type, has a member with the method's name, or the method is abstract, overrides another, or is called through `super`. Rename: a class whose base is not known, as in a mixin or for a package without types, has a member with the old or new name.",
         why: "A call could reach another method than this one, and a static call always reaches this one.",
         nextSteps: ["Rename the other members first if they are unrelated.", "Leave the method as it is."],
     },
@@ -519,6 +519,12 @@ export const refusals = {
             "Make the import resolve: install the packages, generate the missing file, or correct the path.",
             "For JavaScript, set `allowJs` in the tsconfig, or write a declaration file for it.",
         ],
+    },
+    "target-is-frozen": {
+        summary:
+            "Move Static Member: the target class is passed to `Object.freeze`, `Object.seal` or `Object.preventExtensions`, and the member is a field.",
+        why: "Assigning the field would throw after the move.",
+        nextSteps: ["Move the field to another class."],
     },
     "module-is-mocked": {
         summary:

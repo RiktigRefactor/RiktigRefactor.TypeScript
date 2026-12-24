@@ -127,6 +127,17 @@ export function checkUsesAreVisible({ program }: Analysis, workspace: Workspace,
     }
 }
 
+/** With `moduleSuffixes`, `button.ios.ts` stands in for `button.ts` in another build. Finds such a variant of the file. */
+function findPlatformVariant(workspace: Workspace, fileName: string): string | undefined {
+    const suffixes = (workspace.compilerOptions.moduleSuffixes ?? []).filter((suffix) => suffix !== "");
+    if (suffixes.length === 0) return undefined;
+    const [, path, extension] = /^(.*?)(\.[^./]+)$/.exec(fileName)!;
+    const base = path.slice(0, path.length - (suffixes.find((suffix) => path.endsWith(suffix))?.length ?? 0));
+    return ["", ...suffixes]
+        .map((suffix) => base + suffix + extension)
+        .find((other) => other !== fileName && workspace.fileExists(other));
+}
+
 /** True for a member, an export, and a global of a script; false for what is local to a function or a module. */
 export function canBeUsedInOtherFiles(checker: ts.TypeChecker, declaration: ts.Declaration): boolean {
     if (ts.isClassElement(declaration) || ts.isTypeElement(declaration) || ts.isObjectLiteralElement(declaration))
@@ -147,10 +158,20 @@ export function canBeUsedInOtherFiles(checker: ts.TypeChecker, declaration: ts.D
     });
 }
 
+export function checkHasNoPlatformVariant(workspace: Workspace, fileName: string) {
+    const variant = findPlatformVariant(workspace, fileName);
+    if (!variant) return;
+    throw new Refusal(
+        "not-renameable",
+        `${workspace.relativePath(variant)} stands in for ${workspace.relativePath(fileName)} in another build (\`moduleSuffixes\`), and would not change with it.`,
+    );
+}
+
 function checkUsesInOtherFiles(analysis: Analysis, workspace: Workspace, declaration: ts.Declaration, name: ts.Node) {
     const names = ts.isIdentifier(name) ? [name.text] : [];
     checkUsesAreVisible(analysis, workspace, names);
     const { fileName } = declaration.getSourceFile();
+    checkHasNoPlatformVariant(workspace, fileName);
     const mocked =
         findNameInMocks(analysis.program, workspace, names) ??
         findNameInManualMock(analysis.program, workspace, fileName, names);

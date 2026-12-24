@@ -1,0 +1,21 @@
+{
+  "compilerOptions": {
+    "target": "es2022",
+    "module": "nodenext",
+    "moduleResolution": "nodenext",
+    "lib": [
+      "es2023"
+    ],
+    "strict": true,
+    "types": [],
+    "rootDir": ".",
+    "outDir": "dist",
+    "skipLibCheck": true,
+    "jsx": "react-jsx",
+    "jsxImportSource": "#react"
+  },
+  "exclude": [
+    "dist",
+    "node_modules"
+  ]
+}

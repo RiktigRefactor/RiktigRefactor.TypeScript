@@ -1,0 +1,10 @@
+{
+  "options": {
+    "newName": "start"
+  },
+  "refuse": "dynamic-dispatch",
+  "naiveShouldFail": true,
+  "spec": [
+    "ECMAScript §15.7 Class Definitions"
+  ]
+}

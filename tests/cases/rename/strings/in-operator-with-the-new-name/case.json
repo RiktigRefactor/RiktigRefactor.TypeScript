@@ -1,0 +1,10 @@
+{
+  "options": {
+    "newName": "meow"
+  },
+  "refuse": "string-names-symbol",
+  "naiveShouldFail": true,
+  "spec": [
+    "ECMAScript §13.10 Relational Operators"
+  ]
+}

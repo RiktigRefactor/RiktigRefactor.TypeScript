@@ -1,0 +1,10 @@
+{
+  "options": {
+    "newName": "then"
+  },
+  "refuse": "runtime-protocol-name",
+  "naiveShouldFail": true,
+  "spec": [
+    "ECMAScript §27.2.1.3.2 Promise Resolve Functions"
+  ]
+}

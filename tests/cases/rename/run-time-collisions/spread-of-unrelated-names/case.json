@@ -1,0 +1,8 @@
+{
+  "options": {
+    "newName": "width"
+  },
+  "spec": [
+    "ECMAScript §13.2.5 Object Initializer"
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "options": {
+    "newName": "draw"
+  },
+  "refuse": "dynamic-dispatch",
+  "naiveShouldFail": true,
+  "links": {
+    "node_modules/untyped-view": "packages/untyped-view"
+  },
+  "spec": [
+    "ECMAScript §15.7 Class Definitions"
+  ]
+}

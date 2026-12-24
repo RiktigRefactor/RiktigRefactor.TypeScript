@@ -281,6 +281,13 @@ function checkMember(
         },
         member,
     );
+    if (ts.isPropertyDeclaration(member) && isMadeReadOnly(analysis, workspace, target)) {
+        throw new Refusal(
+            "target-is-frozen",
+            "The target class is passed to `Object.freeze` or a similar function, so assigning the moved field could throw.",
+            target.name,
+        );
+    }
     const files = new Set([member.getSourceFile().fileName, target.getSourceFile().fileName]);
     if (findDirectEval(analysis.program, workspace, files)) {
         throw new Refusal("direct-eval", "A file calls eval directly, which can see names as text.");
@@ -342,6 +349,28 @@ function checkMember(
             "The target class has static initialization that isn't a literal; the moved member's position among it could matter.",
             target.name,
         );
+    }
+}
+
+/** True when the class object is an argument of `Object.freeze`, `Object.seal` or `Object.preventExtensions`. */
+function isMadeReadOnly({ program, checker }: Analysis, workspace: Workspace, target: ts.ClassDeclaration): boolean {
+    const symbol = checker.getSymbolAtLocation(target.name!)!;
+    return [...workspace.files.keys()].some((fileName) => {
+        let found = false;
+        const visit = (node: ts.Node) => {
+            if (ts.isCallExpression(node) && ts.isPropertyAccessExpression(node.expression)) {
+                const isFreezing = ["freeze", "seal", "preventExtensions"].includes(node.expression.name.text);
+                if (isFreezing && node.arguments.some(isTarget)) found = true;
+            }
+            if (!found) ts.forEachChild(node, visit);
+        };
+        const sourceFile = program.getSourceFile(fileName);
+        if (sourceFile) visit(sourceFile);
+        return found;
+    });
+
+    function isTarget(argument: ts.Expression): boolean {
+        return ts.isIdentifier(argument) && nameResolvesTo(checker, argument, argument.text, symbol);
     }
 }
 

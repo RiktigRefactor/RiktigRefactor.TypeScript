@@ -1,0 +1,10 @@
+{
+  "options": {
+    "target": "store.ts#Store"
+  },
+  "refuse": "target-is-frozen",
+  "naiveShouldFail": true,
+  "spec": [
+    "ECMAScript §20.1.2.6 Object.freeze"
+  ]
+}

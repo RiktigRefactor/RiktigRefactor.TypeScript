@@ -1,0 +1,10 @@
+{
+  "options": {
+    "newName": "sound"
+  },
+  "refuse": "string-names-symbol",
+  "naiveShouldFail": true,
+  "spec": [
+    "ECMAScript §28.1.5 Reflect.get"
+  ]
+}

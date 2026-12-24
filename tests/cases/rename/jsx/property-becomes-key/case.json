@@ -1,0 +1,10 @@
+{
+  "options": {
+    "newName": "key"
+  },
+  "refuse": "runtime-protocol-name",
+  "naiveShouldFail": true,
+  "spec": [
+    "TypeScript feature: JSX"
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "options": {
+    "newName": "meow"
+  },
+  "refuse": "string-names-symbol",
+  "naiveShouldFail": true,
+  "spec": [
+    "ECMAScript §20.1.2.14 Object.hasOwn"
+  ]
+}

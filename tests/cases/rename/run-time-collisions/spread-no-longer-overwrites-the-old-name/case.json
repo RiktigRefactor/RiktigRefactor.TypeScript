@@ -1,0 +1,10 @@
+{
+  "options": {
+    "newName": "width"
+  },
+  "refuse": "structurally-related-type",
+  "naiveShouldFail": true,
+  "spec": [
+    "ECMAScript §13.2.5 Object Initializer"
+  ]
+}

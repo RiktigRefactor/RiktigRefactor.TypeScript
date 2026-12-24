@@ -1,0 +1,10 @@
+{
+  "options": {
+    "newName": "address"
+  },
+  "refuse": "string-names-symbol",
+  "naiveShouldFail": true,
+  "spec": [
+    "TypeScript feature: decorators"
+  ]
+}

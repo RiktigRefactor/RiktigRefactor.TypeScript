@@ -1,0 +1,14 @@
+{
+  "options": {
+    "newName": "caption"
+  },
+  "refuse": "not-renameable",
+  "naiveShouldFail": true,
+  "nodeArguments": [
+    "--import",
+    "./hook.mjs"
+  ],
+  "spec": [
+    "TypeScript feature: moduleSuffixes"
+  ]
+}
