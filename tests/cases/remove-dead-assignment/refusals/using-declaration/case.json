@@ -1,0 +1,7 @@
+{
+  "refuse": "value-has-effects",
+  "spec": [
+    "TypeScript feature: using declarations"
+  ],
+  "notes": "Removing the declaration would remove the disposal."
+}

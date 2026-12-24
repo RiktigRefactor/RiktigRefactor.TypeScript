@@ -1,0 +1,7 @@
+{
+  "refuse": "not-a-branch-assignment",
+  "spec": [
+    "TypeScript feature: using declarations"
+  ],
+  "notes": "The return would move into a block that disposes a resource."
+}
