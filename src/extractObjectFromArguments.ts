@@ -5,6 +5,7 @@ import { lineIndentation, newlineOf, isReservedOrInvalidName } from "./expressio
 import { hasComment, isImportOrExportName, offsetOfCursor, refusingWith, trailerFor } from "./cursorSupport.js";
 import { analyze, findReferences, Refusal, successResult, verifyEdits } from "./methodSupport.js";
 import type { Position, Result } from "./protocol.js";
+import { isThisParameter, parametersWithArguments } from "./semantics.js";
 import { forEachDescendant, identifierAt } from "./syntax.js";
 import type { Workspace } from "./workspace.js";
 
@@ -52,7 +53,10 @@ export function extractObjectFromArguments(workspace: Workspace, request: Extrac
         const grouped = func.parameters.filter((_, index) => indices.includes(index));
         if (new Set(indices).size !== indices.length)
             throw new Refusal("not-a-parameter", "A parameter is named twice.", func.name);
+        if (grouped.some(isThisParameter))
+            throw new Refusal("not-a-parameter", "A `this` parameter has no argument.", func.name);
         const first = Math.min(...indices);
+        const firstArgument = parametersWithArguments(func).indexOf(func.parameters[first]);
         const last = Math.max(...indices);
         if (last - first + 1 !== grouped.length) {
             throw new Refusal(
@@ -136,7 +140,7 @@ export function extractObjectFromArguments(workspace: Workspace, request: Extrac
             if (call.arguments.some(ts.isSpreadElement))
                 throw new Refusal("argument-not-same-literal", "A call spreads its arguments.", call);
             const callFile = call.getSourceFile();
-            const args = grouped.map((_, position) => call.arguments[first + position]);
+            const args = grouped.map((_, position) => call.arguments[firstArgument + position]);
             const present = args.filter((argument) => argument !== undefined) as ts.Expression[];
             if (present.length === 0) {
                 throw new Refusal(
@@ -150,9 +154,6 @@ export function extractObjectFromArguments(workspace: Workspace, request: Extrac
                 if (args[position] === undefined && !(parameter.questionToken || parameter.initializer)) {
                     throw new Refusal("not-a-parameter", "A call leaves out a required argument.", call);
                 }
-            }
-            if (call.arguments.length > first + grouped.length) {
-                // later arguments stay after the object
             }
             const pieces = present.map((argument, position) => {
                 const key = names[position];

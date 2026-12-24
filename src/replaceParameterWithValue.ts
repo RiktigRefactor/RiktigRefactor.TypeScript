@@ -6,6 +6,7 @@ import { hasComment, isImportOrExportName, offsetOfCursor, refusingWith, trailer
 import { analyze, findReferences, Refusal, successResult, verifyEdits } from "./methodSupport.js";
 import type { Position, Result } from "./protocol.js";
 import { identifierAt, forEachDescendant } from "./syntax.js";
+import { isThisParameter, parametersWithArguments } from "./semantics.js";
 import type { Workspace } from "./workspace.js";
 
 export interface ReplaceParameterWithValueRequest {
@@ -36,7 +37,9 @@ export function replaceParameterWithValue(workspace: Workspace, request: Replace
         const functionSymbol = analysis.checker.getSymbolAtLocation(func.name)!;
         if ((functionSymbol.declarations ?? []).length !== 1)
             throw notParameter("The function has overloads or merged declarations.", func.name);
+        if (isThisParameter(parameter)) throw notParameter("A `this` parameter has no argument.", parameter);
         const index = func.parameters.indexOf(parameter);
+        const argumentIndex = parametersWithArguments(func).indexOf(parameter);
         let usesArguments = false;
         forEachDescendant(func.body, (node) => {
             if (ts.isIdentifier(node) && node.text === "arguments") usesArguments = true;
@@ -71,7 +74,7 @@ export function replaceParameterWithValue(workspace: Workspace, request: Replace
             }
             if (call.arguments.some(ts.isSpreadElement))
                 throw new Refusal("argument-not-same-literal", "A call spreads its arguments.", call);
-            const argument = call.arguments[index];
+            const argument = call.arguments[argumentIndex];
             if (!argument) throw new Refusal("argument-not-same-literal", "A call leaves out the argument.", call);
             if (!isImmutableLiteral(argument))
                 throw new Refusal(
@@ -83,7 +86,7 @@ export function replaceParameterWithValue(workspace: Workspace, request: Replace
                 throw new Refusal("argument-not-same-literal", "The calls do not all pass the same literal.", argument);
             value ??= argument;
             const callFile = argument.getSourceFile();
-            edits.push(removeListItem(callFile, call.arguments, index));
+            edits.push(removeListItem(callFile, call.arguments, argumentIndex));
         }
         edits.push(removeListItem(sourceFile, func.parameters, index));
 

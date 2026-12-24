@@ -1,0 +1,7 @@
+{
+  "refuse": "not-a-parameter",
+  "spec": [
+    "TypeScript feature: `this` parameters"
+  ],
+  "notes": "A `this` parameter has no argument to replace."
+}

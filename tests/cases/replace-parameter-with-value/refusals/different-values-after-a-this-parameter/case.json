@@ -1,0 +1,7 @@
+{
+  "refuse": "argument-not-same-literal",
+  "spec": [
+    "TypeScript feature: `this` parameters"
+  ],
+  "notes": "The calls pass the same second argument, which is not the one for `prefix`."
+}

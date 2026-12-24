@@ -155,6 +155,16 @@ export function implementedTypes(checker: ts.TypeChecker, type: ts.Type): ts.Typ
     return result;
 }
 
+/** A `this` parameter only declares a type; no call passes an argument for it. */
+export function isThisParameter(parameter: ts.ParameterDeclaration): boolean {
+    return ts.isIdentifier(parameter.name) && parameter.name.text === "this";
+}
+
+/** The parameters in the order of a call's arguments. */
+export function parametersWithArguments(func: ts.SignatureDeclaration): ts.ParameterDeclaration[] {
+    return func.parameters.filter((parameter) => !isThisParameter(parameter));
+}
+
 const runtimeFunctionKinds = new Set([
     ts.SyntaxKind.FunctionDeclaration,
     ts.SyntaxKind.FunctionExpression,

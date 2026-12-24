@@ -1,0 +1,6 @@
+{
+  "spec": [
+    "TypeScript feature: `this` parameters"
+  ],
+  "notes": "`this` is a parameter in the declaration only, so the arguments are counted without it."
+}
