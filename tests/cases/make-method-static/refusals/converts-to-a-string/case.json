@@ -1,0 +1,7 @@
+{
+  "refuse": "runtime-protocol-name",
+  "spec": [
+    "ECMAScript §7.1.1 ToPrimitive ( input [ , preferredType ] )"
+  ],
+  "notes": "The runtime calls `toString` to convert the object."
+}

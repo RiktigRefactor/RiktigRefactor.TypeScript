@@ -1,0 +1,7 @@
+{
+  "refuse": "receiver-may-be-null",
+  "spec": [
+    "ECMAScript §13.3.6 Function Calls"
+  ],
+  "notes": "`describe` is taken through a key that is not written as a name."
+}

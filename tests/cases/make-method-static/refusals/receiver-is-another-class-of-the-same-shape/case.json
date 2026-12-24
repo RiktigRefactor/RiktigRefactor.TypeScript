@@ -1,0 +1,7 @@
+{
+  "refuse": "receiver-may-be-null",
+  "spec": [
+    "TypeScript feature: structural typing"
+  ],
+  "notes": "The call runs the method of `Fake`."
+}

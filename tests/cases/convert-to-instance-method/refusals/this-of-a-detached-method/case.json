@@ -1,0 +1,10 @@
+{
+  "options": {
+    "receiver": "order"
+  },
+  "refuse": "receiver-may-be-null",
+  "spec": [
+    "ECMAScript §13.3.6 Function Calls"
+  ],
+  "notes": "`describe` runs without a receiver, and `total` does not read it."
+}

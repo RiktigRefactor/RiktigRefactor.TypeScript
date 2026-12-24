@@ -1,0 +1,10 @@
+{
+  "options": {
+    "receiver": "order"
+  },
+  "refuse": "receiver-may-be-null",
+  "spec": [
+    "TypeScript feature: structural typing"
+  ],
+  "notes": "The object is a `Box`, which does not get the method."
+}

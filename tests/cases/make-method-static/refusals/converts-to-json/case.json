@@ -1,0 +1,7 @@
+{
+  "refuse": "runtime-protocol-name",
+  "spec": [
+    "ECMAScript §25.5.2 JSON.stringify ( value [ , replacer [ , space ] ] )"
+  ],
+  "notes": "`JSON.stringify` calls `toJSON`."
+}

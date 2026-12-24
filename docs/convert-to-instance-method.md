@@ -9,7 +9,10 @@ It refuses when:
 - the class is generic, or the function is generic;
 - something named like the function is declared or accessed as a member anywhere in the workspace, which the new method might clash or be confused with;
 - the function is used other than by a plain call, such as passed as a value, or a call spreads its arguments;
-- a call's receiver can't be proved non-null (`this`, a `new` expression, a literal, or a `const` holding one), since a null receiver fails at a different point after the change;
+- a call's receiver can't be proved to be an instance of the class or a subclass: `this`, a `new` expression, or a `const` holding one.
+  A null receiver fails at a different point after the change, and an object of another class with the same shape has other methods.
+  Not proof: `this` in a method that is also used without calling it on an object, and `new` of a class with a constructor that returns a value, a decorator, or a base class that is not known;
+- the name is one the runtime or a library looks up on objects, such as `toString`, `toJSON` or `then` (`runtime-protocol-name`);
 - the file calls `eval` directly;
 - a comment on the receiver parameter, the function, or inside a call's receiver and first arguments would be deleted.
 

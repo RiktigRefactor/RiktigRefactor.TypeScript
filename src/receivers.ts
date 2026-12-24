@@ -1,0 +1,163 @@
+import ts from "typescript";
+import { type Analysis, findReferences, memberNameText, Refusal } from "./methodSupport.js";
+import { bindsOwnArgumentsAndSuper, findDynamicMemberAccess, isClassFieldInitializerBoundary } from "./semantics.js";
+import { forEachDescendant } from "./syntax.js";
+import type { Workspace } from "./workspace.js";
+
+/**
+ * Refuses unless the expression surely gives an instance of the class or of a subclass: an object creation, `this`,
+ * or a `const` that holds one of those. Its type is not proof: another class can have the same shape,
+ * and annotations are not enforced at run time.
+ */
+export function checkIsInstanceOf(
+    analysis: Analysis,
+    workspace: Workspace,
+    receiver: ts.Expression,
+    expected: ts.ClassDeclaration,
+) {
+    const created = createdClass(analysis, workspace, receiver, 0);
+    if (created && classAndBases(analysis, created)?.includes(expected)) return;
+    throw new Refusal(
+        "receiver-may-be-null",
+        `This call's receiver can't be proved to be an instance of \`${expected.name!.text}\`: it could be null, or another object of the same shape.`,
+        receiver,
+    );
+}
+
+function createdClass(
+    analysis: Analysis,
+    workspace: Workspace,
+    expression: ts.Expression,
+    depth: number,
+): ts.ClassDeclaration | undefined {
+    while (ts.isParenthesizedExpression(expression)) expression = expression.expression;
+    if (depth > 5) return undefined;
+    if (expression.kind === ts.SyntaxKind.ThisKeyword) return classOfThis(analysis, workspace, expression);
+    if (ts.isNewExpression(expression)) {
+        const created = classNamedBy(analysis.checker, expression.expression);
+        const constructed = created && classAndBases(analysis, created);
+        return constructed?.every(givesItsOwnInstance) ? created : undefined;
+    }
+    if (!ts.isIdentifier(expression)) return undefined;
+    const declaration = analysis.checker.getSymbolAtLocation(expression)?.valueDeclaration;
+    const isConstWithValue =
+        declaration &&
+        ts.isVariableDeclaration(declaration) &&
+        ts.isIdentifier(declaration.name) &&
+        declaration.initializer &&
+        ts.getCombinedNodeFlags(declaration) & ts.NodeFlags.Const;
+    return isConstWithValue ? createdClass(analysis, workspace, declaration.initializer, depth + 1) : undefined;
+}
+
+/** A constructor can return another object than the one it was called for. A decorator can replace the class. */
+function givesItsOwnInstance(classDeclaration: ts.ClassDeclaration): boolean {
+    if (ts.getDecorators(classDeclaration)?.length) return false;
+    return !classDeclaration.members.some((member) => ts.isConstructorDeclaration(member) && returnsAValue(member));
+}
+
+function returnsAValue(constructor: ts.ConstructorDeclaration): boolean {
+    let found = false;
+    const visit = (node: ts.Node) => {
+        if (ts.isFunctionLike(node)) return;
+        if (ts.isReturnStatement(node) && node.expression) found = true;
+        ts.forEachChild(node, visit);
+    };
+    if (constructor.body) ts.forEachChild(constructor.body, visit);
+    return found;
+}
+
+/** The class and the classes it extends, or undefined when one of them is not known. */
+function classAndBases(analysis: Analysis, classDeclaration: ts.ClassDeclaration) {
+    const result: ts.ClassDeclaration[] = [];
+    for (let current: ts.ClassDeclaration | undefined = classDeclaration; current;) {
+        if (result.includes(current)) return undefined;
+        result.push(current);
+        const base: ts.Expression | undefined = baseExpression(current);
+        if (!base || isFromStandardLibrary(analysis, base)) return result;
+        current = classNamedBy(analysis.checker, base);
+        if (!current) return undefined;
+    }
+    return undefined;
+}
+
+function baseExpression(classLike: ts.ClassLikeDeclaration): ts.Expression | undefined {
+    const clause = classLike.heritageClauses?.find((clause) => clause.token === ts.SyntaxKind.ExtendsKeyword);
+    return clause?.types[0]?.expression;
+}
+
+function classNamedBy(checker: ts.TypeChecker, name: ts.Expression): ts.ClassDeclaration | undefined {
+    if (!ts.isIdentifier(name)) return undefined;
+    let symbol = checker.getSymbolAtLocation(name);
+    if (symbol && symbol.flags & ts.SymbolFlags.Alias) symbol = checker.getAliasedSymbol(symbol);
+    const declaration = symbol?.valueDeclaration;
+    return declaration && ts.isClassDeclaration(declaration) ? declaration : undefined;
+}
+
+function isFromStandardLibrary({ program, checker }: Analysis, name: ts.Expression): boolean {
+    const declarations = checker.getSymbolAtLocation(name)?.declarations ?? [];
+    return (
+        declarations.length > 0 &&
+        declarations.every((declaration) => program.isSourceFileDefaultLibrary(declaration.getSourceFile()))
+    );
+}
+
+/** The class whose instance `this` is, or undefined where `this` could be anything else. */
+function classOfThis(analysis: Analysis, workspace: Workspace, use: ts.Node): ts.ClassDeclaration | undefined {
+    for (let child = use; child.parent; child = child.parent) {
+        const container = child.parent;
+        const isMemberCode = bindsOwnArgumentsAndSuper(container) || isClassFieldInitializerBoundary(container);
+        if (!isMemberCode) continue;
+        if (ts.isDecorator(child) || ts.isComputedPropertyName(child)) return undefined;
+        if (!ts.isClassElement(container) || !ts.isClassDeclaration(container.parent)) return undefined;
+        if (ts.isClassStaticBlockDeclaration(container)) return undefined;
+        if (ts.getCombinedModifierFlags(container) & ts.ModifierFlags.Static) return undefined;
+        const isDetached = ts.isMethodDeclaration(container) && !isOnlyCalledOnObjects(analysis, workspace, container);
+        return isDetached ? undefined : container.parent;
+    }
+    return undefined;
+}
+
+/** True when every use of the method is a call `object.method()`, so its `this` is an object that has the method. */
+function isOnlyCalledOnObjects(analysis: Analysis, workspace: Workspace, method: ts.MethodDeclaration): boolean {
+    const name = memberNameText(method.name);
+    if (name === undefined) return false;
+    const isCalledOnObject = (reference: ts.Node) => {
+        const access = reference.parent;
+        return (
+            ts.isPropertyAccessExpression(access) &&
+            access.name === reference &&
+            ts.isCallExpression(access.parent) &&
+            access.parent.expression === access
+        );
+    };
+    return (
+        findReferences(analysis, workspace, method).every(isCalledOnObject) &&
+        !findDynamicMemberAccess(analysis.program, workspace, analysis.checker, [name]) &&
+        !isTakenByKey(analysis, workspace, name)
+    );
+}
+
+/** True when a bracket access with a key that is not a number may take the member from an object that has it. */
+function isTakenByKey(analysis: Analysis, workspace: Workspace, name: string): boolean {
+    const { checker } = analysis;
+    for (const fileName of workspace.files.keys()) {
+        const sourceFile = analysis.program.getSourceFile(fileName);
+        if (!sourceFile) continue;
+        let found = false;
+        forEachDescendant(sourceFile, (node) => {
+            if (found || !ts.isElementAccessExpression(node)) return;
+            const key = checker.getTypeAtLocation(node.argumentExpression);
+            const keys = key.isUnion() ? key.types : [key];
+            const mayBeName = keys.some(
+                (part) => !(part.flags & (ts.TypeFlags.NumberLike | ts.TypeFlags.ESSymbolLike)) && !isOtherText(part),
+            );
+            if (mayBeName && checker.getTypeAtLocation(node.expression).getProperty(name)) found = true;
+        });
+        if (found) return true;
+    }
+    return false;
+
+    function isOtherText(type: ts.Type): boolean {
+        return type.isStringLiteral() && type.value !== name;
+    }
+}

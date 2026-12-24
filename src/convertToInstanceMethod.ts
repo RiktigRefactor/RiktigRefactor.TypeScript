@@ -3,17 +3,10 @@ import { commitMessage, qualifiedName } from "./commitMessage.js";
 import type { TextEdit } from "./edits.js";
 import { lineIndentation, newlineOf } from "./expressionSupport.js";
 import { hasComment, offsetOfCursor, refusingWith, trailerFor } from "./cursorSupport.js";
-import {
-    analyze,
-    findReferences,
-    isProvablyNonNull,
-    movedRange,
-    Refusal,
-    successResult,
-    verifyEdits,
-} from "./methodSupport.js";
+import { analyze, findReferences, movedRange, Refusal, successResult, verifyEdits } from "./methodSupport.js";
 import type { Position, Result } from "./protocol.js";
-import { isAssignmentTarget, findDirectEval } from "./semantics.js";
+import { checkIsInstanceOf } from "./receivers.js";
+import { isAssignmentTarget, findDirectEval, runtimeProtocolNames } from "./semantics.js";
 import { forEachDescendant, identifierAt } from "./syntax.js";
 import type { Workspace } from "./workspace.js";
 
@@ -81,6 +74,13 @@ export function convertToInstanceMethod(workspace: Workspace, request: ConvertTo
             throw new Refusal("generic-class", "The class has type parameters.", classDeclaration.name);
         if (func.typeParameters) throw notConvertible("A generic function is not converted.", func.name);
         const methodName = func.name.text;
+        if (runtimeProtocolNames.has(methodName)) {
+            throw new Refusal(
+                "runtime-protocol-name",
+                `The runtime or a library may call \`${methodName}\` on an object by name.`,
+                func.name,
+            );
+        }
         checkNameIsFree(analysis.program, workspace, methodName, func.name);
         if (findDirectEval(analysis.program, workspace, new Set([fileName]))) {
             throw new Refusal("direct-eval", "The file calls eval directly, which can see names as text.");
@@ -163,14 +163,7 @@ export function convertToInstanceMethod(workspace: Workspace, request: ConvertTo
             }
             if (reference.getSourceFile() !== sourceFile)
                 throw new Refusal("method-used-as-value", "The function is used in another file.", reference);
-            if (!isProvablyNonNull(analysis.checker, receiverArgument)) {
-                throw new Refusal(
-                    "receiver-may-be-null",
-                    "This call's receiver can't be proved non-null; a null receiver would fail at a different point after the change.",
-                    receiverArgument,
-                );
-            }
-            callReceivers.push(receiverArgument);
+            checkIsInstanceOf(analysis, workspace, receiverArgument, classDeclaration);
             const needsParentheses = !(
                 ts.isIdentifier(receiverArgument) ||
                 receiverArgument.kind === ts.SyntaxKind.ThisKeyword ||

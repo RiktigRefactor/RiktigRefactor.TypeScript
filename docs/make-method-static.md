@@ -3,9 +3,12 @@
 Make Method Static turns an instance method into a static method of its class: the receiver becomes the first parameter (named after the class in camelCase, or `--receiver-name`), `this` in the method (including in arrow functions) becomes that parameter, and every call `recv.total(3)` becomes `Order.total(recv, 3)`.
 It refuses when:
 
-- a related class or interface (a base, a subclass, or any interface or object type) has a member with the method's name, or the method is abstract, overrides another, or is called through `super`;
+- a related class or interface (a base, a subclass, or any interface or object type) has a member with the method's name, also a class with an unknown base, such as one that a mixin returns, or the method is abstract, overrides another, or is called through `super`;
 - the method is used other than by a plain call: a method reference, an optional call, a bracket access, or through `any`, `unknown`, or the class's `prototype`;
-- a call's receiver can't be proved non-null (`this`, a `new` expression, a literal, or a `const` holding one), since a null receiver fails at a different point after the change;
+- a call's receiver can't be proved to be an instance of the class or a subclass: `this`, a `new` expression, or a `const` holding one.
+  A null receiver fails at a different point after the change, and an object of another class with the same shape has other methods.
+  Not proof: `this` in a method that is also used without calling it on an object, and `new` of a class with a constructor that returns a value, a decorator, or a base class that is not known;
+- the name is one the runtime or a library looks up on objects, such as `toString`, `toJSON` or `then` (`runtime-protocol-name`);
 - the body uses `super`, `this` as a type, or `arguments`;
 - the class is generic, or the method has decorators or overload signatures;
 - the class name doesn't name the class at a call site;

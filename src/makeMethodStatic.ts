@@ -6,7 +6,6 @@ import {
     cursorTrailer,
     findReferences,
     findRelatedMemberNamed,
-    isProvablyNonNull,
     lowerCamelCase,
     memberNameText,
     nameResolvesTo,
@@ -17,7 +16,13 @@ import {
     verifyEdits,
 } from "./methodSupport.js";
 import type { Position, Result } from "./protocol.js";
-import { bindsOwnArgumentsAndSuper, findDynamicMemberAccess, isSubtypeByHeritage } from "./semantics.js";
+import { checkIsInstanceOf } from "./receivers.js";
+import {
+    bindsOwnArgumentsAndSuper,
+    findDynamicMemberAccess,
+    isSubtypeByHeritage,
+    runtimeProtocolNames,
+} from "./semantics.js";
 import { forEachDescendant, isReservedWord, isValidIdentifierText } from "./syntax.js";
 import type { Workspace } from "./workspace.js";
 
@@ -88,13 +93,7 @@ export function makeMethodStatic(
         const calls = references.map((reference) => callThrough(reference, naive));
         if (!naive) {
             for (const call of calls) {
-                if (!isProvablyNonNull(analysis.checker, call.receiver)) {
-                    throw new Refusal(
-                        "receiver-may-be-null",
-                        "This call's receiver can't be proved non-null; a null receiver would fail at a different point after the change.",
-                        call.receiver,
-                    );
-                }
+                checkIsInstanceOf(analysis, workspace, call.receiver, classDeclaration);
                 if (
                     !nameResolvesTo(
                         analysis.checker,
@@ -226,6 +225,13 @@ function checkDeclaration(
             "dynamic-dispatch",
             `An interface or object type declares \`${methodName}\`; an instance assigned to it could stop providing the method without a compile error.`,
             structural,
+        );
+    }
+    if (runtimeProtocolNames.has(methodName)) {
+        throw new Refusal(
+            "runtime-protocol-name",
+            `The runtime or a library may call \`${methodName}\` on an object by name.`,
+            method.name,
         );
     }
     const dynamic = findDynamicMemberAccess(analysis.program, workspace, analysis.checker, [methodName]);

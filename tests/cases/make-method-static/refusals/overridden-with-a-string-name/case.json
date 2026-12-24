@@ -1,0 +1,7 @@
+{
+  "refuse": "dynamic-dispatch",
+  "spec": [
+    "ECMAScript §15.7 Class Definitions"
+  ],
+  "notes": "A computed name can be the method's name."
+}

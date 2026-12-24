@@ -104,39 +104,6 @@ function nodeStartingAt(sourceFile: ts.SourceFile, start: number, length: number
     return found;
 }
 
-/**
- * True when evaluating the expression can't give `null` or `undefined`: `this`, an object creation, a literal,
- * or a `const` initialized with one of those. Type annotations are not proof; they aren't enforced at run time.
- */
-export function isProvablyNonNull(checker: ts.TypeChecker, expression: ts.Expression, depth = 0): boolean {
-    while (ts.isParenthesizedExpression(expression)) expression = expression.expression;
-    if (depth > 5) return false;
-    if (expression.kind === ts.SyntaxKind.ThisKeyword) return true;
-    if (
-        ts.isNewExpression(expression) ||
-        ts.isObjectLiteralExpression(expression) ||
-        ts.isArrayLiteralExpression(expression)
-    ) {
-        return true;
-    }
-    if (ts.isStringLiteralLike(expression) || ts.isNumericLiteral(expression)) return true;
-    if (ts.isIdentifier(expression)) {
-        const symbol = checker.getSymbolAtLocation(expression);
-        const declaration = symbol?.valueDeclaration;
-        if (!declaration) return false;
-        if (ts.isClassDeclaration(declaration) || ts.isFunctionDeclaration(declaration)) return true;
-        if (
-            ts.isVariableDeclaration(declaration) &&
-            ts.isIdentifier(declaration.name) &&
-            declaration.initializer &&
-            ts.getCombinedNodeFlags(declaration) & ts.NodeFlags.Const
-        ) {
-            return isProvablyNonNull(checker, declaration.initializer, depth + 1);
-        }
-    }
-    return false;
-}
-
 /** True when `name`, looked up at the location as a value, means the symbol (directly or through an import). */
 export function nameResolvesTo(checker: ts.TypeChecker, location: ts.Node, name: string, symbol: ts.Symbol): boolean {
     const found = checker
@@ -167,15 +134,36 @@ export function findRelatedMemberNamed(
         forEachDescendant(sourceFile, (node) => {
             if (found || node === classDeclaration) return;
             if (!(ts.isClassLike(node) || ts.isInterfaceDeclaration(node))) return;
-            const declaresName = node.members.some(
-                (member) => member.name !== undefined && memberNameText(member.name) === name,
+            const declaresName = (node.members as ts.NodeArray<ts.ClassElement | ts.TypeElement>).some(
+                (member) => member.name !== undefined && mayBeNamed(analysis.checker, member.name, name),
             );
-            if (declaresName && isRelated(analysis.checker.getTypeAtLocation(node), classType))
+            if (!declaresName) return;
+            if (
+                hasUnknownBase(analysis.checker, node) ||
+                isRelated(analysis.checker.getTypeAtLocation(node), classType)
+            )
                 found = node.name ?? node;
         });
         if (found) return found;
     }
     return undefined;
+}
+
+/** A class returned by a function, such as a mixin, can extend any class. */
+function hasUnknownBase(checker: ts.TypeChecker, node: ts.ClassLikeDeclaration | ts.InterfaceDeclaration): boolean {
+    if (ts.isInterfaceDeclaration(node)) return false;
+    const base = node.heritageClauses?.find((clause) => clause.token === ts.SyntaxKind.ExtendsKeyword)?.types[0];
+    if (!base) return false;
+    let symbol = checker.getSymbolAtLocation(base.expression);
+    if (symbol && symbol.flags & ts.SymbolFlags.Alias) symbol = checker.getAliasedSymbol(symbol);
+    return !symbol || !(symbol.flags & ts.SymbolFlags.Class);
+}
+
+function mayBeNamed(checker: ts.TypeChecker, memberName: ts.PropertyName, name: string): boolean {
+    if (!ts.isComputedPropertyName(memberName)) return memberNameText(memberName) === name;
+    const key = checker.getTypeAtLocation(memberName.expression);
+    if (key.isStringLiteral()) return key.value === name;
+    return !(key.flags & (ts.TypeFlags.ESSymbolLike | ts.TypeFlags.NumberLike));
 }
 
 export function memberNameText(name: ts.PropertyName | ts.BindingName): string | undefined {

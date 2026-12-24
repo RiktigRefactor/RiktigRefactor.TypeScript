@@ -1,0 +1,7 @@
+{
+  "refuse": "receiver-may-be-null",
+  "spec": [
+    "ECMAScript §10.2.2 [[Construct]] ( argumentsList, newTarget )"
+  ],
+  "notes": "`new Order()` gives an object with another `total`."
+}

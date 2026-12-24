@@ -1,0 +1,6 @@
+{
+  "spec": [
+    "ECMAScript §15.7 Class Definitions"
+  ],
+  "notes": "Every use of `describe` calls it on an object, so its `this` is an `Order`."
+}
