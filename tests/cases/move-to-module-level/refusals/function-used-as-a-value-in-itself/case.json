@@ -1,0 +1,7 @@
+{
+  "refuse": "method-used-as-value",
+  "spec": [
+    "ECMAScript §15.2 Function Definitions"
+  ],
+  "notes": "Each call of `run` creates another function object, so `seen` holds two."
+}

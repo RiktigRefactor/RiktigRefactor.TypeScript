@@ -32,6 +32,7 @@ It refuses when:
 
 - the cursor is not on the name of a function declaration with a body that is inside another statement of the module, or the function has overloads or is ambient (`not-a-nested-function`);
 - the function uses a variable, parameter, type parameter, local type, sibling function, or `super` declared in an enclosing scope (`captures-variable`);
+- the function is used other than by a plain call, such as returned or passed as a value: each run of the enclosing code creates another function object, and after the move there is only one (`method-used-as-value`);
 - the module already declares, imports or can see the same name (`conflicting-declaration`);
 - the file is not a module (`not-a-module`);
 - the file calls `eval` directly (`direct-eval`);

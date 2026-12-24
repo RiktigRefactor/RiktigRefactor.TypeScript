@@ -3,7 +3,7 @@ import { commitMessage, qualifiedName } from "./commitMessage.js";
 import type { TextEdit } from "./edits.js";
 import { isReservedOrInvalidName, newlineOf } from "./expressionSupport.js";
 import { offsetOfCursor, refusingWith, trailerFor } from "./cursorSupport.js";
-import { analyze, movedRange, reindent, Refusal, successResult, verifyEdits } from "./methodSupport.js";
+import { analyze, findReferences, movedRange, reindent, Refusal, successResult, verifyEdits } from "./methodSupport.js";
 import type { Position, Result } from "./protocol.js";
 import { findDirectEval } from "./semantics.js";
 import { forEachDescendant, identifierAt } from "./syntax.js";
@@ -64,6 +64,14 @@ export function moveToModuleLevel(workspace: Workspace, request: MoveToModuleLev
         checkCapturesNothing(analysis.checker, declaration);
         if (findDirectEval(analysis.program, workspace, new Set([fileName]))) {
             throw new Refusal("direct-eval", "The file calls eval directly, which can see names as text.", identifier);
+        }
+        for (const reference of findReferences(analysis, workspace, declaration)) {
+            if (isCallee(reference) || ts.isTypeQueryNode(reference.parent)) continue;
+            throw new Refusal(
+                "method-used-as-value",
+                "The function is used other than by a plain call. Each run of the enclosing code creates another function object, and after the move there would be only one.",
+                reference,
+            );
         }
         const nameTaken = analysis.checker
             .getSymbolsInScope(
@@ -160,6 +168,10 @@ function checkCapturesNothing(checker: ts.TypeChecker, declaration: ts.FunctionD
         if (node.kind === ts.SyntaxKind.SuperKeyword)
             throw new Refusal("captures-variable", "The function uses super.", node);
     });
+}
+
+function isCallee(reference: ts.Node): boolean {
+    return ts.isCallExpression(reference.parent) && reference.parent.expression === reference;
 }
 
 function isInside(node: ts.Node, container: ts.Node): boolean {
