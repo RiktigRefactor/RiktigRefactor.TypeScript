@@ -1,6 +1,7 @@
 import type { Workspace } from "./workspace.js";
+import { admitAllowOptionsReliedOn } from "./commitMessage.js";
 import { checkEmittedImports } from "./emittedImports.js";
-import { requiringOptIn } from "./experimental.js";
+import { requiringOptIn, type ExperimentalRequest } from "./experimental.js";
 import { reportLostComments } from "./lostComments.js";
 import { offsetOf } from "./edits.js";
 import type { Result } from "./protocol.js";
@@ -30,12 +31,18 @@ import { rename as renameRefactoring } from "./rename.js";
 function library<Request extends object, Options extends unknown[]>(
     refactoring: (workspace: Workspace, request: Request, ...options: Options) => Result,
 ) {
-    return requiringOptIn((workspace: Workspace, request: Request, ...options: Options) => {
-        const result = checkEditedFiles(workspace, refactoring(workspace, request, ...options));
+    return requiringOptIn((workspace: Workspace, requested: Request, ...options: Options) => {
+        const { commitMessage, ...request } = requested as Request & ExperimentalRequest;
         const [testOptions] = options as { naive?: boolean }[];
-        if (testOptions?.naive) return result;
-        const { newName } = request as { newName?: string };
-        return reportLostComments(workspace, checkEmittedImports(workspace, result, newName));
+        const run = (request: Request): Result => {
+            const result = checkEditedFiles(workspace, refactoring(workspace, request, ...options));
+            if (testOptions?.naive) return result;
+            const { newName } = request as { newName?: string };
+            return reportLostComments(workspace, checkEmittedImports(workspace, result, newName));
+        };
+        const result = run(request as Request);
+        if (commitMessage === false || testOptions?.naive) return result;
+        return admitAllowOptionsReliedOn(result, request as Request, run);
     });
 }
 

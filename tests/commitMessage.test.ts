@@ -3,6 +3,7 @@ import * as fs from "node:fs";
 import * as os from "node:os";
 import * as path from "node:path";
 import { test } from "node:test";
+import { admitAllowOptionsReliedOn, commitMessage } from "../src/commitMessage.js";
 import { convertToInstanceMethod } from "../src/convertToInstanceMethod.js";
 import { positionOf } from "../src/edits.js";
 import { extractConstant } from "../src/extractConstant.js";
@@ -12,7 +13,12 @@ import { extractObjectFromArguments } from "../src/extractObjectFromArguments.js
 import { extractVariable } from "../src/extractVariable.js";
 import { inlineFunction } from "../src/inlineFunction.js";
 import { inlineVariable } from "../src/inlineVariable.js";
-import { rename as renameInLibrary } from "../src/index.js";
+import {
+    extractConstant as extractConstantInLibrary,
+    moveStaticMember as moveStaticMemberInLibrary,
+    refactoringNames,
+    rename as renameInLibrary,
+} from "../src/index.js";
 import { introduceGuardClause } from "../src/introduceGuardClause.js";
 import { makeMethodStatic } from "../src/makeMethodStatic.js";
 import { moveStaticMember } from "../src/moveStaticMember.js";
@@ -22,6 +28,7 @@ import type { CommitMessage, Position, Result } from "../src/protocol.js";
 import { removeDeadAssignment } from "../src/removeDeadAssignment.js";
 import { removeUnusedImport } from "../src/removeUnusedImport.js";
 import { currentToolEnvironment } from "../src/reportIssue.js";
+import { refactorings } from "../src/refactorings.js";
 import { rename } from "../src/rename.js";
 import { runRequest } from "../src/request.js";
 import { replaceDuplicateFunction } from "../src/replaceDuplicateFunction.js";
@@ -509,4 +516,122 @@ test("Move to Module Level", () => {
     const result = moveToModuleLevel(workspace, { file, position });
 
     assert.equal(subjectOf(result), ". r Move `run.f` to Module Level");
+});
+
+/** An example of each `allow…` option: one where the result relies on it, and one where it changes nothing. */
+const allowOptionExamples: Record<string, { needed: () => Result; notNeeded: () => Result }> = {
+    allowCallerInfoChanges: {
+        needed: () => {
+            const { workspace, file, position } = select({
+                "main.ts": "export class Order { static /*|*/here() { return __filename; } }",
+                "pricing.ts": "export class Pricing {}",
+                "globals.d.ts": "declare const __filename: string;",
+            });
+            const request = { file, position, target: "pricing.ts#Pricing", experimental: true };
+            return moveStaticMemberInLibrary(workspace, { ...request, allowCallerInfoChanges: true });
+        },
+        notNeeded: () => {
+            const { workspace, file, start, end } = select('export const greeting = () => /*[*/"Ada"/*]*/;');
+            return extractConstantInLibrary(workspace, {
+                file,
+                start,
+                end,
+                newName: "NAME",
+                allowCallerInfoChanges: true,
+                experimental: true,
+            });
+        },
+    },
+    allowDynamicAccess: {
+        needed: () =>
+            renameWithDynamicAccess('export const box = { /*|*/totl: 1 };\nconsole.log((box as any)["totl"]);'),
+        notNeeded: () => renameWithDynamicAccess("export const /*|*/totl = 1;"),
+    },
+};
+
+function renameWithDynamicAccess(source: string): Result {
+    const { workspace, file, position } = select(source);
+    return renameInLibrary(workspace, {
+        file,
+        position,
+        newName: "total",
+        allowDynamicAccess: true,
+        experimental: true,
+    });
+}
+
+test("Every allow option of every refactoring has an example here", () => {
+    const allowOptions = refactoringNames
+        .flatMap((name) => refactorings[name].options.map((option) => option.name))
+        .filter((name) => name.startsWith("allow"));
+
+    assert.deepEqual([...new Set(allowOptions)].sort(), Object.keys(allowOptionExamples).sort());
+});
+
+for (const [option, { needed, notNeeded }] of Object.entries(allowOptionExamples)) {
+    test(`A result that relied on ${option} is \`! r\`, and says so`, () => {
+        const { subject, body } = commitOf(needed());
+
+        assert.match(subject, /^! r /);
+        assert.doesNotMatch(body, /Behavior-preserving/);
+        assert.equal(body.split("\n")[1], `Behavior may change: relied on ${option}.`);
+    });
+
+    test(`${option} that was given but not needed changes nothing`, () => {
+        const { subject, body } = commitOf(notNeeded());
+
+        assert.match(subject, /^\. r /);
+        assert.match(body, /^Behavior-preserving [^\n]*$/);
+    });
+}
+
+test("Relied on: the whole message", () => {
+    const result = allowOptionExamples.allowDynamicAccess.needed();
+
+    assert.deepEqual(commitOf(result), {
+        subject: "! r Rename `box.totl` -> `box.total`",
+        body: "Rename across 1 file (1 reference).\nBehavior may change: relied on allowDynamicAccess.",
+        trailer: `Refactor: rename typescript main.ts:1:22 {"allowDynamicAccess":true,"newName":"total"}\n${toolTrailer}`,
+    });
+});
+
+interface TwoOptions {
+    allowFirst?: boolean;
+    allowSecond?: boolean;
+}
+
+/** No refactoring has two `allow…` options yet, so this stands in for one that would. */
+function bodyWithTwoOptions(isAccepted: (request: TwoOptions) => boolean): string {
+    const run = (request: TwoOptions): Result => {
+        if (!isAccepted(request)) return { status: "refused", workspaceRoot: "/project", reasons: [] };
+        const commit = commitMessage("Fake", "Fake", "Refactor: fake");
+        return { status: "success", workspaceRoot: "/project", edits: [], warnings: [], commit };
+    };
+    const request = { allowFirst: true, allowSecond: true };
+    return commitOf(admitAllowOptionsReliedOn(run(request), request, run)).body;
+}
+
+test("Two allow options: only the one that was needed is named", () => {
+    const body = bodyWithTwoOptions(({ allowSecond }) => allowSecond === true);
+
+    assert.equal(body, "Fake.\nBehavior may change: relied on allowSecond.");
+});
+
+test("Two allow options: both needed", () => {
+    const body = bodyWithTwoOptions(({ allowFirst, allowSecond }) => allowFirst === true && allowSecond === true);
+
+    assert.equal(body, "Fake.\nBehavior may change: relied on allowFirst, allowSecond.");
+});
+
+test("Two allow options that cover for each other are both named", () => {
+    const body = bodyWithTwoOptions(({ allowFirst, allowSecond }) => allowFirst === true || allowSecond === true);
+
+    assert.equal(body, "Fake.\nBehavior may change: relied on allowFirst, allowSecond.");
+});
+
+test("Two allow options, neither needed", () => {
+    assert.equal(
+        bodyWithTwoOptions(() => true),
+        "Behavior-preserving Fake.",
+    );
 });

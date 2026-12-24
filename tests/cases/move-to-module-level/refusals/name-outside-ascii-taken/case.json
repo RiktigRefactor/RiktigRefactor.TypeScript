@@ -1,0 +1,8 @@
+{
+  "options": {},
+  "refuse": "conflicting-declaration",
+  "spec": [
+    "ECMAScript §12.7 Names and Keywords"
+  ],
+  "notes": "The new name is already declared, with the same letters outside ASCII."
+}

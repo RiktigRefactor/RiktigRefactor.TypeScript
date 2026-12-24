@@ -450,3 +450,26 @@ test("--apply leaves a file that is not UTF-8 as it is, and writes no other file
     assert.deepEqual(fs.readFileSync(latinFile), latin);
     assert.deepEqual(fs.readFileSync(orderFile), before);
 });
+
+test("--commit-message says that the result relied on an allow option", () => {
+    const project = createProject();
+    const source = 'export const box = { totl: 1 };\nconsole.log((box as any)["totl"]);\n';
+    fs.writeFileSync(path.join(project, "src", "order.ts"), source);
+    const workspace = path.join(project, "tsconfig.json");
+    const location = ["--file", "src/order.ts", "--at", "1:22"];
+
+    const result = run([
+        "rename",
+        "--experimental",
+        "--workspace",
+        workspace,
+        ...location,
+        "--new-name",
+        "total",
+        "--allow-dynamic-access",
+        "--commit-message",
+    ]);
+
+    assert.equal(result.exitCode, 0, result.err);
+    assert.match(result.out, /\n! r Rename[^\n]*\n\n[^\n]*\nBehavior may change: relied on allowDynamicAccess\.\n/);
+});

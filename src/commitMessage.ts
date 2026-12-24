@@ -1,5 +1,5 @@
 import ts from "typescript";
-import type { CommitMessage, Position } from "./protocol.js";
+import type { CommitMessage, Position, Result } from "./protocol.js";
 import { currentToolEnvironment } from "./reportIssue.js";
 import { isParenthesesOrTypeAssertion } from "./semantics.js";
 import { isValidIdentifierText } from "./syntax.js";
@@ -52,16 +52,64 @@ function replayable(value: unknown, fromRoot: (file: string) => string): unknown
     );
 }
 
-/** A commit message in Arlo's Commit Notation; a refactoring by a trusted tool is `. r`. */
+const provenPrefix = ". r ";
+const provenClaim = "Behavior-preserving ";
+
+/**
+ * A commit message in Arlo's Commit Notation; a refactoring by a trusted tool is `. r`.
+ * `admitAllowOptionsReliedOn` changes that for a result that relied on an `allow…` option.
+ */
 export function commitMessage(
     subject: string,
     refactoringName: string,
     trailer: string,
     count?: ChangeCount,
 ): CommitMessage {
-    let body = `Behavior-preserving ${refactoringName}`;
+    let body = `${provenClaim}${refactoringName}`;
     if (count) body += ` across ${plural(count.files, "file")} (${plural(count.references, "reference")})`;
-    return { subject: `. r ${subject}`, body: `${body}.`, trailer };
+    return { subject: `${provenPrefix}${subject}`, body: `${body}.`, trailer };
+}
+
+/**
+ * The result, with a commit message that says `! r` if the request's `allow…` options were needed for it.
+ * Finds that out by running the refactoring again without them, so that no refactoring has to report it,
+ * and a new `allow…` option is covered too. `run` must make the same checks as the run that gave `result`.
+ */
+export function admitAllowOptionsReliedOn<Request extends object>(
+    result: Result,
+    request: Request,
+    run: (request: Request) => Result,
+): Result {
+    if (result.status !== "success") return result;
+    const given = Object.entries(request)
+        .filter(([name, value]) => name.startsWith("allow") && value)
+        .map(([name]) => name)
+        .sort();
+
+    const makesTheSameEditsWithout = (options: readonly string[]) => {
+        const rest = Object.entries(request).filter(([name]) => !options.includes(name));
+        try {
+            const other = run(Object.fromEntries(rest) as Request);
+            return other.status === "success" && JSON.stringify(other.edits) === JSON.stringify(result.edits);
+        } catch {
+            // What can't be told counts as relied on.
+            return false;
+        }
+    };
+
+    let reliedOn = given.filter((option) => !makesTheSameEditsWithout([option]));
+    const notNeededAlone = given.filter((option) => !reliedOn.includes(option));
+    // Two options can each cover for the other.
+    if (notNeededAlone.length > 1 && !makesTheSameEditsWithout(notNeededAlone)) reliedOn = given;
+    if (reliedOn.length === 0) return result;
+
+    const { subject, body, trailer } = result.commit;
+    const commit = {
+        subject: `! r ${subject.slice(provenPrefix.length)}`,
+        body: `${body.slice(provenClaim.length)}\nBehavior may change: relied on ${reliedOn.join(", ")}.`,
+        trailer,
+    };
+    return { ...result, commit };
 }
 
 function plural(count: number, noun: string): string {

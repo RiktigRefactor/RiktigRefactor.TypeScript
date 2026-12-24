@@ -1,0 +1,9 @@
+{
+  "options": {
+    "newName": "größe"
+  },
+  "spec": [
+    "ECMAScript §12.7 Names and Keywords"
+  ],
+  "notes": "JavaScript does not normalize names, so the decomposed spelling is another name than the composed one."
+}
