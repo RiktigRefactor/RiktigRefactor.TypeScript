@@ -56,7 +56,7 @@ const usage = `Usage:
   riktig-ts move-static-member --workspace tsconfig.json --file src/foo.ts --at 12:5 --target src/pricing.ts#Pricing [--apply] [--json]
 
   riktig-ts extract-variable --workspace tsconfig.json --file src/foo.ts --from 12:19 --to 12:30 --new-name subtotal [--apply] [--json]
-  riktig-ts extract-constant --workspace tsconfig.json --file src/foo.ts --from 12:19 --to 12:30 --name TAX_RATE [--apply] [--json]
+  riktig-ts extract-constant --workspace tsconfig.json --file src/foo.ts --from 12:19 --to 12:30 --new-name TAX_RATE [--apply] [--json]
   riktig-ts inline-variable --workspace tsconfig.json --file src/foo.ts --at 12:11 [--apply] [--json]
   riktig-ts remove-unused-import --workspace tsconfig.json --file src/foo.ts --at 1:10 [--apply] [--json]
   riktig-ts introduce-guard-clause --workspace tsconfig.json --file src/foo.ts --at 12:5 [--apply] [--json]
@@ -85,7 +85,6 @@ interface OptionValues {
     from?: string;
     to?: string;
     "new-name"?: string;
-    name?: string;
     parameters?: string;
     "type-name"?: string;
     keep?: string;
@@ -126,7 +125,7 @@ const commands: Record<string, (workspace: Workspace, file: string, values: Opti
             file,
             start: parsePosition(values.from, "from"),
             end: parsePosition(values.to, "to"),
-            name: required(values.name, "name"),
+            newName: required(values["new-name"], "new-name"),
         }),
     "inline-variable": (workspace, file, values) =>
         inlineVariable(workspace, { file, position: parsePosition(values.at, "at") }),
@@ -230,7 +229,6 @@ export function main(
                 from: { type: "string" },
                 to: { type: "string" },
                 "new-name": { type: "string" },
-                name: { type: "string" },
                 parameters: { type: "string" },
                 "type-name": { type: "string" },
                 keep: { type: "string" },

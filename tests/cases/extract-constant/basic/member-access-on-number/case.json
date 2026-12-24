@@ -1,6 +1,6 @@
 {
   "options": {
-    "name": "TEN"
+    "newName": "TEN"
   },
   "spec": [
     "ECMAScript §13.3.2 Property Accessors"

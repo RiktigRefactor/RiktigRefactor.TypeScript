@@ -1,6 +1,6 @@
 {
   "options": {
-    "name": "GREETING"
+    "newName": "GREETING"
   },
   "spec": [
     "ECMAScript §16.2.1.6 Source Text Module Records",

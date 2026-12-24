@@ -1,6 +1,6 @@
 {
   "options": {
-    "name": "CIRCLE"
+    "newName": "CIRCLE"
   },
   "spec": [
     "TypeScript feature: narrowing by equality"

@@ -1,6 +1,6 @@
 {
   "options": {
-    "name": "Size"
+    "newName": "Size"
   },
   "refuse": "conflicting-declaration",
   "spec": [

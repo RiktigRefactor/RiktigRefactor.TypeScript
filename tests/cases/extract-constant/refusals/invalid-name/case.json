@@ -1,6 +1,6 @@
 {
   "options": {
-    "name": "not valid"
+    "newName": "not valid"
   },
   "refuse": "invalid-identifier",
   "spec": [

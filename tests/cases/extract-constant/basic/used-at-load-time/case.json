@@ -1,6 +1,6 @@
 {
   "options": {
-    "name": "START"
+    "newName": "START"
   },
   "spec": [
     "ECMAScript §16.2.1.5 Module Evaluation",

@@ -42,7 +42,7 @@ That check is the last line of defense for cases the earlier checks miss, such a
 ## Command
 
 ```shell
-riktig-ts extract-constant --workspace tsconfig.json --file src/clamp.ts --range 2:30-2:33 --name LIMIT
+riktig-ts extract-constant --workspace tsconfig.json --file src/clamp.ts --range 2:30-2:33 --new-name LIMIT
 ```
 
 See [the command line](command-line.md) for the options every command accepts.

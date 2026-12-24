@@ -1,6 +1,6 @@
 {
   "options": {
-    "name": "Math"
+    "newName": "Math"
   },
   "refuse": "conflicting-declaration",
   "spec": [

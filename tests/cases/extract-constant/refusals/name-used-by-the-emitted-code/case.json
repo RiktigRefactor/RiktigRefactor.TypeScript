@@ -1,6 +1,6 @@
 {
   "options": {
-    "name": "module"
+    "newName": "module"
   },
   "refuse": "runtime-protocol-name",
   "spec": [

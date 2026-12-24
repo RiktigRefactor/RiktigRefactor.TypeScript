@@ -1,6 +1,6 @@
 {
   "options": {
-    "name": "limit"
+    "newName": "limit"
   },
   "spec": [
     "ECMAScript §9.1 Environment Records"

@@ -19,7 +19,7 @@ Review the diff and run the tests after using one.
 | `make-method-static [--receiver-name NAME]` | cursor on the method | Makes a method static, taking its receiver as a parameter. |
 | `move-static-member --target FILE#CLASS` | cursor on the member | Moves a static member to another class and updates its references. |
 | `extract-variable --new-name NAME` | range on the expression | Assigns an expression to a new local just before its statement and uses the local in its place. |
-| `extract-constant --name NAME` | range on the literal | Moves a literal to a new module-level constant. |
+| `extract-constant --new-name NAME` | range on the literal | Moves a literal to a new module-level constant. |
 | `inline-variable` | cursor on the variable | Replaces the uses of a variable that is assigned once with its value. |
 | `remove-unused-import` | cursor on the imported name | Deletes an import that nothing uses. |
 | `introduce-guard-clause` | cursor on `if` | Un-nests an `if` by leaving early. |

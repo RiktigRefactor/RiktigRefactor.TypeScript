@@ -1,6 +1,6 @@
 {
   "options": {
-    "name": "KIND"
+    "newName": "KIND"
   },
   "spec": [
     "TypeScript feature: literal types and const widening"

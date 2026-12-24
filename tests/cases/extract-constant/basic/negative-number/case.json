@@ -1,6 +1,6 @@
 {
   "options": {
-    "name": "FLOOR"
+    "newName": "FLOOR"
   },
   "spec": [
     "ECMAScript §13.5.4 Unary - Operator"

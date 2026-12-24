@@ -1,6 +1,6 @@
 {
   "options": {
-    "name": "START"
+    "newName": "START"
   },
   "spec": [
     "ECMAScript §15.7.14 Runtime Semantics: ClassDefinitionEvaluation"

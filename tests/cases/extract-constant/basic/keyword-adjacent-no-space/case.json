@@ -1,6 +1,6 @@
 {
   "options": {
-    "name": "EMPTY"
+    "newName": "EMPTY"
   },
   "spec": [
     "ECMAScript §13.2.3 Literals",

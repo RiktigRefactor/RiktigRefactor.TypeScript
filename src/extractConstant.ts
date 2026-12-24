@@ -16,7 +16,7 @@ import { findDirectEval } from "./semantics.js";
 import type { Workspace } from "./workspace.js";
 
 export interface ExtractConstantRequest extends RangeRequest {
-    name: string;
+    newName: string;
 }
 
 export function extractConstant(workspace: Workspace, request: ExtractConstantRequest): Result {
@@ -36,8 +36,8 @@ export function extractConstant(workspace: Workspace, request: ExtractConstantRe
         if (!ts.isExternalModule(sourceFile)) {
             throw new Refusal("not-a-module", "The file is not a module, so the constant would become a global.");
         }
-        if (isReservedOrInvalidName(request.name)) {
-            throw new Refusal("invalid-identifier", `\`${request.name}\` is not a valid constant name.`);
+        if (isReservedOrInvalidName(request.newName)) {
+            throw new Refusal("invalid-identifier", `\`${request.newName}\` is not a valid constant name.`);
         }
         checkPosition(selection);
         if (findDirectEval(analysis.program, workspace, new Set([fileName]))) {
@@ -48,18 +48,18 @@ export function extractConstant(workspace: Workspace, request: ExtractConstantRe
                 selection,
                 ts.SymbolFlags.Value | ts.SymbolFlags.Type | ts.SymbolFlags.Namespace | ts.SymbolFlags.Alias,
             )
-            .some((symbol) => symbol.name === request.name);
+            .some((symbol) => symbol.name === request.newName);
         if (isNameUsed) {
             throw new Refusal(
                 "conflicting-declaration",
-                `\`${request.name}\` is already declared where the constant would be visible.`,
+                `\`${request.newName}\` is already declared where the constant would be visible.`,
                 selection,
             );
         }
-        if (isUsedByEmittedCode(analysis.program, sourceFile, request.name)) {
+        if (isUsedByEmittedCode(analysis.program, sourceFile, request.newName)) {
             throw new Refusal(
                 "runtime-protocol-name",
-                `\`${request.name}\` is a name that the module system or the compiler's emitted code uses.`,
+                `\`${request.newName}\` is a name that the module system or the compiler's emitted code uses.`,
             );
         }
         if (isInHoistedFunction(selection) && isUsableBeforeItsModuleRan(analysis.program, workspace, fileName)) {
@@ -83,13 +83,13 @@ export function extractConstant(workspace: Workspace, request: ExtractConstantRe
                 fileName,
                 start: insertAt,
                 end: insertAt,
-                newText: `${follows}const ${request.name} = ${literalText};${newline}${newline}`,
+                newText: `${follows}const ${request.newName} = ${literalText};${newline}${newline}`,
             },
             {
                 fileName,
                 start: selection.getStart(sourceFile),
                 end: selection.end,
-                newText: spaceIfNeeded(text, selection, request.name),
+                newText: spaceIfNeeded(text, selection, request.newName),
             },
         ];
         const refusal = verifyEdits(workspace, analysis, edits, {});
@@ -98,7 +98,7 @@ export function extractConstant(workspace: Workspace, request: ExtractConstantRe
             workspace,
             edits,
             commitMessage(
-                `Extract Constant \`${request.name}\``,
+                `Extract Constant \`${request.newName}\``,
                 "Extract Constant",
                 `Refactor: extract-constant typescript ${workspace.relativePath(fileName)}:${request.start.line}:${request.start.column}`,
             ),

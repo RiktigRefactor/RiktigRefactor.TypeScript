@@ -1,6 +1,6 @@
 {
   "options": {
-    "name": "LIMIT"
+    "newName": "LIMIT"
   },
   "refuse": "direct-eval",
   "spec": [

@@ -145,7 +145,7 @@ test("Rename: inside members with computed and string names, and anonymous defau
 
 function extractConstantNamed(name: string, source: string) {
     const { workspace, file, start, end } = select(source);
-    return extractConstant(workspace, { file, start, end, name });
+    return extractConstant(workspace, { file, start, end, newName: name });
 }
 
 test("Extract Constant", () => {

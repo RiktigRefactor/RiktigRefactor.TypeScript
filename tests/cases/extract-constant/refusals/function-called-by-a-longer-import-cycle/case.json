@@ -1,6 +1,6 @@
 {
   "options": {
-    "name": "GREETING"
+    "newName": "GREETING"
   },
   "refuse": "initialization-order",
   "spec": [

@@ -1,6 +1,6 @@
 {
   "options": {
-    "name": "PLAIN"
+    "newName": "PLAIN"
   },
   "spec": [
     "ECMAScript §13.2.8 Template Literals"

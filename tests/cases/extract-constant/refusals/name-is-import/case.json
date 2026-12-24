@@ -1,6 +1,6 @@
 {
   "options": {
-    "name": "imported"
+    "newName": "imported"
   },
   "refuse": "conflicting-declaration",
   "spec": [
