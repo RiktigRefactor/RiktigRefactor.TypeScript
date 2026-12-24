@@ -2,7 +2,14 @@ import ts from "typescript";
 import { commitMessage, qualifiedName } from "./commitMessage.js";
 import { type TextEdit } from "./edits.js";
 import { lineIndentation, newlineOf, isReservedOrInvalidName } from "./expressionSupport.js";
-import { hasComment, isImportOrExportName, offsetOfCursor, refusingWith, trailerFor } from "./cursorSupport.js";
+import {
+    hasComment,
+    isImportOrExportName,
+    isReadOfParameterCount,
+    offsetOfCursor,
+    refusingWith,
+    trailerFor,
+} from "./cursorSupport.js";
 import { analyze, findReferences, Refusal, successResult, verifyEdits } from "./methodSupport.js";
 import type { Position, Result } from "./protocol.js";
 import { isThisParameter, parametersWithArguments } from "./semantics.js";
@@ -129,7 +136,7 @@ export function extractObjectFromArguments(workspace: Workspace, request: Extrac
         const edits: TextEdit[] = [];
         const names = grouped.map((parameter) => (parameter.name as ts.Identifier).text);
         for (const reference of references) {
-            if (isImportOrExportName(reference)) continue;
+            if (isImportOrExportName(reference) || isReadOfParameterCount(reference)) continue;
             const call = reference.parent;
             if (!ts.isCallExpression(call) || call.expression !== reference || call.questionDotToken) {
                 throw new Refusal(

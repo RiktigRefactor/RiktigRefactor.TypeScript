@@ -1,0 +1,6 @@
+{
+  "spec": [
+    "ECMAScript \u00a720.2.4 Function Instances"
+  ],
+  "notes": "Reading `length` is no reason to refuse: the number of parameters is a limitation."
+}

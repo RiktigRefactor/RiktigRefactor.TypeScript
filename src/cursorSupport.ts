@@ -1,6 +1,7 @@
 import ts from "typescript";
 import { offsetOf } from "./edits.js";
 import { Refusal, refusalResult } from "./methodSupport.js";
+import { isAssignmentTarget } from "./semantics.js";
 import type { Position, Result } from "./protocol.js";
 import { RequestError, type Workspace } from "./workspace.js";
 
@@ -35,6 +36,18 @@ export function isImportOrExportName(node: ts.Node): boolean {
         ts.isImportClause(candidate) ||
         ts.isNamespaceImport(candidate);
     return isSpecifier(node) || isSpecifier(node.parent);
+}
+
+/** `func.length`: it reads how many parameters there are, which is a limitation, and doesn't call or hand on `func`. */
+export function isReadOfParameterCount(reference: ts.Node): boolean {
+    const access = reference.parent;
+    return (
+        ts.isPropertyAccessExpression(access) &&
+        access.expression === reference &&
+        access.name.text === "length" &&
+        !isAssignmentTarget(access) &&
+        !ts.isDeleteExpression(access.parent)
+    );
 }
 
 export function hasComment(text: string): boolean {
