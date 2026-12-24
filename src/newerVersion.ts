@@ -29,7 +29,10 @@ const { workerData } = require("node:worker_threads");
         const distTags = await response.json();
         if (typeof distTags !== "object" || distTags === null) return;
         fs.mkdirSync(path.dirname(workerData.cacheFile), { recursive: true });
-        fs.writeFileSync(workerData.cacheFile, JSON.stringify({ checkedAt: Date.now(), distTags }));
+        // Renamed into place, so that a reader never sees a half-written cache.
+        const unfinishedCacheFile = workerData.cacheFile + "." + process.pid;
+        fs.writeFileSync(unfinishedCacheFile, JSON.stringify({ checkedAt: Date.now(), distTags }));
+        fs.renameSync(unfinishedCacheFile, workerData.cacheFile);
     } catch {
         // Silent on any network or registry error.
     }
