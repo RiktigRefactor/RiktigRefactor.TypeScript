@@ -15,6 +15,7 @@ It refuses when:
 - the target class's name doesn't refer to it at a reference, which would need a new import;
 - a file's import of the source module would be left unused, so the compiler would drop it and the module would stop running there;
 - code may use the name by its spelling: an access on a value of type `any` or `unknown`, a string that reaches the runtime as a property name, such as the left side of `in`, or `eval` in the source or target file (`dynamic-access-possible`, `string-names-symbol`, `direct-eval`);
+- the file changes and the member loads a module by a relative path (`binding-would-change`), or reads `__filename`, `__dirname`, or `import.meta` (`caller-info-would-change`; `--allow-caller-info-changes` moves anyway, with a warning);
 - the moved code would not compile at the target, or a name in it would refer to something else there.
 
 ## Command

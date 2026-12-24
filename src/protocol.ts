@@ -127,6 +127,7 @@ export const RefusalCodes = [
     "this-may-be-uninitialized",
     "file-not-type-checked",
     "experimental-refactoring",
+    "caller-info-would-change",
     "internal-verification-failed",
 ] as const;
 

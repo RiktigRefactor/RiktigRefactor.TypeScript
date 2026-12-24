@@ -27,6 +27,9 @@ See [refusal-codes.md](../refusal-codes.md) for the codes.
 - A file calls `eval` directly (`direct-eval`).
 - The result would not compile, or a name would mean something else (`would-introduce-errors`, `binding-would-change`).
 
+It also refuses a function that loads a module by a relative path (`binding-would-change`), or reads `__filename`, `__dirname`, or `import.meta` (`caller-info-would-change`).
+`--allow-caller-info-changes` lifts the latter, with a warning at each use.
+
 ## Command
 
 ```shell

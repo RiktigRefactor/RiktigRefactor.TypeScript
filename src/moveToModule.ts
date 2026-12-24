@@ -9,6 +9,7 @@ import type { Position, Result } from "./protocol.js";
 import { findDirectEval } from "./semantics.js";
 import { forEachDescendant, identifierAt } from "./syntax.js";
 import { visibleOutsideWarnings } from "./visibility.js";
+import { checkFileRelativeCode } from "./callerInformation.js";
 import type { Workspace } from "./workspace.js";
 
 export interface MoveToModuleRequest {
@@ -17,6 +18,7 @@ export interface MoveToModuleRequest {
     position: Position;
     /** The file to move the function to, relative to the workspace root; it must already be imported by the function's file. */
     target: string;
+    allowCallerInfoChanges?: boolean;
 }
 
 export function moveToModule(workspace: Workspace, request: MoveToModuleRequest): Result {
@@ -139,6 +141,12 @@ export function moveToModule(workspace: Workspace, request: MoveToModuleRequest)
                 existingImport,
             );
         }
+        const callerWarnings = checkFileRelativeCode(
+            workspace,
+            func,
+            targetFile,
+            request.allowCallerInfoChanges === true,
+        );
         const references = findReferences(analysis, workspace, func);
         for (const reference of references) {
             if (reference.getSourceFile() !== sourceFile)
@@ -220,7 +228,7 @@ export function moveToModule(workspace: Workspace, request: MoveToModuleRequest)
                 "Move to Module",
                 trailerFor(workspace, "move-to-module", fileName, request.position),
             ),
-            visibleOutsideWarnings(workspace, analysis.program, [func], "it in another module"),
+            visibleOutsideWarnings(workspace, analysis.program, [func], "it in another module").concat(callerWarnings),
         );
     });
 }

@@ -4,6 +4,8 @@ import type { Workspace } from "./workspace.js";
 /** Every refactoring is experimental, so each request must opt in. */
 export interface ExperimentalRequest {
     experimental?: boolean;
+    /** Every refactoring except Rename takes it; only a move to another file can need it. */
+    allowCallerInfoChanges?: boolean;
 }
 
 export function refuseAsExperimental(workspaceRoot: string, howToOptIn: string): RefusedResult {

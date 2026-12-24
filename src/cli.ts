@@ -57,7 +57,7 @@ const usage = `Usage:
   riktig-ts extract-iife --workspace tsconfig.json --file src/foo.ts --from 12:19 --to 12:30 --experimental [--apply] [--json]
   riktig-ts extract-method --workspace tsconfig.json --file src/foo.ts --from 12:19 --to 12:30 --new-name computeTotal --experimental [--apply] [--json]
   riktig-ts make-method-static --workspace tsconfig.json --file src/foo.ts --at 12:5 [--receiver-name order] --experimental [--apply] [--json]
-  riktig-ts move-static-member --workspace tsconfig.json --file src/foo.ts --at 12:5 --target src/pricing.ts#Pricing --experimental [--apply] [--json]
+  riktig-ts move-static-member --workspace tsconfig.json --file src/foo.ts --at 12:5 --target src/pricing.ts#Pricing [--allow-caller-info-changes] --experimental [--apply] [--json]
 
   riktig-ts extract-variable --workspace tsconfig.json --file src/foo.ts --from 12:19 --to 12:30 --new-name subtotal --experimental [--apply] [--json]
   riktig-ts extract-constant --workspace tsconfig.json --file src/foo.ts --from 12:19 --to 12:30 --new-name TAX_RATE --experimental [--apply] [--json]
@@ -70,7 +70,7 @@ const usage = `Usage:
   riktig-ts return-from-each-branch --workspace tsconfig.json --file src/foo.ts --at 12:5 --experimental [--apply] [--json]
   riktig-ts unroll-loop --workspace tsconfig.json --file src/foo.ts --at 12:5 --experimental [--apply] [--json]
   riktig-ts convert-to-instance-method --workspace tsconfig.json --file src/foo.ts --at 12:10 --receiver order --experimental [--apply] [--json]
-  riktig-ts move-to-module --workspace tsconfig.json --file src/foo.ts --at 12:10 --target src/pricing.ts --experimental [--apply] [--json]
+  riktig-ts move-to-module --workspace tsconfig.json --file src/foo.ts --at 12:10 --target src/pricing.ts [--allow-caller-info-changes] --experimental [--apply] [--json]
   riktig-ts inline-function --workspace tsconfig.json --file src/foo.ts --at 12:5 --experimental [--apply] [--json]
   riktig-ts extract-object-from-arguments --workspace tsconfig.json --file src/foo.ts --at 12:10 --parameters price,qty --type-name QuoteLine --experimental [--apply] [--json]
   riktig-ts replace-duplicate-method --workspace tsconfig.json --file src/foo.ts --at 12:10 --keep-at 3:10 [--keep-file src/foo.ts] --experimental [--apply] [--json]
@@ -96,6 +96,7 @@ interface OptionValues {
     "keep-at"?: string;
     "keep-file"?: string;
     "allow-dynamic-access"?: boolean;
+    "allow-caller-info-changes"?: boolean;
     receiver?: string;
     "receiver-name"?: string;
     target?: string;
@@ -170,6 +171,7 @@ const commands: Record<string, (workspace: Workspace, file: string, values: Opti
             file,
             position: parsePosition(values.at, "at"),
             target: required(values.target, "target"),
+            allowCallerInfoChanges: values["allow-caller-info-changes"],
         }),
     "inline-function": (workspace, file, values) =>
         inlineFunction(workspace, { experimental: true, file, position: parsePosition(values.at, "at") }),
@@ -201,6 +203,7 @@ const commands: Record<string, (workspace: Workspace, file: string, values: Opti
             file,
             position: parsePosition(values.at, "at"),
             target: required(values.target, "target"),
+            allowCallerInfoChanges: values["allow-caller-info-changes"],
         }),
 };
 
@@ -262,6 +265,7 @@ export function main(
                 "keep-at": { type: "string" },
                 "keep-file": { type: "string" },
                 "allow-dynamic-access": { type: "boolean" },
+                "allow-caller-info-changes": { type: "boolean" },
                 receiver: { type: "string" },
                 "receiver-name": { type: "string" },
                 target: { type: "string" },

@@ -33,6 +33,7 @@ import {
     runtimeProtocolNames,
 } from "./semantics.js";
 import { visibleOutsideWarnings } from "./visibility.js";
+import { checkFileRelativeCode } from "./callerInformation.js";
 import type { Workspace } from "./workspace.js";
 
 export interface MoveStaticMemberRequest {
@@ -40,6 +41,7 @@ export interface MoveStaticMemberRequest {
     position: Position;
     /** `path/to/file.ts#ClassName`, relative to the workspace root. */
     target: string;
+    allowCallerInfoChanges?: boolean;
 }
 
 type MovableMember = ts.MethodDeclaration | ts.PropertyDeclaration;
@@ -79,6 +81,9 @@ export function moveStaticMember(
         const targetName = target.name!.text;
 
         if (!naive) checkMember(analysis, workspace, member, source, target, memberName);
+        const callerWarnings = naive
+            ? []
+            : checkFileRelativeCode(workspace, member, target.getSourceFile(), request.allowCallerInfoChanges === true);
         const references = findReferences(analysis, workspace, member);
         const edits: TextEdit[] = [];
         const rewrittenQualifiers: ts.Identifier[] = [];
@@ -157,7 +162,7 @@ export function moveStaticMember(
                 `${cursorTrailer(workspace, "move-static-member", fileName, offset)} -> ${request.target}`,
                 { files: new Set(edits.map((edit) => edit.fileName)).size, references: references.length },
             ),
-            visibleOutsideWarnings(workspace, analysis.program, [member], "it in another class"),
+            visibleOutsideWarnings(workspace, analysis.program, [member], "it in another class").concat(callerWarnings),
         );
     } catch (error) {
         if (error instanceof Refusal) return refusalResult(workspace, error);

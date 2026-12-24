@@ -1,0 +1,9 @@
+{
+  "refuse": "caller-info-would-change",
+  "options": {
+    "target": "other.ts#Target"
+  },
+  "spec": [
+    "ECMAScript §13.3.12 Meta Properties"
+  ]
+}
