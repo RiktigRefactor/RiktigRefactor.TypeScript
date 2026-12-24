@@ -1,0 +1,9 @@
+{
+  "options": {
+    "newName": "w"
+  },
+  "spec": [
+    "TypeScript feature: structural typing"
+  ],
+  "notes": "No `Box` reaches an `Options`."
+}

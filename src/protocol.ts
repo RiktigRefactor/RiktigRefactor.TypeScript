@@ -60,6 +60,7 @@ export const RefusalCodes = [
     "dynamic-access-possible",
     "runtime-protocol-name",
     "string-names-symbol",
+    "structurally-related-type",
     "invalid-selection",
     "non-local-control-flow",
     "contains-await",

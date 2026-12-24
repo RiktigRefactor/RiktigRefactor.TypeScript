@@ -1,0 +1,10 @@
+{
+  "options": {
+    "newName": "digitsAfterPoint"
+  },
+  "refuse": "structurally-related-type",
+  "spec": [
+    "TypeScript feature: structural typing"
+  ],
+  "notes": "`Intl.NumberFormat` reads the property."
+}

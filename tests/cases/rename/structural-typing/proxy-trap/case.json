@@ -1,0 +1,10 @@
+{
+  "options": {
+    "newName": "listKeys"
+  },
+  "refuse": "structurally-related-type",
+  "spec": [
+    "TypeScript feature: structural typing"
+  ],
+  "notes": "The proxy looks up its traps by name."
+}

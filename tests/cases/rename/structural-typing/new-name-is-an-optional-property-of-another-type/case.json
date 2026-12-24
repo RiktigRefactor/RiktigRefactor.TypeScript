@@ -1,0 +1,10 @@
+{
+  "options": {
+    "newName": "width"
+  },
+  "refuse": "structurally-related-type",
+  "spec": [
+    "TypeScript feature: structural typing"
+  ],
+  "notes": "After the rename `area` would read the value."
+}

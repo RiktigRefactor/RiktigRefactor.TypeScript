@@ -1,0 +1,10 @@
+{
+  "options": {
+    "newName": "w"
+  },
+  "refuse": "structurally-related-type",
+  "spec": [
+    "TypeScript feature: structural typing"
+  ],
+  "notes": "`area` reads `width` of a `Box`, and the optional property hides that it would be gone."
+}

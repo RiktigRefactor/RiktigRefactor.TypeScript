@@ -11,6 +11,7 @@ import {
     runtimeProtocolNames,
     siteOf,
 } from "./semantics.js";
+import { findUseAsTypeWithOptionalMember } from "./structuralReaders.js";
 import { forEachDescendant, identifierAt, isReservedWord, isValidIdentifierText } from "./syntax.js";
 import { collectBoundOccurrences, describeDiagnostic, findBindingChanges, findNewDiagnostics } from "./verification.js";
 import type { Workspace } from "./workspace.js";
@@ -113,6 +114,8 @@ export function rename(workspace: Workspace, request: RenameRequest): Result {
                 dynamicAccess.site,
             );
         }
+    }
+    if (isMember) {
         const collision = findInheritedMemberCollision(program, workspace, checker, symbol, newName);
         if (collision) {
             return refuse(
@@ -133,6 +136,21 @@ export function rename(workspace: Workspace, request: RenameRequest): Result {
                 "string-names-symbol",
                 `A string names the member \`${oldName}\` where the property name reaches the runtime as text, and the rename would not change it.`,
                 literalUse,
+            );
+        }
+        const isRenamed = (declaration: ts.Declaration) => {
+            const declaredName = ts.getNameOfDeclaration(declaration);
+            if (!declaredName) return false;
+            const quote = ts.isStringLiteral(declaredName) ? 1 : 0;
+            return renamedSpans.has(`${declaredName.getSourceFile().fileName}#${declaredName.getStart() + quote}`);
+        };
+        const otherUse = findUseAsTypeWithOptionalMember(program, workspace, { oldName, newName, isRenamed });
+        if (otherUse) {
+            return refuse(
+                workspace,
+                "structurally-related-type",
+                `An object with the renamed member is used here as a type whose optional member \`${otherUse.name}\` is not renamed, so its value could get lost or appear without a compile error.`,
+                otherUse.site,
             );
         }
     }
@@ -193,6 +211,15 @@ export function rename(workspace: Workspace, request: RenameRequest): Result {
     };
 }
 
+/** An exported name is a property of the module's object, which a value of type `any` can hold. */
+function isExported(symbol: ts.Symbol): boolean {
+    return (symbol.declarations ?? []).some(
+        (declaration) =>
+            ts.isExportSpecifier(declaration) ||
+            (ts.getCombinedModifierFlags(declaration) & ts.ModifierFlags.Export) !== 0,
+    );
+}
+
 const duplicateDeclarationCodes = new Set([2300, 2393, 2440, 2451, 2567, 2718]);
 
 /** Reserved words may name members (`box.class`); compile errors catch a member also declared as a parameter. */
@@ -211,15 +238,6 @@ function findInvalidNameReason(oldName: string, newName: string, isMember: boole
  * Renaming a member of a class or interface to a name that a base or derived type already has
  * can make one override the other without any reference changing what it binds to.
  */
-/** An exported name is a property of the module's object, which a value of type `any` can hold. */
-function isExported(symbol: ts.Symbol): boolean {
-    return (symbol.declarations ?? []).some(
-        (declaration) =>
-            ts.isExportSpecifier(declaration) ||
-            (ts.getCombinedModifierFlags(declaration) & ts.ModifierFlags.Export) !== 0,
-    );
-}
-
 function findInheritedMemberCollision(
     program: ts.Program,
     workspace: Workspace,
