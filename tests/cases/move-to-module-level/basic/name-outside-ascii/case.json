@@ -1,0 +1,7 @@
+{
+  "options": {},
+  "spec": [
+    "ECMAScript §12.7 Names and Keywords"
+  ],
+  "notes": "A letter outside ASCII is valid in a name."
+}

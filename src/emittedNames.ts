@@ -20,7 +20,9 @@ export function jsxFactoryNames(program: ts.Program, sourceFile: ts.SourceFile):
     names.add(options.reactNamespace ?? "React");
     if (options.jsxFactory) names.add(firstName(options.jsxFactory));
     if (options.jsxFragmentFactory) names.add(firstName(options.jsxFragmentFactory));
-    for (const pragma of sourceFile.text.matchAll(/@jsx(?:Frag)?\s+([\w$.]+)/g)) names.add(firstName(pragma[1]));
+    // `\w` would end a name at its first letter outside ASCII.
+    const factoryPragma = /@jsx(?:Frag)?\s+((?:[\p{ID_Continue}$.]|\u200C|\u200D)+)/gu;
+    for (const pragma of sourceFile.text.matchAll(factoryPragma)) names.add(firstName(pragma[1]));
     return names;
 }
 

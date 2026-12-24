@@ -12,7 +12,7 @@ import {
     skipParenthesesDownward,
     skipParenthesesUpward,
 } from "./semantics.js";
-import { forEachDescendant, isReservedWord } from "./syntax.js";
+import { forEachDescendant, isReservedWord, isValidIdentifierText } from "./syntax.js";
 import { RequestError, type Workspace } from "./workspace.js";
 
 export interface RangeRequest {
@@ -57,8 +57,7 @@ export function expressionSpanning(
 }
 
 export function isReservedOrInvalidName(name: string): boolean {
-    if (!/^[A-Za-z_$][A-Za-z0-9_$]*$/.test(name)) return true;
-    return isReservedWord(name);
+    return !isValidIdentifierText(name) || isReservedWord(name);
 }
 
 export function lineIndentation(text: string, position: number): string {
