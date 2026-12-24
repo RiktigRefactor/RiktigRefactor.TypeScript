@@ -1,12 +1,14 @@
 import ts from "typescript";
 import { offsetOf } from "./edits.js";
 import { type Analysis, Refusal } from "./methodSupport.js";
+import { canLoad } from "./moduleGraph.js";
 import type { Position } from "./protocol.js";
 import {
     enclosingRuntimeFunction,
     findArgumentsThatCanChange,
     isAssignmentTarget,
     isAssignmentOperator,
+    isRuntimeFunction,
     skipParenthesesDownward,
     skipParenthesesUpward,
 } from "./semantics.js";
@@ -143,7 +145,7 @@ function isVarThatItsDeclarationAssigns(declaration: ts.Declaration): boolean {
 }
 
 /** A let, const, or class read throws before it is initialized, so the read must come after it in the same function. */
-function isSurelyInitialized(analysis: Analysis, read: ts.Node, symbol: ts.Symbol): boolean {
+function isSurelyInitialized(analysis: Analysis, workspace: Workspace, read: ts.Node, symbol: ts.Symbol): boolean {
     if (symbol.flags & ts.SymbolFlags.Alias) symbol = analysis.checker.getAliasedSymbol(symbol);
     for (const declaration of symbol.declarations ?? []) {
         const isAmbient =
@@ -155,15 +157,44 @@ function isSurelyInitialized(analysis: Analysis, read: ts.Node, symbol: ts.Symbo
             ((ts.isVariableDeclaration(declaration) || ts.isBindingElement(declaration)) &&
                 (ts.getCombinedNodeFlags(declaration) & ts.NodeFlags.BlockScoped) !== 0);
         if (!isBlockScoped) continue;
-        if (declaration.getSourceFile() !== read.getSourceFile()) continue;
+        const declaringFile = declaration.getSourceFile().fileName;
+        const readingFile = read.getSourceFile().fileName;
+        if (declaringFile !== readingFile) {
+            if (canLoad(analysis.program, workspace, declaringFile, readingFile)) return false;
+            continue;
+        }
         if (
             declaration.end > read.getStart() ||
-            enclosingRuntimeFunction(declaration) !== enclosingRuntimeFunction(read)
+            enclosingRuntimeFunction(declaration) !== enclosingRuntimeFunction(read) ||
+            isInAnotherSwitchClause(declaration, read)
         ) {
             return false;
         }
     }
     return true;
+}
+
+/** The clauses of a `switch` share one scope, but a jump to a clause skips the declarations of the clauses before it. */
+function isInAnotherSwitchClause(declaration: ts.Declaration, read: ts.Node): boolean {
+    const block = ts.findAncestor(
+        declaration,
+        (node) => ts.isBlock(node) || ts.isCaseOrDefaultClause(node) || isRuntimeFunction(node),
+    );
+    if (!block || !ts.isCaseOrDefaultClause(block)) return false;
+    return !ts.findAncestor(read, (node) => node === block);
+}
+
+/**
+ * The compiled code of a CommonJS module reads an exported or imported variable as a property of `exports`,
+ * which gives undefined, where a local variable would throw, until the declaration runs.
+ */
+function mayBeReadFromExports(symbol: ts.Symbol): boolean {
+    if (symbol.flags & ts.SymbolFlags.Alias) return true;
+    return (symbol.declarations ?? []).some(
+        (declaration) =>
+            (ts.isVariableDeclaration(declaration) || ts.isBindingElement(declaration)) &&
+            (ts.getCombinedModifierFlags(declaration) & ts.ModifierFlags.Export) !== 0,
+    );
 }
 
 const primitiveFlags =
@@ -201,7 +232,8 @@ export function isStable(analysis: Analysis, workspace: Workspace, node: ts.Node
         const symbol = analysis.checker.getSymbolAtLocation(node);
         if (!symbol) return false;
         if (!isNeverWritten(analysis, workspace, symbol)) return false;
-        return !checkInitialization || isSurelyInitialized(analysis, node, symbol);
+        if (isSurelyInitialized(analysis, workspace, node, symbol)) return true;
+        return !checkInitialization && !mayBeReadFromExports(symbol);
     }
     if (ts.isPrefixUnaryExpression(node)) {
         const operators = [

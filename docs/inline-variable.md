@@ -32,6 +32,8 @@ It refuses when:
 - the initializer uses `this` or `arguments` and the use is in a different function;
 - reading a name in the initializer might throw, because it has an ambient declaration or is a `let`, `const` or class of another scope that might not be initialized yet, and the first use is not evaluated first in the next statement, or is the operand of `typeof`.
 
+An exported or imported name that might not be initialized yet is not stable, because compiled CommonJS code reads it as `undefined` instead of throwing.
+
 After the change it type-checks the result and re-binds every identifier.
 
 ## Command
