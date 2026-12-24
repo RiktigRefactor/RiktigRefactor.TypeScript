@@ -1,0 +1,8 @@
+{
+  "refuse": "runtime-protocol-name",
+  "options": {},
+  "spec": [
+    "TypeScript feature: CommonJS module emit"
+  ],
+  "notes": "The code emitted for `count++` assigns `exports.count`, which would find the inlined parameter."
+}
