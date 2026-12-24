@@ -1,0 +1,16 @@
+# riktig-ts
+
+> riktig-ts makes behavior-preserving refactorings of TypeScript, and refuses when it cannot prove that a change is safe.
+
+Install it with `npm install -g riktig-ts` (Node.js 22 or later).
+Run `riktig-ts skill` for the instructions for AI agents.
+Start the MCP server, on stdio, with `riktig-ts mcp`.
+
+## Docs
+
+- [SKILL.md](https://raw.githubusercontent.com/RiktigRefactor/RiktigRefactor.TypeScript/main/SKILL.md): what an AI agent needs to use the tool
+- [Command line](https://raw.githubusercontent.com/RiktigRefactor/RiktigRefactor.TypeScript/main/docs/command-line.md): commands, options, exit codes
+- [Refactorings](https://raw.githubusercontent.com/RiktigRefactor/RiktigRefactor.TypeScript/main/README.md): the refactorings and their status
+- [Refusal codes](https://raw.githubusercontent.com/RiktigRefactor/RiktigRefactor.TypeScript/main/refusal-codes.md): every refusal and warning code
+- [Limitations](https://raw.githubusercontent.com/RiktigRefactor/RiktigRefactor.TypeScript/main/docs/limitations.md): what the tool does not detect
+- [When and why to refactor](https://raw.githubusercontent.com/RiktigRefactor/RiktigRefactor.Spec/main/refactorings/when-and-why.md): which refactoring to use, and when not to

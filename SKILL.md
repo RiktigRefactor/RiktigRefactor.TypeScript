@@ -10,6 +10,28 @@ Every refactoring is a prototype: it might change behavior in cases that nobody 
 Review the diff and run the tests after using one.
 So every command needs `--experimental`, and without it refuses with `experimental-refactoring`.
 
+## When to refactor
+
+A refactoring changes how code is written, not what it does.
+[When and why to refactor](https://raw.githubusercontent.com/RiktigRefactor/RiktigRefactor.Spec/main/refactorings/when-and-why.md) says what each one gains, and when to leave the code alone.
+
+- Use the tool for every change that one of these refactorings covers, also when the edit looks easy.
+- Refactor for a reason: to make the next change easy, to make code testable, or to understand it.
+- Refactor first, then change behavior, in separate commits, and take small steps.
+- When the user asked only for a fix or a feature, make only the refactorings that it needs, and say which.
+
+| You want to | Use |
+| --- | --- |
+| Say what something is | `rename`, `extract-variable`, `extract-constant` |
+| Shorten a long function | `extract-method`, after `extract-iife` where it is refused |
+| Test one part of a function | `extract-method`, then `make-method-static` if it needs no object |
+| Put behavior where its data is | `make-method-static`, `move-static-member`, `convert-to-instance-method` |
+| Remove duplication | `replace-duplicate-method`, `extract-constant` |
+| Simplify a signature | `extract-object-from-arguments`, `replace-parameter-with-value` |
+| Untangle conditions | `return-from-each-branch` |
+| Specialize code for one case, then simplify it | `inline-function`, `unroll-loop` |
+| Remove a needless layer | `inline-function` |
+
 ## Refactorings
 
 | Command | Location | What it does |
@@ -37,16 +59,36 @@ So every command needs `--experimental`, and without it refuses with `experiment
 
 ## Locations
 
+It is important to specify accurately the thing to be refactored: serious mistakes have been made by getting this wrong.
+A wrong location can still succeed, preserving behavior while changing the wrong code.
+Line and column numbers are easy to get wrong.
+In `selectionPattern`, give a regex for the code you intend to change: the whole identifier or keyword for a cursor, or the whole selection for a range.
+Write it from what you mean to change, not by reading back what is at your line and column, or it checks nothing.
+To say which occurrence you mean, include the surrounding code and put a group around the target, as in `var (count) = 0;`.
+Prefer to leave out the line and column: with a group around the target, the tool finds it, and refuses unless the regex matches exactly one place in the file.
+If you do give the line and column, they point at the target, not at the surrounding code.
+Use only one capturing group; write any others as `(?:…)`.
+Escape regex characters such as `(`, `.` and `[`.
+If the call is refused for a mismatch, correct the line and column or leave them out; do not loosen the regex to something like `.*`.
+
+On the command line, always pass `--selection-pattern`:
+
 ```shell
-riktig-ts rename --experimental --workspace tsconfig.json --file src/order.ts --at 12:5 --new-name total
-riktig-ts extract-iife --experimental --workspace tsconfig.json --file src/order.ts --from 12:19 --to 12:30
+riktig-ts rename --experimental --workspace tsconfig.json --file src/order.ts --selection-pattern 'const (total) =' --new-name sum
+riktig-ts extract-iife --experimental --workspace tsconfig.json --file src/order.ts --selection-pattern 'const total = (price \* qty);'
 ```
 
 The workspace is the set of files a `tsconfig.json` includes.
-Lines and columns are 1-based; columns count Unicode scalar values.
-`--to` is the position just after the selection.
-Line and column numbers are easy to get wrong, and a wrong location can still succeed, preserving behavior while changing the wrong code.
-Check the diff changes the code you meant before passing `--apply`.
+The pattern is a JavaScript regular expression with the `msu` flags.
+Lines and columns, as `--at 12:5` or `--from 12:19 --to 12:30`, are 1-based; columns count Unicode scalar values, and `--to` is just after the selection.
+`replace-duplicate-method` also takes `--keep-selection-pattern` for the function to keep.
+Without `--apply` nothing is written, so check that the diff changes the code you meant.
+
+## MCP
+
+`riktig-ts mcp` serves the same refactorings as MCP tools, with `_` for `-`, such as `extract_method`.
+The options are `newName` for `--new-name` and so on, in `options`, with `"experimental": true`.
+`location` needs `file` and `selectionPattern`, and `apply: true` writes the files.
 
 ## Results
 
@@ -59,6 +101,7 @@ A success can have warnings, on stderr or in `warnings`; tell the user about the
 
 A refusal has a code, a message, usually a location, and sometimes a suggestion.
 Change the selection or the code as it says, then retry.
+`riktig-ts explain-refusal CODE`, or the MCP tool `explain_refusal`, says more about a code.
 Do not make the same change by hand to get around a refusal without telling the user that it is not verified.
 
 ## Reporting an issue
@@ -73,4 +116,4 @@ Report an issue when the output changed behavior or did not compile, the tool cr
 
 ## Commits
 
-Commit refactorings separately from behavior changes.
+Commit refactorings separately from behavior changes, with the message in the result's `commit`.

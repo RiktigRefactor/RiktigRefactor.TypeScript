@@ -25,6 +25,7 @@ This is the TypeScript implementation of the [RiktigRefactor specification](http
   * [Make Method Static](#make-method-static)
   * [Move Static Member](#move-static-member)
 * [Using it](#using-it)
+* [MCP server](#mcp-server)
 * [Reporting issues](#reporting-issues)
 * [Building and testing](#building-and-testing)<!-- endToc -->
 
@@ -170,6 +171,24 @@ riktig-ts rename --experimental --workspace tsconfig.json --file src/order.ts --
 ```
 
 See [the command line](docs/command-line.md) for the options and exit codes, and [the library](docs/library.md) for using it from code.
+
+## MCP server
+
+`riktig-ts mcp` is an [MCP](https://modelcontextprotocol.io/) server on stdin and stdout, for protocol versions 2025-11-25 and 2026-07-28.
+It has a tool for each refactoring, such as `extract_method`, and `explain_refusal` and `list_refactorings`.
+To add it to Claude Code:
+
+```shell
+claude mcp add riktig-ts -- riktig-ts mcp
+```
+
+For other clients, the usual configuration is:
+
+```json
+{ "mcpServers": { "riktig-ts": { "command": "riktig-ts", "args": ["mcp"] } } }
+```
+
+A call gives `workspace` (the absolute path of a `tsconfig.json`), `location` (`file` and `selectionPattern`), `options` (with `"experimental": true`), and `apply` (by default `false`, which writes nothing).
 
 ## Reporting issues
 

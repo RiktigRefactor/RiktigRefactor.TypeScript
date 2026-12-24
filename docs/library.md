@@ -1,7 +1,7 @@
 # Library
 
 ```ts
-import { extractIife, rename, Workspace } from "riktigrefactor-typescript";
+import { extractIife, rename, Workspace } from "riktig-ts";
 
 const workspace = Workspace.fromTsconfig("tsconfig.json");
 const renamed = rename(workspace, { file: "src/order.ts", position: { line: 12, column: 5 }, newName: "count", experimental: true });
@@ -9,5 +9,18 @@ const extracted = extractIife(workspace, { file: "src/order.ts", start: { line: 
 ```
 
 Every refactoring is experimental, so a request without `experimental: true` is refused with `experimental-refactoring`.
-The package is not published yet.
+`runRequest` takes a request of the [protocol](https://github.com/RiktigRefactor/riktigrefactor.spec/blob/main/request-and-result-protocol.md#request), with `selectionPattern`, as the command line and the MCP server do:
+
+```ts
+import { runRequest } from "riktig-ts";
+
+const { result } = runRequest({
+    refactoring: "rename",
+    workspace: "tsconfig.json",
+    location: { file: "src/order.ts", selectionPattern: "const (total) =" },
+    options: { newName: "sum", experimental: true },
+});
+```
+
+It writes nothing.
 The result follows the [protocol](https://github.com/RiktigRefactor/riktigrefactor.spec/blob/main/request-and-result-protocol.md): edits with 1-based lines and columns, or a refusal with a reason code.
