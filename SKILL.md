@@ -6,7 +6,7 @@ description: Use when renaming, extracting, inlining, or moving TypeScript code.
 # riktig-ts
 
 For the refactorings below, prefer this tool over editing by hand.
-Every refactoring is a prototype: it might change behavior in cases that nobody has found yet.
+Every refactoring is experimental: it may change behavior of your program in cases that nobody has found yet.
 Review the diff and run the tests after using one.
 So every command needs `--experimental`, and without it refuses with `experimental-refactoring`.
 

@@ -74,7 +74,7 @@ The tool has these refactorings:
 | Extract Generator | ❌ |
 | [Move to Module](docs/move-to-module.md) | 🟡 |
 
-✅ available · 🚧 in development · 🟡 prototype: may change behavior of your program · ❌ not yet
+✅ available · 🚧 in development · 🟡 experimental: may change behavior of your program · ❌ not yet
 
 ### Rename
 
