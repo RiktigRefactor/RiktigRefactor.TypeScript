@@ -3,6 +3,7 @@ import * as fs from "node:fs";
 import * as path from "node:path";
 import { parseArgs } from "node:util";
 import { unifiedDiff } from "./diff.js";
+import { explainCode, formatGuidance, unknownCodeMessage } from "./explain.js";
 import { refuseAsExperimental } from "./experimental.js";
 import {
     convertToInstanceMethod,
@@ -49,6 +50,9 @@ const usage = `Usage:
 
   riktig-ts report-issue
       Prints a draft issue to fill in and file. It sends nothing.
+
+  riktig-ts explain-refusal CODE [--json]
+      Says what a refusal or warning code means, and what to do about it.
 
   riktig-ts doctor [--workspace tsconfig.json] [--json]
       Checks whether the tool can refactor in a workspace. It changes nothing.
@@ -250,6 +254,7 @@ export function main(
             output.out(issueDraft(environment()));
             return 0;
         }
+        if (command === "explain-refusal") return explainRefusalCommand(rest, output);
         const { values } = parseArgs({
             args: rest,
             options: {
@@ -300,6 +305,23 @@ export function main(
         }
         return 2;
     }
+}
+
+function explainRefusalCommand(args: readonly string[], output: Output): number {
+    const { values, positionals } = parseArgs({
+        args: [...args],
+        allowPositionals: true,
+        options: { json: { type: "boolean", default: false } },
+    });
+    if (positionals.length !== 1) throw new UsageError("Give one code: riktig-ts explain-refusal CODE [--json]");
+    const guidance = explainCode(positionals[0]);
+    if (!guidance) {
+        output.err(`${unknownCodeMessage(positionals[0])}\n`);
+        return 2;
+    }
+    if (values.json) output.out(JSON.stringify(guidance, undefined, 2) + "\n");
+    else output.out(formatGuidance(guidance));
+    return 0;
 }
 
 /** What `parseArgs` throws for an unknown option, a missing value, or a stray argument. */

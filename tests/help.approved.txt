@@ -9,6 +9,9 @@ Usage:
   riktig-ts report-issue
       Prints a draft issue to fill in and file. It sends nothing.
 
+  riktig-ts explain-refusal CODE [--json]
+      Says what a refusal or warning code means, and what to do about it.
+
   riktig-ts doctor [--workspace tsconfig.json] [--json]
       Checks whether the tool can refactor in a workspace. It changes nothing.
 

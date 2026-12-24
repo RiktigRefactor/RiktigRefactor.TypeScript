@@ -1,9 +1,11 @@
 # Refusal codes
 
 The TypeScript tool defines its own refusal codes; the [specification](https://github.com/RiktigRefactor/riktigrefactor.spec) does not list any, except `internal-verification-failed`.
-This file is the source of truth for them, and `src/protocol.ts` defines them in code.
+[`src/codes.ts`](src/codes.ts) is the source of truth for them, and for the longer guidance that `riktig-ts explain-refusal CODE` and the MCP tool `explain_refusal` give; a test checks that these tables match it.
 Codes are stable, and messages may change.
 A new code is listed in the release notes.
+
+## Refusals
 
 | Code | Meaning |
 | --- | --- |
@@ -85,3 +87,14 @@ A new code is listed in the release notes.
 | `caller-info-would-change` | Move Static Member, Move to Module: the moved code reads `__filename`, `__dirname`, or `import.meta`, which tell about its file. `allowCallerInfoChanges` (`--allow-caller-info-changes`) lifts it, with a warning. |
 | `experimental-refactoring` | The refactoring is experimental, and the request does not opt in with `experimental` (`--experimental` on the command line). Every refactoring of this tool is experimental. |
 | `internal-verification-failed` | The tool's own check of its result failed. This is a bug in the tool; please report it. |
+
+## Warnings
+
+| Code | Meaning |
+| --- | --- |
+| `comment-lost` | A comment is dropped. |
+| `visible-outside-workspace` | Code outside the workspace could be using a declaration that was renamed, removed, moved, or given another signature. |
+| `string-mentions-name` | Rename: a string equals the old name. |
+| `dynamic-access-possible` | Rename with `allowDynamicAccess`: code may reach the renamed member by its spelling, through `any`, `unknown` or `eval`. |
+| `string-names-symbol` | Rename with `allowDynamicAccess`: a string names the renamed member. |
+| `caller-info-would-change` | Moved code reads `__filename`, `__dirname`, or `import.meta`, and was moved because it was allowed to. |

@@ -2,7 +2,7 @@ import ts from "typescript";
 import { commitMessage, definitionOf, qualifiedName } from "./commitMessage.js";
 import { EditMap, locationOf, offsetOf, type TextEdit, toProtocolEdits } from "./edits.js";
 import { isUsedByEmittedCode } from "./emittedNames.js";
-import type { Position, RefusalCode, Result, Warning } from "./protocol.js";
+import type { Position, RefusalCode, Result, Warning, WarningCode } from "./protocol.js";
 import { refuse, type RefusalSite } from "./results.js";
 import {
     findDirectEval,
@@ -133,7 +133,7 @@ export function rename(workspace: Workspace, request: RenameRequest): Result {
     }
 
     function findUsesByName() {
-        const uses: { code: RefusalCode; message: string; site: RefusalSite }[] = [];
+        const uses: { code: RefusalCode & WarningCode; message: string; site: RefusalSite }[] = [];
         const evalCall = findDirectEval(program, workspace, new Set(locations!.map((location) => location.fileName)));
         if (evalCall) {
             uses.push({
