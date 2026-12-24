@@ -166,7 +166,7 @@ See more details in [docs/move-static-member.md](docs/move-static-member.md).
 After [installing it](#install), for example:
 
 ```shell
-riktig-ts rename --workspace tsconfig.json --file src/order.ts --at 12:5 --new-name count
+riktig-ts rename --experimental --workspace tsconfig.json --file src/order.ts --at 12:5 --new-name count
 ```
 
 See [the command line](docs/command-line.md) for the options and exit codes, and [the library](docs/library.md) for using it from code.

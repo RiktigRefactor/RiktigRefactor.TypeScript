@@ -69,7 +69,7 @@ After the change it type-checks the result and re-binds every identifier, and re
 ## Command
 
 ```shell
-riktig-ts introduce-guard-clause --workspace tsconfig.json --file src/order.ts --at 12:5
+riktig-ts introduce-guard-clause --experimental --workspace tsconfig.json --file src/order.ts --at 12:5
 ```
 
 See [the command line](command-line.md) for the options every command accepts.

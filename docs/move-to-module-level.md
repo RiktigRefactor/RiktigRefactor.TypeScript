@@ -43,7 +43,7 @@ After the change it type-checks the result and re-binds every identifier.
 ## Command
 
 ```shell
-riktig-ts move-to-module-level --workspace tsconfig.json --file src/order.ts --at 12:14
+riktig-ts move-to-module-level --experimental --workspace tsconfig.json --file src/order.ts --at 12:14
 ```
 
 See [the command line](command-line.md) for the options every command accepts.

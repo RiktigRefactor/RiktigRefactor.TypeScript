@@ -3,27 +3,29 @@ import * as fs from "node:fs";
 import * as path from "node:path";
 import { describe, test } from "node:test";
 import { applyProtocolEdits, positionOf } from "../src/edits.js";
-import { extractConstant } from "../src/extractConstant.js";
-import { extractIife } from "../src/extractIife.js";
-import { extractMethod } from "../src/extractMethod.js";
-import { extractVariable } from "../src/extractVariable.js";
-import { inlineVariable } from "../src/inlineVariable.js";
-import { removeUnusedImport } from "../src/removeUnusedImport.js";
-import { introduceGuardClause } from "../src/introduceGuardClause.js";
-import { moveToModule } from "../src/moveToModule.js";
-import { moveToModuleLevel } from "../src/moveToModuleLevel.js";
-import { removeDeadAssignment } from "../src/removeDeadAssignment.js";
-import { replaceParameterWithValue } from "../src/replaceParameterWithValue.js";
-import { returnFromEachBranch } from "../src/returnFromEachBranch.js";
-import { unrollLoop } from "../src/unrollLoop.js";
-import { extractObjectFromArguments } from "../src/extractObjectFromArguments.js";
-import { convertToInstanceMethod } from "../src/convertToInstanceMethod.js";
-import { inlineFunction } from "../src/inlineFunction.js";
-import { replaceDuplicateFunction } from "../src/replaceDuplicateFunction.js";
-import { makeMethodStatic } from "../src/makeMethodStatic.js";
-import { moveStaticMember } from "../src/moveStaticMember.js";
+import {
+    convertToInstanceMethod,
+    extractConstant,
+    extractIife,
+    extractMethod,
+    extractObjectFromArguments,
+    extractVariable,
+    inlineFunction,
+    inlineVariable,
+    introduceGuardClause,
+    makeMethodStatic,
+    moveStaticMember,
+    moveToModule,
+    moveToModuleLevel,
+    removeDeadAssignment,
+    removeUnusedImport,
+    rename,
+    replaceDuplicateFunction,
+    replaceParameterWithValue,
+    returnFromEachBranch,
+    unrollLoop,
+} from "../src/index.js";
 import type { Position, Result } from "../src/protocol.js";
-import { rename } from "../src/rename.js";
 import { Workspace } from "../src/workspace.js";
 import { naiveExtractIife } from "./naive/naiveExtractIife.js";
 import { naiveExtractMethod } from "./naive/naiveExtractMethod.js";
@@ -149,16 +151,23 @@ function runRefactoring(
 ): Result {
     if (refactoring === "rename") {
         return rename(workspace, {
+            experimental: true,
             file: selection.file,
             position: selection.start,
             newName: metadata.options!.newName!,
         });
     }
     if (refactoring === "extract-iife") {
-        return extractIife(workspace, { file: selection.file, start: selection.start, end: selection.end });
+        return extractIife(workspace, {
+            experimental: true,
+            file: selection.file,
+            start: selection.start,
+            end: selection.end,
+        });
     }
     if (refactoring === "extract-method") {
         return extractMethod(workspace, {
+            experimental: true,
             file: selection.file,
             start: selection.start,
             end: selection.end,
@@ -168,6 +177,7 @@ function runRefactoring(
     const rangeRefactoring = rangeRefactorings[refactoring];
     if (rangeRefactoring)
         return rangeRefactoring(workspace, {
+            experimental: true,
             file: selection.file,
             start: selection.start,
             end: selection.end,
@@ -175,7 +185,12 @@ function runRefactoring(
         });
     const cursorRefactoring = cursorRefactorings[refactoring];
     if (!cursorRefactoring) throw new Error(`Unknown refactoring ${refactoring}`);
-    return cursorRefactoring(workspace, { file: selection.file, position: selection.start, ...metadata.options });
+    return cursorRefactoring(workspace, {
+        experimental: true,
+        file: selection.file,
+        position: selection.start,
+        ...metadata.options,
+    });
 }
 
 function runNaive(refactoring: string, workspace: Workspace, selection: Selection, metadata: CaseMetadata) {
@@ -189,7 +204,7 @@ function runNaive(refactoring: string, workspace: Workspace, selection: Selectio
     }
     if (!cursorRefactorings[refactoring])
         throw new Error(`${refactoring} has no naive implementation; don't set naiveShouldFail.`);
-    const request = { file: selection.file, position: selection.start, ...metadata.options };
+    const request = { experimental: true, file: selection.file, position: selection.start, ...metadata.options };
     return applyNaive(workspace, cursorRefactorings[refactoring](workspace, request, { naive: true }));
 }
 

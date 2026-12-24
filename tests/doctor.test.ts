@@ -213,8 +213,8 @@ test("--json emits the same report as JSON", async () => {
     assert.equal(report.workspace.status, "loaded");
     assert.equal(report.git.status, "repository");
     assert.deepEqual(report.refactorings, [
-        { name: "rename", experimental: false },
-        { name: "extract-iife", experimental: false },
+        { name: "rename", experimental: true },
+        { name: "extract-iife", experimental: true },
     ]);
 });
 

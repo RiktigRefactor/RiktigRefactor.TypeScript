@@ -34,7 +34,7 @@ After the change it type-checks the result and re-binds every identifier.
 ## Command
 
 ```shell
-riktig-ts remove-dead-assignment --workspace tsconfig.json --file src/foo.ts --at 12:5
+riktig-ts remove-dead-assignment --experimental --workspace tsconfig.json --file src/foo.ts --at 12:5
 ```
 
 See [the command line](command-line.md) for the options every command accepts.

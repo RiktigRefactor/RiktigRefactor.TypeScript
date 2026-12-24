@@ -41,7 +41,7 @@ After the change it type-checks the result and re-binds every identifier.
 ## Command
 
 ```shell
-riktig-ts replace-parameter-with-value --workspace tsconfig.json --file src/pad.ts --at 12:30
+riktig-ts replace-parameter-with-value --experimental --workspace tsconfig.json --file src/pad.ts --at 12:30
 ```
 
 See [the command line](command-line.md) for the options every command accepts.

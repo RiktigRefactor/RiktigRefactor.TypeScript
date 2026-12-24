@@ -4,6 +4,7 @@
   "repository": "RiktigRefactor/RiktigRefactor.TypeScript",
   "extensions": [".ts", ".tsx"],
   "runs": 5,
+  "experimental": true,
   "projects": [
     {
       "id": "1-line",

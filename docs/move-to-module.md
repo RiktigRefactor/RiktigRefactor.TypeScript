@@ -30,7 +30,7 @@ See [refusal-codes.md](../refusal-codes.md) for the codes.
 ## Command
 
 ```shell
-riktig-ts move-to-module --workspace tsconfig.json --file src/foo.ts --at 12:10 --target src/pricing.ts
+riktig-ts move-to-module --experimental --workspace tsconfig.json --file src/foo.ts --at 12:10 --target src/pricing.ts
 ```
 
 See [the command line](command-line.md) for the options every command accepts.

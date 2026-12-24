@@ -8,6 +8,7 @@ description: Use when renaming, extracting, inlining, or moving TypeScript code.
 For the refactorings below, prefer this tool over editing by hand.
 Every refactoring is a prototype: it might change behavior in cases that nobody has found yet.
 Review the diff and run the tests after using one.
+So every command needs `--experimental`, and without it refuses with `experimental-refactoring`.
 
 ## Refactorings
 
@@ -37,8 +38,8 @@ Review the diff and run the tests after using one.
 ## Locations
 
 ```shell
-riktig-ts rename --workspace tsconfig.json --file src/order.ts --at 12:5 --new-name total
-riktig-ts extract-iife --workspace tsconfig.json --file src/order.ts --from 12:19 --to 12:30
+riktig-ts rename --experimental --workspace tsconfig.json --file src/order.ts --at 12:5 --new-name total
+riktig-ts extract-iife --experimental --workspace tsconfig.json --file src/order.ts --from 12:19 --to 12:30
 ```
 
 The workspace is the set of files a `tsconfig.json` includes.

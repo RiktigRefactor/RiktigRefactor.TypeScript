@@ -54,7 +54,7 @@ After the change it type-checks the result and re-binds every identifier.
 ## Command
 
 ```shell
-riktig-ts inline-function --workspace tsconfig.json --file src/order.ts --at 12:12
+riktig-ts inline-function --experimental --workspace tsconfig.json --file src/order.ts --at 12:12
 ```
 
 See [the command line](command-line.md) for the options every command accepts.

@@ -93,7 +93,7 @@ After extracting, it type-checks the result, checks that every expression of the
 ## Command
 
 ```shell
-riktig-ts extract-method --workspace tsconfig.json --file src/order.ts --from 12:19 --to 12:30 --new-name computeTotal
+riktig-ts extract-method --experimental --workspace tsconfig.json --file src/order.ts --from 12:19 --to 12:30 --new-name computeTotal
 ```
 
 See [the command line](command-line.md) for the options every command accepts, and [hazards](hazards.md) for how it answers each hazard of the specification.

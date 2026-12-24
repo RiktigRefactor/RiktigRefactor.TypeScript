@@ -126,6 +126,7 @@ export const RefusalCodes = [
     "class-not-supported",
     "this-may-be-uninitialized",
     "file-not-type-checked",
+    "experimental-refactoring",
     "internal-verification-failed",
 ] as const;
 

@@ -11,8 +11,8 @@ Workspace
   A refactoring would not run: this tool has no refusal code for it, and fails with exit code 2.
 
 Refactorings
-  rename
-  extract-iife
+  rename (experimental)
+  extract-iife (experimental)
 
 Git
   git is available, but <empty> is not in a git repository; --commit needs one

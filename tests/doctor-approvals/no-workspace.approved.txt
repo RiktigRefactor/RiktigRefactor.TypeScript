@@ -10,8 +10,8 @@ Workspace
   skipped: no --workspace was given
 
 Refactorings
-  rename
-  extract-iife
+  rename (experimental)
+  extract-iife (experimental)
 
 Git
   skipped: no --workspace was given

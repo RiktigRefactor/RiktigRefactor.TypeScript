@@ -43,7 +43,7 @@ After the change it type-checks the result and re-binds every identifier.
 ## Command
 
 ```shell
-riktig-ts unroll-loop --workspace tsconfig.json --file src/scores.ts --at 12:5 [--apply] [--json]
+riktig-ts unroll-loop --experimental --workspace tsconfig.json --file src/scores.ts --at 12:5 [--apply] [--json]
 ```
 
 See [the command line](command-line.md) for the options every command accepts.

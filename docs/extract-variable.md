@@ -35,7 +35,7 @@ Comments and line breaks inside the selection move with it.
 ## Command
 
 ```shell
-riktig-ts extract-variable --workspace tsconfig.json --file src/order.ts --from 12:12 --to 12:24 --new-name subtotal
+riktig-ts extract-variable --experimental --workspace tsconfig.json --file src/order.ts --from 12:12 --to 12:24 --new-name subtotal
 ```
 
 See [the command line](command-line.md) for the options every command accepts.

@@ -31,7 +31,7 @@ After the change it type-checks the result and re-binds every identifier.
 ## Command
 
 ```shell
-riktig-ts remove-unused-import --workspace tsconfig.json --file src/order.ts --at 1:10
+riktig-ts remove-unused-import --experimental --workspace tsconfig.json --file src/order.ts --at 1:10
 ```
 
 See [the command line](command-line.md) for the options every command accepts.

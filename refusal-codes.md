@@ -82,4 +82,5 @@ A new code is listed in the release notes.
 | `class-not-supported` | Extract Method: the new function has to be a `static #` method, because the selection uses `this` or a private or protected member, but the class is a class expression, has no name, has a decorator, has its name hidden at the selection, the selection is in a computed member name, or the compiler options' target has no `#` names. |
 | `this-may-be-uninitialized` | Extract Method: the selection uses `this` in the constructor of a derived class and is not after a `super(...)` statement of the constructor's body, so passing `this` could throw where the selection would not have read it. |
 | `file-not-type-checked` | Extract Method: the file has a `@ts-nocheck` comment, so the compiler would not report what the extraction breaks. |
+| `experimental-refactoring` | The refactoring is experimental, and the request does not opt in with `experimental` (`--experimental` on the command line). Every refactoring of this tool is experimental. |
 | `internal-verification-failed` | The tool's own check of its result failed. This is a bug in the tool; please report it. |

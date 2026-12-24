@@ -19,7 +19,7 @@ It refuses when:
 ## Command
 
 ```shell
-riktig-ts move-static-member --workspace tsconfig.json --file src/order.ts --at 12:12 --target src/pricing.ts#Pricing
+riktig-ts move-static-member --experimental --workspace tsconfig.json --file src/order.ts --at 12:12 --target src/pricing.ts#Pricing
 ```
 
 See [the command line](command-line.md) for the options every command accepts.

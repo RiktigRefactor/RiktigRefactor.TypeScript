@@ -21,6 +21,7 @@ The workspace is the set of files a `tsconfig.json` includes.
 
 Positions are 1-based, and columns count Unicode scalar values.
 
+- `--experimental` is needed by every refactoring, because they are all experimental; without it the command refuses with `experimental-refactoring`.
 - `--apply` writes the changes to disk.
 - `--json` prints the result using the shared protocol, without the diff.
 

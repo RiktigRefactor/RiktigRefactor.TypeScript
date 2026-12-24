@@ -117,7 +117,7 @@ export async function diagnose(tsconfigOption: string | undefined, context: Doct
         tool: { name: toolName, ...context.tool },
         newerVersion: await context.checkForNewerVersion(),
         workspace,
-        refactorings: context.refactorings.map((name) => ({ name, experimental: false })),
+        refactorings: context.refactorings.map((name) => ({ name, experimental: true })),
         git: inspectGit(tsconfigOption, context),
         skill: inspectSkill(context),
     };

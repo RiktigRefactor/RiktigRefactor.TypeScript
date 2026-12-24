@@ -20,7 +20,7 @@ It refuses when:
 ## Command
 
 ```shell
-riktig-ts rename --workspace tsconfig.json --file src/order.ts --at 12:5 --new-name count
+riktig-ts rename --experimental --workspace tsconfig.json --file src/order.ts --at 12:5 --new-name count
 ```
 
 See [the command line](command-line.md) for the options every command accepts.

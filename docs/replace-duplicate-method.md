@@ -30,7 +30,7 @@ After the change it type-checks the result and re-binds every identifier.
 ## Command
 
 ```shell
-riktig-ts replace-duplicate-method --workspace tsconfig.json --file src/foo.ts --at 12:10 --keep total
+riktig-ts replace-duplicate-method --experimental --workspace tsconfig.json --file src/foo.ts --at 12:10 --keep total
 ```
 
 See [the command line](command-line.md) for the options every command accepts.

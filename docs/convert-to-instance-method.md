@@ -21,7 +21,7 @@ After the change it type-checks the result and re-binds every identifier.
 ## Command
 
 ```shell
-riktig-ts convert-to-instance-method --workspace tsconfig.json --file src/order.ts --at 12:10 --receiver order
+riktig-ts convert-to-instance-method --experimental --workspace tsconfig.json --file src/order.ts --at 12:10 --receiver order
 ```
 
 The position is on the function's name, in its declaration or at a call.

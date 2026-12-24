@@ -11,8 +11,8 @@ Workspace
   with TypeScript <typescript>, 1 source files
 
 Refactorings
-  rename
-  extract-iife
+  rename (experimental)
+  extract-iife (experimental)
 
 Git
   git is available, and the workspace is in the repository at <project>

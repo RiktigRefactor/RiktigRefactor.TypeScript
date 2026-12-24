@@ -69,7 +69,7 @@ After extracting, it type-checks the result, checks that the call has the type t
 ## Command
 
 ```shell
-riktig-ts extract-iife --workspace tsconfig.json --file src/order.ts --from 12:19 --to 12:30
+riktig-ts extract-iife --experimental --workspace tsconfig.json --file src/order.ts --from 12:19 --to 12:30
 ```
 
 See [the command line](command-line.md) for the options every command accepts.

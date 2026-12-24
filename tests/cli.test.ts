@@ -111,7 +111,7 @@ test("report-issue reads the real version from package.json", () => {
 test("a missing tsconfig is an error in the request, not a bug", () => {
     let err = "";
     const exitCode = main(
-        ["rename", "--workspace", "no-such-tsconfig.json", "--file", "a.ts"],
+        ["rename", "--experimental", "--workspace", "no-such-tsconfig.json", "--file", "a.ts"],
         { out: () => undefined, err: (text) => (err += text) },
         fakeEnvironment,
     );
@@ -123,7 +123,18 @@ test("an unexpected error ends with how to report the bug", () => {
     const workspace = path.join(createProject(), "tsconfig.json");
     let err = "";
     const exitCode = main(
-        ["rename", "--workspace", workspace, "--file", "src/order.ts", "--at", "2:11", "--new-name", "sum"],
+        [
+            "rename",
+            "--experimental",
+            "--workspace",
+            workspace,
+            "--file",
+            "src/order.ts",
+            "--at",
+            "2:11",
+            "--new-name",
+            "sum",
+        ],
         {
             out: () => {
                 throw new Error("boom");
@@ -141,6 +152,7 @@ test("rename prints a diff and leaves the file alone", () => {
     const workspace = path.join(project, "tsconfig.json");
     const result = run([
         "rename",
+        "--experimental",
         "--workspace",
         workspace,
         "--file",
@@ -161,6 +173,7 @@ test("extract-iife --apply writes the file", () => {
     const workspace = path.join(project, "tsconfig.json");
     const result = run([
         "extract-iife",
+        "--experimental",
         "--workspace",
         workspace,
         "--file",
@@ -183,6 +196,7 @@ test("extract-method --apply writes the file", () => {
     const workspace = path.join(project, "tsconfig.json");
     const result = run([
         "extract-method",
+        "--experimental",
         "--workspace",
         workspace,
         "--file",
@@ -207,6 +221,7 @@ test("a refusal exits with 1 and prints the protocol result with --json", () => 
     const workspace = path.join(project, "tsconfig.json");
     const result = run([
         "rename",
+        "--experimental",
         "--workspace",
         workspace,
         "--file",
@@ -236,7 +251,16 @@ test("make-method-static prints a diff", () => {
         "export class Order {\n    price = 2;\n    total(qty: number) {\n        return this.price * qty;\n    }\n}\n",
     );
     const workspace = path.join(project, "tsconfig.json");
-    const result = run(["make-method-static", "--workspace", workspace, "--file", "src/order.ts", "--at", "3:5"]);
+    const result = run([
+        "make-method-static",
+        "--experimental",
+        "--workspace",
+        workspace,
+        "--file",
+        "src/order.ts",
+        "--at",
+        "3:5",
+    ]);
     assert.equal(result.exitCode, 0, result.err);
     assert.match(result.out, /^\+ {4}static total\(order: Order, qty: number\) \{$/m);
 });
@@ -250,6 +274,7 @@ test("move-static-member prints a diff", () => {
     const workspace = path.join(project, "tsconfig.json");
     const result = run([
         "move-static-member",
+        "--experimental",
         "--workspace",
         workspace,
         "--file",
@@ -261,4 +286,12 @@ test("move-static-member prints a diff", () => {
     ]);
     assert.equal(result.exitCode, 0, result.err);
     assert.match(result.out, /^\+export const run = \(\) => Pricing\.twice\(2\);$/m);
+});
+
+test("without --experimental it refuses before it loads the workspace", () => {
+    const result = run(["rename", "--workspace", "no-such-tsconfig.json", "--json"]);
+    assert.equal(result.exitCode, 1);
+    const parsed = JSON.parse(result.out);
+    assert.equal(parsed.reasons[0].code, "experimental-refactoring");
+    assert.equal(parsed.reasons[0].suggestion, "Add --experimental.");
 });

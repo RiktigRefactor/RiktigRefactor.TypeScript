@@ -3,29 +3,32 @@ import * as fs from "node:fs";
 import * as path from "node:path";
 import { parseArgs } from "node:util";
 import { unifiedDiff } from "./diff.js";
+import { refuseAsExperimental } from "./experimental.js";
+import {
+    convertToInstanceMethod,
+    extractConstant,
+    extractIife,
+    extractMethod,
+    extractObjectFromArguments,
+    extractVariable,
+    inlineFunction,
+    inlineVariable,
+    introduceGuardClause,
+    makeMethodStatic,
+    moveStaticMember,
+    moveToModule,
+    moveToModuleLevel,
+    removeDeadAssignment,
+    removeUnusedImport,
+    rename,
+    replaceDuplicateFunction,
+    replaceParameterWithValue,
+    returnFromEachBranch,
+    unrollLoop,
+} from "./index.js";
 import { applyProtocolEdits, toTextEdits } from "./edits.js";
-import { extractConstant } from "./extractConstant.js";
-import { extractIife } from "./extractIife.js";
-import { extractMethod } from "./extractMethod.js";
-import { extractVariable } from "./extractVariable.js";
 import { installInstructionsFrom } from "./installInstructions.js";
-import { inlineVariable } from "./inlineVariable.js";
-import { removeUnusedImport } from "./removeUnusedImport.js";
-import { introduceGuardClause } from "./introduceGuardClause.js";
-import { moveToModule } from "./moveToModule.js";
-import { moveToModuleLevel } from "./moveToModuleLevel.js";
-import { removeDeadAssignment } from "./removeDeadAssignment.js";
-import { replaceParameterWithValue } from "./replaceParameterWithValue.js";
-import { returnFromEachBranch } from "./returnFromEachBranch.js";
-import { unrollLoop } from "./unrollLoop.js";
-import { extractObjectFromArguments } from "./extractObjectFromArguments.js";
-import { convertToInstanceMethod } from "./convertToInstanceMethod.js";
-import { inlineFunction } from "./inlineFunction.js";
-import { replaceDuplicateFunction } from "./replaceDuplicateFunction.js";
-import { makeMethodStatic } from "./makeMethodStatic.js";
-import { moveStaticMember } from "./moveStaticMember.js";
 import type { Position, Result } from "./protocol.js";
-import { rename } from "./rename.js";
 import { currentDoctorContext, doctorCommand } from "./doctor.js";
 import { startCheckingForNewerVersion } from "./newerVersion.js";
 import { crashNotice, currentToolEnvironment, issueDraft, type ToolEnvironment } from "./reportIssue.js";
@@ -49,28 +52,29 @@ const usage = `Usage:
   riktig-ts doctor [--workspace tsconfig.json] [--json]
       Checks whether the tool can refactor in a workspace. It changes nothing.
 
-  riktig-ts rename --workspace tsconfig.json --file src/foo.ts --at 12:5 --new-name count [--apply] [--json]
-  riktig-ts extract-iife --workspace tsconfig.json --file src/foo.ts --from 12:19 --to 12:30 [--apply] [--json]
-  riktig-ts extract-method --workspace tsconfig.json --file src/foo.ts --from 12:19 --to 12:30 --new-name computeTotal [--apply] [--json]
-  riktig-ts make-method-static --workspace tsconfig.json --file src/foo.ts --at 12:5 [--receiver-name order] [--apply] [--json]
-  riktig-ts move-static-member --workspace tsconfig.json --file src/foo.ts --at 12:5 --target src/pricing.ts#Pricing [--apply] [--json]
+  riktig-ts rename --workspace tsconfig.json --file src/foo.ts --at 12:5 --new-name count --experimental [--apply] [--json]
+  riktig-ts extract-iife --workspace tsconfig.json --file src/foo.ts --from 12:19 --to 12:30 --experimental [--apply] [--json]
+  riktig-ts extract-method --workspace tsconfig.json --file src/foo.ts --from 12:19 --to 12:30 --new-name computeTotal --experimental [--apply] [--json]
+  riktig-ts make-method-static --workspace tsconfig.json --file src/foo.ts --at 12:5 [--receiver-name order] --experimental [--apply] [--json]
+  riktig-ts move-static-member --workspace tsconfig.json --file src/foo.ts --at 12:5 --target src/pricing.ts#Pricing --experimental [--apply] [--json]
 
-  riktig-ts extract-variable --workspace tsconfig.json --file src/foo.ts --from 12:19 --to 12:30 --new-name subtotal [--apply] [--json]
-  riktig-ts extract-constant --workspace tsconfig.json --file src/foo.ts --from 12:19 --to 12:30 --new-name TAX_RATE [--apply] [--json]
-  riktig-ts inline-variable --workspace tsconfig.json --file src/foo.ts --at 12:11 [--apply] [--json]
-  riktig-ts remove-unused-import --workspace tsconfig.json --file src/foo.ts --at 1:10 [--apply] [--json]
-  riktig-ts introduce-guard-clause --workspace tsconfig.json --file src/foo.ts --at 12:5 [--apply] [--json]
-  riktig-ts move-to-module-level --workspace tsconfig.json --file src/foo.ts --at 12:5 [--apply] [--json]
-  riktig-ts remove-dead-assignment --workspace tsconfig.json --file src/foo.ts --at 12:5 [--apply] [--json]
-  riktig-ts replace-parameter-with-value --workspace tsconfig.json --file src/foo.ts --at 12:5 [--apply] [--json]
-  riktig-ts return-from-each-branch --workspace tsconfig.json --file src/foo.ts --at 12:5 [--apply] [--json]
-  riktig-ts unroll-loop --workspace tsconfig.json --file src/foo.ts --at 12:5 [--apply] [--json]
-  riktig-ts convert-to-instance-method --workspace tsconfig.json --file src/foo.ts --at 12:10 --receiver order [--apply] [--json]
-  riktig-ts move-to-module --workspace tsconfig.json --file src/foo.ts --at 12:10 --target src/pricing.ts [--apply] [--json]
-  riktig-ts inline-function --workspace tsconfig.json --file src/foo.ts --at 12:5 [--apply] [--json]
-  riktig-ts extract-object-from-arguments --workspace tsconfig.json --file src/foo.ts --at 12:10 --parameters price,qty --type-name QuoteLine [--apply] [--json]
-  riktig-ts replace-duplicate-method --workspace tsconfig.json --file src/foo.ts --at 12:10 --keep total [--apply] [--json]
+  riktig-ts extract-variable --workspace tsconfig.json --file src/foo.ts --from 12:19 --to 12:30 --new-name subtotal --experimental [--apply] [--json]
+  riktig-ts extract-constant --workspace tsconfig.json --file src/foo.ts --from 12:19 --to 12:30 --new-name TAX_RATE --experimental [--apply] [--json]
+  riktig-ts inline-variable --workspace tsconfig.json --file src/foo.ts --at 12:11 --experimental [--apply] [--json]
+  riktig-ts remove-unused-import --workspace tsconfig.json --file src/foo.ts --at 1:10 --experimental [--apply] [--json]
+  riktig-ts introduce-guard-clause --workspace tsconfig.json --file src/foo.ts --at 12:5 --experimental [--apply] [--json]
+  riktig-ts move-to-module-level --workspace tsconfig.json --file src/foo.ts --at 12:5 --experimental [--apply] [--json]
+  riktig-ts remove-dead-assignment --workspace tsconfig.json --file src/foo.ts --at 12:5 --experimental [--apply] [--json]
+  riktig-ts replace-parameter-with-value --workspace tsconfig.json --file src/foo.ts --at 12:5 --experimental [--apply] [--json]
+  riktig-ts return-from-each-branch --workspace tsconfig.json --file src/foo.ts --at 12:5 --experimental [--apply] [--json]
+  riktig-ts unroll-loop --workspace tsconfig.json --file src/foo.ts --at 12:5 --experimental [--apply] [--json]
+  riktig-ts convert-to-instance-method --workspace tsconfig.json --file src/foo.ts --at 12:10 --receiver order --experimental [--apply] [--json]
+  riktig-ts move-to-module --workspace tsconfig.json --file src/foo.ts --at 12:10 --target src/pricing.ts --experimental [--apply] [--json]
+  riktig-ts inline-function --workspace tsconfig.json --file src/foo.ts --at 12:5 --experimental [--apply] [--json]
+  riktig-ts extract-object-from-arguments --workspace tsconfig.json --file src/foo.ts --at 12:10 --parameters price,qty --type-name QuoteLine --experimental [--apply] [--json]
+  riktig-ts replace-duplicate-method --workspace tsconfig.json --file src/foo.ts --at 12:10 --keep total --experimental [--apply] [--json]
 
+Every refactoring is experimental, so each one also needs --experimental.
 Positions are line:column, 1-based; columns count Unicode scalar values.
 --to is the position just after the selection.
 Without --apply, prints a unified diff. With --json, prints the protocol result instead.
@@ -96,18 +100,21 @@ interface OptionValues {
 const commands: Record<string, (workspace: Workspace, file: string, values: OptionValues) => Result> = {
     rename: (workspace, file, values) =>
         rename(workspace, {
+            experimental: true,
             file,
             position: parsePosition(values.at, "at"),
             newName: required(values["new-name"], "new-name"),
         }),
     "extract-iife": (workspace, file, values) =>
         extractIife(workspace, {
+            experimental: true,
             file,
             start: parsePosition(values.from, "from"),
             end: parsePosition(values.to, "to"),
         }),
     "extract-method": (workspace, file, values) =>
         extractMethod(workspace, {
+            experimental: true,
             file,
             start: parsePosition(values.from, "from"),
             end: parsePosition(values.to, "to"),
@@ -115,6 +122,7 @@ const commands: Record<string, (workspace: Workspace, file: string, values: Opti
         }),
     "extract-variable": (workspace, file, values) =>
         extractVariable(workspace, {
+            experimental: true,
             file,
             start: parsePosition(values.from, "from"),
             end: parsePosition(values.to, "to"),
@@ -122,43 +130,47 @@ const commands: Record<string, (workspace: Workspace, file: string, values: Opti
         }),
     "extract-constant": (workspace, file, values) =>
         extractConstant(workspace, {
+            experimental: true,
             file,
             start: parsePosition(values.from, "from"),
             end: parsePosition(values.to, "to"),
             newName: required(values["new-name"], "new-name"),
         }),
     "inline-variable": (workspace, file, values) =>
-        inlineVariable(workspace, { file, position: parsePosition(values.at, "at") }),
+        inlineVariable(workspace, { experimental: true, file, position: parsePosition(values.at, "at") }),
     "remove-unused-import": (workspace, file, values) =>
-        removeUnusedImport(workspace, { file, position: parsePosition(values.at, "at") }),
+        removeUnusedImport(workspace, { experimental: true, file, position: parsePosition(values.at, "at") }),
     "introduce-guard-clause": (workspace, file, values) =>
-        introduceGuardClause(workspace, { file, position: parsePosition(values.at, "at") }),
+        introduceGuardClause(workspace, { experimental: true, file, position: parsePosition(values.at, "at") }),
     "move-to-module-level": (workspace, file, values) =>
-        moveToModuleLevel(workspace, { file, position: parsePosition(values.at, "at") }),
+        moveToModuleLevel(workspace, { experimental: true, file, position: parsePosition(values.at, "at") }),
     "remove-dead-assignment": (workspace, file, values) =>
-        removeDeadAssignment(workspace, { file, position: parsePosition(values.at, "at") }),
+        removeDeadAssignment(workspace, { experimental: true, file, position: parsePosition(values.at, "at") }),
     "replace-parameter-with-value": (workspace, file, values) =>
-        replaceParameterWithValue(workspace, { file, position: parsePosition(values.at, "at") }),
+        replaceParameterWithValue(workspace, { experimental: true, file, position: parsePosition(values.at, "at") }),
     "return-from-each-branch": (workspace, file, values) =>
-        returnFromEachBranch(workspace, { file, position: parsePosition(values.at, "at") }),
+        returnFromEachBranch(workspace, { experimental: true, file, position: parsePosition(values.at, "at") }),
     "unroll-loop": (workspace, file, values) =>
-        unrollLoop(workspace, { file, position: parsePosition(values.at, "at") }),
+        unrollLoop(workspace, { experimental: true, file, position: parsePosition(values.at, "at") }),
     "convert-to-instance-method": (workspace, file, values) =>
         convertToInstanceMethod(workspace, {
+            experimental: true,
             file,
             position: parsePosition(values.at, "at"),
             receiver: required(values.receiver, "receiver"),
         }),
     "move-to-module": (workspace, file, values) =>
         moveToModule(workspace, {
+            experimental: true,
             file,
             position: parsePosition(values.at, "at"),
             target: required(values.target, "target"),
         }),
     "inline-function": (workspace, file, values) =>
-        inlineFunction(workspace, { file, position: parsePosition(values.at, "at") }),
+        inlineFunction(workspace, { experimental: true, file, position: parsePosition(values.at, "at") }),
     "extract-object-from-arguments": (workspace, file, values) =>
         extractObjectFromArguments(workspace, {
+            experimental: true,
             file,
             position: parsePosition(values.at, "at"),
             parameters: required(values.parameters, "parameters").split(","),
@@ -166,18 +178,21 @@ const commands: Record<string, (workspace: Workspace, file: string, values: Opti
         }),
     "replace-duplicate-method": (workspace, file, values) =>
         replaceDuplicateFunction(workspace, {
+            experimental: true,
             file,
             position: parsePosition(values.at, "at"),
             keep: required(values.keep, "keep"),
         }),
     "make-method-static": (workspace, file, values) =>
         makeMethodStatic(workspace, {
+            experimental: true,
             file,
             position: parsePosition(values.at, "at"),
             receiverName: values["receiver-name"],
         }),
     "move-static-member": (workspace, file, values) =>
         moveStaticMember(workspace, {
+            experimental: true,
             file,
             position: parsePosition(values.at, "at"),
             target: required(values.target, "target"),
@@ -237,14 +252,21 @@ export function main(
                 target: { type: "string" },
                 apply: { type: "boolean", default: false },
                 json: { type: "boolean", default: false },
+                experimental: { type: "boolean", default: false },
             },
         });
         const run = commands[command ?? ""];
         if (!run) throw new UsageError(`Unknown command ${command ?? "(none)"}.`);
-        const workspace = Workspace.fromTsconfig(required(values.workspace, "workspace"));
+        const tsconfig = required(values.workspace, "workspace");
+        if (!values.experimental) {
+            const root = path.dirname(path.resolve(tsconfig));
+            report(refuseAsExperimental(root, "Add --experimental."), values.json, output);
+            return 1;
+        }
+        const workspace = Workspace.fromTsconfig(tsconfig);
         const file = required(values.file, "file");
         const result = run(workspace, file, values);
-        report(workspace, result, values.json, output);
+        report(result, values.json, output, workspace);
         if (result.status !== "success") return 1;
         if (values.apply) {
             for (const [fileName, text] of applyProtocolEdits(workspace, result.edits))
@@ -261,7 +283,7 @@ export function main(
     }
 }
 
-function report(workspace: Workspace, result: Result, asJson: boolean, output: Output) {
+function report(result: Result, asJson: boolean, output: Output, workspace?: Workspace) {
     if (asJson) {
         output.out(JSON.stringify(result, undefined, 2) + "\n");
         return;
@@ -276,6 +298,7 @@ function report(workspace: Workspace, result: Result, asJson: boolean, output: O
         }
         return;
     }
+    if (!workspace) throw new Error("A result with edits needs the workspace that they are for.");
     const textEdits = toTextEdits(workspace, result.edits);
     for (const fileName of new Set(textEdits.map((edit) => edit.fileName))) {
         const fileEdits = textEdits.filter((edit) => edit.fileName === fileName);

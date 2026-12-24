@@ -19,7 +19,7 @@ After the change it type-checks the result and re-binds every identifier, so a r
 ## Command
 
 ```shell
-riktig-ts make-method-static --workspace tsconfig.json --file src/order.ts --at 12:5 [--receiver-name order]
+riktig-ts make-method-static --experimental --workspace tsconfig.json --file src/order.ts --at 12:5 [--receiver-name order]
 ```
 
 See [the command line](command-line.md) for the options every command accepts.

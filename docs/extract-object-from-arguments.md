@@ -45,7 +45,7 @@ After the change it type-checks the result and re-binds every identifier.
 ## Command
 
 ```shell
-riktig-ts extract-object-from-arguments --workspace tsconfig.json --file src/order.ts --at 12:10 --parameters price,qty --type-name QuoteLine
+riktig-ts extract-object-from-arguments --experimental --workspace tsconfig.json --file src/order.ts --at 12:10 --parameters price,qty --type-name QuoteLine
 ```
 
 See [the command line](command-line.md) for the options every command accepts.
