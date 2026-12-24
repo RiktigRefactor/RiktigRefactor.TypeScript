@@ -6,7 +6,6 @@ name: Publish
 # <package.json version>-main.<run number>, under the npm dist-tag "next".
 # With a version such as 1.2.3 (or: gh workflow run publish.yml -f version=1.2.3), it publishes under "latest" and
 # creates a GitHub release.
-# Nothing is published until the repository variable PUBLISH_ENABLED is true.
 # npm trusts this workflow (no token) once it is set up as the package's trusted publisher on npmjs.com.
 on:
   push:
@@ -30,7 +29,7 @@ jobs:
   package:
     runs-on: ubuntu-latest
     env:
-      PUBLISH: ${{ github.event_name == 'workflow_dispatch' && vars.PUBLISH_ENABLED == 'true' }}
+      PUBLISH: ${{ github.event_name == 'workflow_dispatch' }}
     permissions:
       contents: write
       id-token: write
