@@ -227,7 +227,9 @@ export function main(
             report(refusal, values, output);
             return 1;
         }
-        const { result, workspace } = runRequest(requestFrom(name, tsconfig, values));
+        const withCommitMessage = values["commit-message"] === true;
+        const request = requestFrom(name, tsconfig, values);
+        const { result, workspace } = runRequest(request, undefined, { withCommitMessage });
         report(result, values, output, workspace);
         if (result.status !== "success") return 1;
         if (values.apply && workspace) writeEdits(workspace, result.edits);

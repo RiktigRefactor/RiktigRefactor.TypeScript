@@ -31,7 +31,11 @@ export function refusalWithoutOptIn(
 }
 
 /** The one way the command line and the MCP server run a refactoring. */
-export function runRequest(request: Request, howToOptIn = "Set `experimental: true` in `options`."): Outcome {
+export function runRequest(
+    request: Request,
+    howToOptIn = "Set `experimental: true` in `options`.",
+    { withCommitMessage = true } = {},
+): Outcome {
     const refactoring = refactoringNamed(request.refactoring);
     if (!refactoring) throw new RequestError(`There is no refactoring ${request.refactoring}.`);
     const options = request.options ?? {};
@@ -53,6 +57,7 @@ export function runRequest(request: Request, howToOptIn = "Set `experimental: tr
         values[name] = resolved;
         resolvedAnOption = true;
     }
+    if (!withCommitMessage) values.commitMessage = false;
     const result = refactoring.run(workspace, place, values);
     if (resolvedAnOption && result.status === "success") {
         // The trailer has the options as the request gave them.

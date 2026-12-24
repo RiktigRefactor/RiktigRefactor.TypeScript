@@ -23,4 +23,7 @@ const { result } = runRequest({
 ```
 
 It writes nothing.
+
+The `commit` of a result that relied on an `allow…` option has `! r`, and names the option.
+To find out, the refactoring runs again without the option.
 The result follows the [protocol](https://github.com/RiktigRefactor/riktigrefactor.spec/blob/main/request-and-result-protocol.md): edits with 1-based lines and columns, or a refusal with a reason code.

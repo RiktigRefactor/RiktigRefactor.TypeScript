@@ -6,6 +6,11 @@ export interface ExperimentalRequest {
     experimental?: boolean;
     /** Every refactoring except Rename takes it; only a move to another file can need it. */
     allowCallerInfoChanges?: boolean;
+    /**
+     * `false` when nothing will read the result's `commit`. It then isn't checked for reliance on the
+     * `allow…` options, which means running the refactoring again, so it must not be used.
+     */
+    commitMessage?: boolean;
 }
 
 export function refuseAsExperimental(workspaceRoot: string, howToOptIn: string): RefusedResult {
