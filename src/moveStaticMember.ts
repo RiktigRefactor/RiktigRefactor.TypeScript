@@ -29,6 +29,7 @@ import {
     isSubtypeByHeritage,
     runtimeProtocolNames,
 } from "./semantics.js";
+import { visibleOutsideWarnings } from "./visibility.js";
 import type { Workspace } from "./workspace.js";
 
 export interface MoveStaticMemberRequest {
@@ -153,6 +154,7 @@ export function moveStaticMember(
                 `${cursorTrailer(workspace, "move-static-member", fileName, offset)} -> ${request.target}`,
                 { files: new Set(edits.map((edit) => edit.fileName)).size, references: references.length },
             ),
+            visibleOutsideWarnings(workspace, analysis.program, [member], "it in another class"),
         );
     } catch (error) {
         if (error instanceof Refusal) return refusalResult(workspace, error);

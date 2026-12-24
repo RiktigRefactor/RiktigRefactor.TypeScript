@@ -7,6 +7,7 @@ import { analyze, findReferences, Refusal, successResult, verifyEdits } from "./
 import type { Position, Result } from "./protocol.js";
 import { isThisParameter, parametersWithArguments } from "./semantics.js";
 import { forEachDescendant, identifierAt } from "./syntax.js";
+import { visibleOutsideWarnings } from "./visibility.js";
 import type { Workspace } from "./workspace.js";
 
 export interface ExtractObjectFromArgumentsRequest {
@@ -238,6 +239,7 @@ export function extractObjectFromArguments(workspace: Workspace, request: Extrac
                 "Extract Object from Arguments",
                 trailerFor(workspace, "extract-object-from-arguments", fileName, request.position),
             ),
+            visibleOutsideWarnings(workspace, analysis.program, [func], "other parameters"),
         );
     });
 }

@@ -8,6 +8,7 @@ import { importIsRetained, isUsableBeforeItsModuleRan, resolveModule } from "./m
 import type { Position, Result } from "./protocol.js";
 import { findDirectEval } from "./semantics.js";
 import { forEachDescendant, identifierAt } from "./syntax.js";
+import { visibleOutsideWarnings } from "./visibility.js";
 import type { Workspace } from "./workspace.js";
 
 export interface MoveToModuleRequest {
@@ -219,6 +220,7 @@ export function moveToModule(workspace: Workspace, request: MoveToModuleRequest)
                 "Move to Module",
                 trailerFor(workspace, "move-to-module", fileName, request.position),
             ),
+            visibleOutsideWarnings(workspace, analysis.program, [func], "it in another module"),
         );
     });
 }

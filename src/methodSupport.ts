@@ -1,6 +1,6 @@
 import ts from "typescript";
 import { EditMap, locationOf, type TextEdit, toProtocolEdits } from "./edits.js";
-import type { CommitMessage, RefusalCode, Result } from "./protocol.js";
+import type { CommitMessage, RefusalCode, Result, Warning } from "./protocol.js";
 import { bugReportSuggestion, refuse } from "./results.js";
 import { forEachDescendant, identifierAt } from "./syntax.js";
 import {
@@ -326,12 +326,17 @@ function isMember(symbol: ts.Symbol): boolean {
     return (symbol.flags & (ts.SymbolFlags.Property | ts.SymbolFlags.Method | ts.SymbolFlags.Accessor)) !== 0;
 }
 
-export function successResult(workspace: Workspace, edits: TextEdit[], commit: CommitMessage): Result {
+export function successResult(
+    workspace: Workspace,
+    edits: TextEdit[],
+    commit: CommitMessage,
+    warnings: Warning[] = [],
+): Result {
     return {
         status: "success",
         workspaceRoot: workspace.root,
         edits: toProtocolEdits(workspace, edits),
-        warnings: [],
+        warnings,
         commit,
     };
 }

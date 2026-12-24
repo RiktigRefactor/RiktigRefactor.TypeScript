@@ -53,6 +53,9 @@ Check the diff changes the code you meant before passing `--apply`.
 By default the command prints a diff and writes nothing; `--apply` writes the files, and `--json` prints the result as JSON.
 The exit code is 0 on success, 1 on a refusal, and 2 on an error.
 
+A success can have warnings, on stderr or in `warnings`; tell the user about them.
+`visible-outside-workspace` means that code outside the workspace could be using a declaration that was renamed, removed, moved, or given another signature.
+
 A refusal has a code, a message, usually a location, and sometimes a suggestion.
 Change the selection or the code as it says, then retry.
 Do not make the same change by hand to get around a refusal without telling the user that it is not verified.

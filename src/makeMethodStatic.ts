@@ -24,6 +24,7 @@ import {
     runtimeProtocolNames,
 } from "./semantics.js";
 import { forEachDescendant, isReservedWord, isValidIdentifierText } from "./syntax.js";
+import { visibleOutsideWarnings } from "./visibility.js";
 import type { Workspace } from "./workspace.js";
 
 export interface MakeMethodStaticRequest {
@@ -166,6 +167,12 @@ export function makeMethodStatic(
                 "Make Method Static",
                 cursorTrailer(workspace, "make-method-static", fileName, offset),
                 { files: new Set(edits.map((edit) => edit.fileName)).size, references: calls.length },
+            ),
+            visibleOutsideWarnings(
+                workspace,
+                analysis.program,
+                [method],
+                "it as a static method that takes its receiver as an argument",
             ),
         );
     } catch (error) {

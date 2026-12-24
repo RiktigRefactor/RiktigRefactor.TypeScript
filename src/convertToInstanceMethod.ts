@@ -16,6 +16,7 @@ import type { Position, Result } from "./protocol.js";
 import { checkIsInstanceOf } from "./receivers.js";
 import { isAssignmentTarget, findDirectEval, runtimeProtocolNames } from "./semantics.js";
 import { forEachDescendant, identifierAt } from "./syntax.js";
+import { visibleOutsideWarnings } from "./visibility.js";
 import type { Workspace } from "./workspace.js";
 
 export interface ConvertToInstanceMethodRequest {
@@ -292,6 +293,7 @@ export function convertToInstanceMethod(workspace: Workspace, request: ConvertTo
                 "Convert to Instance Method",
                 trailerFor(workspace, "convert-to-instance-method", fileName, request.position),
             ),
+            visibleOutsideWarnings(workspace, analysis.program, [func], "a method in place of the function"),
         );
     });
 }

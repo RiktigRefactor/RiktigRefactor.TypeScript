@@ -15,6 +15,7 @@ import {
 } from "./methodSupport.js";
 import type { Position, Result } from "./protocol.js";
 import { forEachDescendant } from "./syntax.js";
+import { visibleOutsideWarnings } from "./visibility.js";
 import type { Workspace } from "./workspace.js";
 
 export interface InlineVariableRequest {
@@ -177,6 +178,7 @@ export function inlineVariable(workspace: Workspace, request: InlineVariableRequ
                 "Inline Variable",
                 `Refactor: inline-variable typescript ${workspace.relativePath(fileName)}:${request.position.line}:${request.position.column}`,
             ),
+            visibleOutsideWarnings(workspace, analysis.program, [declaration], "it removed"),
         );
     } catch (error) {
         if (error instanceof Refusal) return refusalResult(workspace, error);

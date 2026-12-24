@@ -7,6 +7,7 @@ import { analyze, findReferences, Refusal, successResult, verifyEdits } from "./
 import type { Position, Result } from "./protocol.js";
 import { identifierAt, forEachDescendant } from "./syntax.js";
 import { isThisParameter, parametersWithArguments } from "./semantics.js";
+import { visibleOutsideWarnings } from "./visibility.js";
 import type { Workspace } from "./workspace.js";
 
 export interface ReplaceParameterWithValueRequest {
@@ -151,6 +152,7 @@ export function replaceParameterWithValue(workspace: Workspace, request: Replace
                 "Replace Parameter with Value",
                 trailerFor(workspace, "replace-parameter-with-value", fileName, request.position),
             ),
+            visibleOutsideWarnings(workspace, analysis.program, [func], "one parameter fewer"),
         );
     });
 }

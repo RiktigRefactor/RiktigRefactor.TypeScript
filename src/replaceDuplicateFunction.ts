@@ -13,6 +13,7 @@ import {
 } from "./methodSupport.js";
 import type { Position, Result } from "./protocol.js";
 import { forEachDescendant, identifierAt } from "./syntax.js";
+import { visibleOutsideWarnings } from "./visibility.js";
 import type { Workspace } from "./workspace.js";
 
 export interface ReplaceDuplicateFunctionRequest {
@@ -154,6 +155,7 @@ export function replaceDuplicateFunction(workspace: Workspace, request: ReplaceD
                 "Replace Duplicate Method with Call",
                 trailerFor(workspace, "replace-duplicate-method", fileName, request.position),
             ),
+            visibleOutsideWarnings(workspace, analysis.program, [duplicate], "it removed"),
         );
     });
 }

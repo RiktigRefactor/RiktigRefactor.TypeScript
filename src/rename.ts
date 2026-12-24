@@ -14,6 +14,7 @@ import {
 import { findUseAsTypeWithOptionalMember } from "./structuralReaders.js";
 import { forEachDescendant, identifierAt, isReservedWord, isValidIdentifierText } from "./syntax.js";
 import { collectBoundOccurrences, describeDiagnostic, findBindingChanges, findNewDiagnostics } from "./verification.js";
+import { visibleOutsideWarnings } from "./visibility.js";
 import type { Workspace } from "./workspace.js";
 
 export interface RenameRequest {
@@ -201,7 +202,10 @@ export function rename(workspace: Workspace, request: RenameRequest): Result {
         status: "success",
         workspaceRoot: workspace.root,
         edits: toProtocolEdits(workspace, edits),
-        warnings: findStringsNamingSymbol(program, workspace, oldName),
+        warnings: [
+            ...findStringsNamingSymbol(program, workspace, oldName),
+            ...visibleOutsideWarnings(workspace, program, renamedDeclaration(checker, symbol), "its old name gone"),
+        ],
         commit: commitMessage(
             `Rename \`${qualifiedName(definition)}\` -> \`${qualifiedName(definition, newName)}\``,
             "Rename",
@@ -209,6 +213,15 @@ export function rename(workspace: Workspace, request: RenameRequest): Result {
             { files: fileCount, references: edits.length },
         ),
     };
+}
+
+/** The declaration that is renamed; of an import, the one it names, unless the import gives it a name of its own. */
+function renamedDeclaration(checker: ts.TypeChecker, symbol: ts.Symbol): ts.NamedDeclaration[] {
+    if (symbol.flags & ts.SymbolFlags.Alias) {
+        const target = checker.getAliasedSymbol(symbol);
+        if (target.name === symbol.name) symbol = target;
+    }
+    return (symbol.declarations ?? []).slice(0, 1);
 }
 
 /** An exported name is a property of the module's object, which a value of type `any` can hold. */
