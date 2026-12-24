@@ -1,4 +1,5 @@
 import ts from "typescript";
+import { commitMessage, qualifiedName } from "./commitMessage.js";
 import { offsetOf, type TextEdit } from "./edits.js";
 import {
     analyze,
@@ -133,13 +134,15 @@ export function moveStaticMember(
             });
             if (refusal) return refusal;
         }
-        const sourceName = source.name!.text;
         return successResult(
             workspace,
             edits,
-            `. r Move ${sourceName}.${memberName} to ${targetName}`,
-            `Behavior-preserving move of a static member, updating ${references.length} reference${references.length === 1 ? "" : "s"}.`,
-            `${cursorTrailer(workspace, "move-static-member", fileName, offset)} -> ${request.target}`,
+            commitMessage(
+                `Move \`${qualifiedName(member)}\` -> \`${qualifiedName(target)}.${memberName}\``,
+                "Move Static Member",
+                `${cursorTrailer(workspace, "move-static-member", fileName, offset)} -> ${request.target}`,
+                { files: new Set(edits.map((edit) => edit.fileName)).size, references: references.length },
+            ),
         );
     } catch (error) {
         if (error instanceof Refusal) return refusalResult(workspace, error);

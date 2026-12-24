@@ -1,0 +1,8 @@
+{
+  "refuse": "type-not-nameable",
+  "spec": [
+    "ECMAScript §14.10 The return Statement",
+    "TypeScript feature: type aliases"
+  ],
+  "notes": "At the selection, the name in the return type means a local type."
+}

@@ -1,0 +1,10 @@
+{
+  "options": {
+    "newName": "extracted"
+  },
+  "spec": [
+    "ECMAScript §14.10 The return Statement",
+    "TypeScript feature: union types"
+  ],
+  "notes": "The inferred return type is a union over returns in and before the selection."
+}

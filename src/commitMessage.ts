@@ -1,0 +1,150 @@
+import ts from "typescript";
+import type { CommitMessage } from "./protocol.js";
+import { isParenthesesOrTypeAssertion } from "./semantics.js";
+import { isValidIdentifierText } from "./syntax.js";
+
+/** How many places a refactoring changed, for the commit body. */
+export interface ChangeCount {
+    files: number;
+    references: number;
+}
+
+/** A commit message in Arlo's Commit Notation; a refactoring by a trusted tool is `. r`. */
+export function commitMessage(
+    subject: string,
+    refactoringName: string,
+    trailer: string,
+    count?: ChangeCount,
+): CommitMessage {
+    let body = `Behavior-preserving ${refactoringName}`;
+    if (count) body += ` across ${plural(count.files, "file")} (${plural(count.references, "reference")})`;
+    return { subject: `. r ${subject}`, body: `${body}.`, trailer };
+}
+
+function plural(count: number, noun: string): string {
+    if (count === 1) return `1 ${noun}`;
+    return `${count} ${noun}s`;
+}
+
+/**
+ * The declaration's name with the namespaces, classes and functions around it, such as `Order.total.count`.
+ * `name` replaces the declaration's own name.
+ */
+export function qualifiedName(declaration: ts.Declaration, name?: string): string {
+    let container: ts.Node = declaration.parent;
+    // A parameter property, or `this.x = ...`, declares a member of the class, not a local of a function.
+    if (ts.isParameterPropertyDeclaration(declaration, declaration.parent) || ts.isBinaryExpression(declaration)) {
+        container = ts.findAncestor(declaration.parent, ts.isClassLike) ?? container;
+    }
+    let ownName = ownSegment(declaration);
+    if (name !== undefined) ownName = segmentOfText(name);
+    return join([...segmentsOutwardFrom(container), ownName]);
+}
+
+/** The qualified name of the function, class or namespace that holds the node; undefined at module level. */
+export function enclosingName(node: ts.Node): string | undefined {
+    for (let current: ts.Node | undefined = node.parent; current; current = current.parent) {
+        // An object literal or an interface qualifies its members, but is not by itself a place where code is.
+        const isPlaceOfCode = ts.isFunctionLike(current) || ts.isClassLike(current) || ts.isModuleDeclaration(current);
+        if (isPlaceOfCode && containerSegment(current) !== undefined) return join(segmentsOutwardFrom(current));
+    }
+    return undefined;
+}
+
+/** ` in \`Order.total\``, or ` from ...`; nothing when the node is at module level. */
+export function enclosingPhrase(preposition: "in" | "from", node: ts.Node): string {
+    const name = enclosingName(node);
+    if (name === undefined) return "";
+    return ` ${preposition} \`${name}\``;
+}
+
+/**
+ * The declaration that gives the identifier its name, also when the identifier is a use, here or in another file.
+ * An import or export under the same name leads on to what it imports; `as`, default and namespace names stay.
+ */
+export function definitionOf(checker: ts.TypeChecker, identifier: ts.Node): ts.Declaration | undefined {
+    let symbol = checker.getSymbolAtLocation(identifier);
+    const parent = identifier.parent;
+    if (ts.isShorthandPropertyAssignment(parent) && parent.name === identifier) {
+        symbol = checker.getShorthandAssignmentValueSymbol(parent);
+    }
+    while (symbol && symbol.flags & ts.SymbolFlags.Alias) {
+        const alias = symbol.declarations?.[0];
+        if (!alias || !(ts.isImportSpecifier(alias) || ts.isExportSpecifier(alias)) || alias.propertyName) break;
+        symbol = checker.getImmediateAliasedSymbol(symbol);
+    }
+    return symbol?.valueDeclaration ?? symbol?.declarations?.[0];
+}
+
+function segmentsOutwardFrom(node: ts.Node): string[] {
+    const segments: string[] = [];
+    for (let current: ts.Node | undefined = node; current; current = current.parent) {
+        const segment = containerSegment(current);
+        if (segment !== undefined) segments.unshift(segment);
+    }
+    return segments;
+}
+
+/** The part that the node adds to the names of what is inside it, if any. */
+function containerSegment(node: ts.Node): string | undefined {
+    if (ts.isFunctionDeclaration(node) || ts.isClassDeclaration(node)) return ownSegment(node);
+    if (ts.isMethodDeclaration(node) || ts.isAccessor(node)) return ownSegment(node);
+    if (ts.isConstructorDeclaration(node)) return "constructor";
+    if (ts.isInterfaceDeclaration(node) || ts.isEnumDeclaration(node) || ts.isTypeAliasDeclaration(node))
+        return ownSegment(node);
+    if (ts.isModuleDeclaration(node)) {
+        if (ts.isIdentifier(node.name) && !(node.flags & ts.NodeFlags.GlobalAugmentation)) return node.name.text;
+        return undefined;
+    }
+    if (
+        ts.isArrowFunction(node) ||
+        ts.isFunctionExpression(node) ||
+        ts.isClassExpression(node) ||
+        ts.isObjectLiteralExpression(node)
+    ) {
+        return segmentOfValue(node);
+    }
+    return undefined;
+}
+
+/** A function, class or object literal is named by what it is assigned to. */
+function segmentOfValue(value: ts.Expression): string | undefined {
+    let outer: ts.Node = value;
+    while (isParenthesesOrTypeAssertion(outer.parent)) outer = outer.parent;
+    const parent = outer.parent;
+    if (ts.isVariableDeclaration(parent) || ts.isPropertyDeclaration(parent) || ts.isPropertyAssignment(parent))
+        return ownSegment(parent);
+    if (ts.isExportAssignment(parent)) return "default";
+    if ((ts.isFunctionExpression(value) || ts.isClassExpression(value)) && value.name) return value.name.text;
+    return undefined;
+}
+
+function ownSegment(declaration: ts.Declaration): string {
+    if (ts.isConstructorDeclaration(declaration)) return "constructor";
+    const name = ts.getNameOfDeclaration(declaration);
+    // Only `export default` declares a function or class without a name.
+    if (!name) return "default";
+    if (ts.isIdentifier(name) || ts.isPrivateIdentifier(name)) return name.text;
+    if (ts.isStringLiteralLike(name) || ts.isNumericLiteral(name)) return segmentOfText(name.text);
+    if (ts.isComputedPropertyName(name)) {
+        const key = name.expression;
+        if (ts.isStringLiteralLike(key)) return segmentOfText(key.text);
+        return `[${key.getText()}]`;
+    }
+    return name.getText();
+}
+
+function segmentOfText(text: string): string {
+    if (isValidIdentifierText(text.replace(/^#/, ""))) return text;
+    if (/^\d+$/.test(text)) return `[${text}]`;
+    return `[${JSON.stringify(text)}]`;
+}
+
+function join(segments: readonly string[]): string {
+    let joined = "";
+    for (const segment of segments) {
+        if (joined !== "" && !segment.startsWith("[")) joined += ".";
+        joined += segment;
+    }
+    return joined;
+}

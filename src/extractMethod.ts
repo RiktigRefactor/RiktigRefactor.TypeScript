@@ -1,4 +1,5 @@
 import ts from "typescript";
+import { commitMessage, enclosingPhrase, qualifiedName } from "./commitMessage.js";
 import { locationOf, type NewPositionOrigin, type PositionMap, type TextEdit, toProtocolEdits } from "./edits.js";
 import {
     checkIdentifierBindsTo,
@@ -15,10 +16,12 @@ import {
     type SelectionRequest,
     typeAsUsed,
 } from "./extractionAnalysis.js";
+import { describeType, findMovedExpressionTypeChange, withSortedUnions } from "./movedCodeTypes.js";
 import type { RefusalCode, Result } from "./protocol.js";
 import { bugReportSuggestion, refuse } from "./results.js";
 import { isClassFieldInitializerBoundary, isRuntimeFunction, runtimeProtocolNames } from "./semantics.js";
 import { forEachDescendant, isValidIdentifierText } from "./syntax.js";
+import { findSignatureChange, tailReturnTypeText } from "./tailReturn.js";
 import {
     collectBoundOccurrences,
     describeDiagnostic,
@@ -72,7 +75,7 @@ export function extractMethod(
             return refuse(workspace, error.code, error.message, site(error.node), error.suggestion);
         throw error;
     }
-    if (naive) return successResult(workspace, fileName, start, end, request.newName, plan.edits);
+    if (naive) return successResult(workspace, fileName, start, end, request.newName, plan);
 
     const changedWorkspace = workspace.withChangedFiles(new Map([[fileName, plan.changedText]]));
     const changedProgram = changedWorkspace.createLanguageService().getProgram()!;
@@ -99,7 +102,7 @@ export function extractMethod(
     if (verificationProblem) {
         return refuse(workspace, "internal-verification-failed", verificationProblem, site(), bugReportSuggestion);
     }
-    return successResult(workspace, fileName, start, end, request.newName, plan.edits);
+    return successResult(workspace, fileName, start, end, request.newName, plan);
 }
 
 function successResult(
@@ -108,20 +111,20 @@ function successResult(
     start: number,
     end: number,
     newName: string,
-    edits: TextEdit[],
+    plan: MethodPlan,
 ): Result {
     const location = locationOf(workspace, fileName, start, end);
     const range = `${location.start.line}:${location.start.column}-${location.end.line}:${location.end.column}`;
     return {
         status: "success",
         workspaceRoot: workspace.root,
-        edits: toProtocolEdits(workspace, edits),
+        edits: toProtocolEdits(workspace, plan.edits),
         warnings: [],
-        commit: {
-            subject: `. r Extract Method ${newName} in ${location.file} at line ${location.start.line}`,
-            body: "Behavior-preserving extraction of a function that is called where its code was.",
-            trailer: `Refactor: extract-method typescript ${location.file}:${range} ${newName}`,
-        },
+        commit: commitMessage(
+            `Extract Method \`${plan.newFunctionName}\`${enclosingPhrase("from", plan.selected)}`,
+            "Extract Method",
+            `Refactor: extract-method typescript ${location.file}:${range} ${newName}`,
+        ),
     };
 }
 
@@ -132,6 +135,10 @@ interface TypeChange {
 
 interface MethodPlan {
     edits: TextEdit[];
+    /** The new function's qualified name where it is declared. */
+    newFunctionName: string;
+    /** The first selected node, as it was before the edit. */
+    selected: ts.Node;
     changedText: string;
     positions: MovedTextMap;
     /** True for a position, in the changed file, in the new function's parameters or return type. */
@@ -345,7 +352,10 @@ class MethodPlanner {
         if (!this.naive) this.checkNewName(home);
 
         const { selection, parameters } = this.extraction;
-        const outputs = this.naive ? [] : parameters.filter((parameter) => parameter.isWrittenInSelection);
+        const { tailReturn } = this.extraction;
+        // Nothing runs after a selection that returns, so nothing is passed back.
+        let outputs: Parameter[] = [];
+        if (!this.naive && !tailReturn) outputs = parameters.filter((parameter) => parameter.isWrittenInSelection);
         if (outputs.length > 1 && outputs.some((output) => output.name === "__proto__")) {
             throw new Refusal(
                 "runtime-protocol-name",
@@ -362,6 +372,9 @@ class MethodPlanner {
         let returnTypeText: string;
         if (selection.kind === "expression") {
             returnTypeText = this.analysis.expressionReturnTypeText(selection.expression);
+            this.checkTypeText(returnTypeText, home, typeParametersUsed);
+        } else if (tailReturn) {
+            returnTypeText = tailReturnTypeText(this.analysis, tailReturn, this.first);
             this.checkTypeText(returnTypeText, home, typeParametersUsed);
         } else if (outputs.length === 0) returnTypeText = "void";
         else if (outputs.length === 1) returnTypeText = outputs[0].typeText;
@@ -751,7 +764,7 @@ class MethodPlanner {
      * Collects the type parameters of enclosing functions and classes that the type mentions.
      */
     private checkTypeText(typeText: string, home: Home, typeParametersUsed: Set<ts.Symbol>) {
-        const parsed = ts.createSourceFile("type.ts", `type _ = ${typeText};`, ts.ScriptTarget.Latest, true);
+        const parsed = ts.createSourceFile("type.ts", `type _ = () => ${typeText};`, ts.ScriptTarget.Latest, true);
         const declaredInTheType = new Set<string>();
         forEachDescendant(parsed, (node) => {
             if (ts.isTypeParameterDeclaration(node)) declaredInTheType.add(node.name.text);
@@ -908,6 +921,8 @@ class MethodPlanner {
             });
             call.add(" } = ");
         }
+        const { tailReturn } = this.extraction;
+        if (tailReturn && !tailReturn.isBareCall) call.add("return ");
         call.add("", "call");
         if (classDeclaration) call.add(classDeclaration.name!.text, "className").add(".").add(`#${newName}`, "callee");
         else call.add(newName, "callee");
@@ -1000,8 +1015,13 @@ class MethodPlanner {
         const callPosition = (mark: string) => start + call.offsetOf(mark);
         const functionPosition = (mark: string) => functionStart + header.offsetOf(mark);
 
+        let newFunctionName: string = newName;
+        if (classDeclaration) newFunctionName = `${qualifiedName(classDeclaration)}.#${newName}`;
+
         return {
             edits,
+            newFunctionName,
+            selected: this.first,
             changedText,
             positions,
             isInSignature(newPosition) {
@@ -1011,47 +1031,44 @@ class MethodPlanner {
             findTypeChange(newProgram) {
                 const newChecker = newProgram.getTypeChecker();
                 const newSourceFile = newProgram.getSourceFile(fileName)!;
-                const describe = (typeChecker: ts.TypeChecker, type: ts.Type) =>
-                    typeChecker.typeToString(type, undefined, ts.TypeFormatFlags.NoTruncation);
-                const movedNodes = new Map<string, ts.Node>();
-                forEachDescendant(newSourceFile, (node) => {
-                    const nodeStart = node.getStart(newSourceFile);
-                    if (nodeStart < bodyStart || node.end > bodyStart + body.length) return;
-                    const key = `${nodeStart}:${node.end}:${node.kind}`;
-                    if (!movedNodes.has(key)) movedNodes.set(key, node);
-                });
+                if (tailReturn) {
+                    const declaration = tailReturn.enclosingFunction;
+                    const message = findSignatureChange(
+                        { checker, declaration },
+                        {
+                            checker: newChecker,
+                            sourceFile: newSourceFile,
+                            start: positions.oldToNew(fileName, declaration.getStart(sourceFile)),
+                            end: positions.oldEndToNew(declaration.end),
+                        },
+                    );
+                    if (message) return { code: "type-would-change", message };
+                }
+                const difference = findMovedExpressionTypeChange(
+                    { checker, sourceFile, selectedNodes },
+                    { checker: newChecker, sourceFile: newSourceFile, bodyStart, bodyEnd: bodyStart + body.length },
+                    (node) => positions.oldToNew(fileName, node.getStart(sourceFile)),
+                    (node) => positions.oldEndToNew(node.end),
+                    tailReturn && withSortedUnions,
+                );
                 let change: TypeChange | undefined;
-                const compare = (node: ts.Node) => {
-                    if (change) return;
-                    if (isExpressionWithAType(node)) {
-                        const newStart = positions.oldToNew(fileName, node.getStart(sourceFile));
-                        const moved = movedNodes.get(`${newStart}:${positions.oldEndToNew(node.end)}:${node.kind}`);
-                        const expression = node.getText(sourceFile);
-                        if (!moved) {
-                            change = {
-                                code: "internal-verification-failed",
-                                message: `The moved expression \`${expression}\` was not found in the new function.`,
-                            };
-                            return;
-                        }
-                        const oldType = describe(checker, checker.getTypeAtLocation(node));
-                        const newType = describe(newChecker, newChecker.getTypeAtLocation(moved));
-                        if (oldType !== newType) {
-                            let code: RefusalCode = "type-would-change";
-                            if (usesThis && /\bthis\b/.test(oldType)) code = "this-type";
-                            change = {
-                                code,
-                                message: `\`${expression}\` has type \`${oldType}\`, but in the new function it would have type \`${newType}\`.`,
-                            };
-                            return;
-                        }
-                    }
-                    ts.forEachChild(node, compare);
-                };
-                for (const selected of selectedNodes) compare(selected);
+                if (difference && !difference.newType) {
+                    change = {
+                        code: "internal-verification-failed",
+                        message: `The moved expression \`${difference.expression}\` was not found in the new function.`,
+                    };
+                } else if (difference) {
+                    const { expression, oldType, newType } = difference;
+                    let code: RefusalCode = "type-would-change";
+                    if (usesThis && /\bthis\b/.test(oldType)) code = "this-type";
+                    change = {
+                        code,
+                        message: `\`${expression}\` has type \`${oldType}\`, but in the new function it would have type \`${newType}\`.`,
+                    };
+                }
                 if (change || selection.kind !== "expression") return change;
 
-                const oldType = describe(checker, typeAsUsed(checker, selection.expression));
+                const oldType = describeType(checker, typeAsUsed(checker, selection.expression));
                 const newCall = findNodeAt(newSourceFile, callPosition("call"), callPosition("callEnd"));
                 if (!newCall) {
                     return {
@@ -1059,7 +1076,7 @@ class MethodPlanner {
                         message: "The call that replaces the expression was not found.",
                     };
                 }
-                const newType = describe(newChecker, newChecker.getTypeAtLocation(newCall));
+                const newType = describeType(newChecker, newChecker.getTypeAtLocation(newCall));
                 if (oldType === newType) return undefined;
                 let code: RefusalCode = "type-would-change";
                 if (usesThis && /\bthis\b/.test(oldType)) code = "this-type";
@@ -1214,9 +1231,4 @@ function isLookedUpInScope(identifier: ts.Identifier): boolean {
     if (ts.isMetaProperty(parent) || ts.isImportTypeNode(parent)) return false;
     if (ts.isTypePredicateNode(parent) && parent.parameterName === identifier) return false;
     return true;
-}
-
-function isExpressionWithAType(node: ts.Node): boolean {
-    if (node.kind === ts.SyntaxKind.ThisKeyword || ts.isOmittedExpression(node)) return false;
-    return ts.isExpression(node) && !ts.isPartOfTypeNode(node);
 }

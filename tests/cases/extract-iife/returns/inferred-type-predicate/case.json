@@ -1,0 +1,7 @@
+{
+  "spec": [
+    "ECMAScript §14.10 The return Statement",
+    "TypeScript feature: type predicates"
+  ],
+  "notes": "The inferred type predicate is written on the new function, so the enclosing function keeps it."
+}

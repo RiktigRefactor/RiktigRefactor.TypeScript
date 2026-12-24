@@ -1,0 +1,9 @@
+{
+  "options": {
+    "newName": "extracted"
+  },
+  "spec": [
+    "ECMAScript §14.10 The return Statement"
+  ],
+  "notes": "Every path of the whole body returns, so the call returns what the new function returned."
+}

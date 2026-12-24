@@ -1,0 +1,10 @@
+{
+  "options": {
+    "newName": "extracted"
+  },
+  "refuse": "non-local-control-flow",
+  "spec": [
+    "ECMAScript §14.10 The return Statement"
+  ],
+  "notes": "The selection ends a loop body, not the function body."
+}

@@ -1,0 +1,9 @@
+{
+  "options": {
+    "newName": "extracted"
+  },
+  "spec": [
+    "ECMAScript §14.10 The return Statement"
+  ],
+  "notes": "The selection never falls through: it returns or does not end."
+}

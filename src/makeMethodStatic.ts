@@ -1,4 +1,5 @@
 import ts from "typescript";
+import { commitMessage, qualifiedName } from "./commitMessage.js";
 import { offsetOf, type TextEdit } from "./edits.js";
 import {
     analyze,
@@ -161,9 +162,12 @@ export function makeMethodStatic(
         return successResult(
             workspace,
             edits,
-            `. r Make ${className}.${methodName} static`,
-            `Behavior-preserving change of an instance method to a static method, updating ${calls.length} call${calls.length === 1 ? "" : "s"}.`,
-            cursorTrailer(workspace, "make-method-static", fileName, offset),
+            commitMessage(
+                `Make Static \`${qualifiedName(method)}\``,
+                "Make Method Static",
+                cursorTrailer(workspace, "make-method-static", fileName, offset),
+                { files: new Set(edits.map((edit) => edit.fileName)).size, references: calls.length },
+            ),
         );
     } catch (error) {
         if (error instanceof Refusal) return refusalResult(workspace, error);

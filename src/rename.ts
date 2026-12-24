@@ -1,4 +1,5 @@
 import ts from "typescript";
+import { commitMessage, definitionOf, qualifiedName } from "./commitMessage.js";
 import { EditMap, locationOf, offsetOf, type TextEdit, toProtocolEdits } from "./edits.js";
 import type { Position, Result, Warning } from "./protocol.js";
 import { refuse } from "./results.js";
@@ -44,6 +45,7 @@ export function rename(workspace: Workspace, request: RenameRequest): Result {
     if (!symbol)
         return refuse(workspace, "no-symbol", `\`${identifier.text}\` does not resolve to a symbol.`, identifierSite);
 
+    const definition = definitionOf(checker, identifier)!;
     const oldName = identifier.text;
     const newName = request.newName;
     const isMember = (symbol.flags & memberFlags) !== 0;
@@ -168,11 +170,12 @@ export function rename(workspace: Workspace, request: RenameRequest): Result {
         workspaceRoot: workspace.root,
         edits: toProtocolEdits(workspace, edits),
         warnings: findStringsNamingSymbol(program, workspace, oldName),
-        commit: {
-            subject: `. r Rename ${oldName} to ${newName}`,
-            body: `Behavior-preserving rename across ${fileCount} file${fileCount === 1 ? "" : "s"} (${edits.length} reference${edits.length === 1 ? "" : "s"}).`,
-            trailer: `Refactor: rename typescript ${workspace.relativePath(fileName)}:${position.line}:${position.column} ${oldName} -> ${newName}`,
-        },
+        commit: commitMessage(
+            `Rename \`${qualifiedName(definition)}\` -> \`${qualifiedName(definition, newName)}\``,
+            "Rename",
+            `Refactor: rename typescript ${workspace.relativePath(fileName)}:${position.line}:${position.column} ${oldName} -> ${newName}`,
+            { files: fileCount, references: edits.length },
+        ),
     };
 }
 

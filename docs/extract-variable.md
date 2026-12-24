@@ -1,6 +1,6 @@
-# Extract variable
+# Extract Variable
 
-Extract variable assigns the selected expression to a new `const`, inserted just before the statement that contains it, and replaces the selection with the new name.
+Extract Variable assigns the selected expression to a new `const`, inserted just before the statement that contains it, and replaces the selection with the new name.
 
 ```ts
 // Before

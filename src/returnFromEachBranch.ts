@@ -1,4 +1,5 @@
 import ts from "typescript";
+import { commitMessage, enclosingPhrase } from "./commitMessage.js";
 import type { TextEdit } from "./edits.js";
 import { hasComment, offsetOfCursor, refusingWith, trailerFor } from "./cursorSupport.js";
 import { analyze, findReferences, movedRange, Refusal, successResult, verifyEdits } from "./methodSupport.js";
@@ -147,9 +148,11 @@ export function returnFromEachBranch(workspace: Workspace, request: ReturnFromEa
         return successResult(
             workspace,
             edits,
-            `. r Return from each branch for ${name}`,
-            "",
-            trailerFor(workspace, "return-from-each-branch", fileName, request.position),
+            commitMessage(
+                `Return from Each Branch${enclosingPhrase("in", ifStatement)}`,
+                "Return from Each Branch",
+                trailerFor(workspace, "return-from-each-branch", fileName, request.position),
+            ),
         );
     });
 }

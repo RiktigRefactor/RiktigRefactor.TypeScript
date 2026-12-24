@@ -1,0 +1,6 @@
+{
+  "spec": [
+    "ECMAScript §14.10 The return Statement"
+  ],
+  "notes": "The selection is one return statement, the last of the body."
+}

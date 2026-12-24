@@ -1,4 +1,4 @@
-# Move to module level
+# Move to Module Level
 
 Moves a nested function declaration that captures nothing from enclosing scopes to module level, just before the top-level statement that contains it.
 The function keeps its text, re-indented to module level.

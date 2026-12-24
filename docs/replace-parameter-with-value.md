@@ -1,6 +1,6 @@
-# Replace parameter with value
+# Replace Parameter with Value
 
-Replace parameter with value removes a parameter that every call passes the same literal for, and declares it inside the function instead: `function pad(text: string, width: number) {...}` called only as `pad(x, 4)` becomes `function pad(text: string) { let width: number = 4; ... }` called as `pad(x)`.
+Replace Parameter with Value removes a parameter that every call passes the same literal for, and declares it inside the function instead: `function pad(text: string, width: number) {...}` called only as `pad(x, 4)` becomes `function pad(text: string) { let width: number = 4; ... }` called as `pad(x)`.
 The cursor goes on the parameter, in the function declaration or in a use of it in the body.
 The parameter is removed from the declaration and its argument from every call in the workspace, including calls in other files.
 
@@ -22,7 +22,7 @@ const score = runningScore(game);
 ```
 
 The new `let` keeps the parameter's name and type annotation and is the first statement of the body, after any directives such as `"use strict"`.
-It is a `let` so a body that assigns the parameter keeps working; the value is not substituted into the uses (use inline variable for that afterwards, when nothing assigns it).
+It is a `let` so a body that assigns the parameter keeps working; the value is not substituted into the uses (use Inline Variable for that afterwards, when nothing assigns it).
 
 Every call must pass the same number, string, no-substitution template, boolean or `null` literal; a negative number counts.
 Such a literal has no effect and cannot throw, so evaluating it in the body instead of at the call changes no order or count of evaluation.

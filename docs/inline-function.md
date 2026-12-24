@@ -1,6 +1,6 @@
-# Inline function
+# Inline Function
 
-Inline function replaces one call of a function with the function's body.
+Inline Function replaces one call of a function with the function's body.
 The cursor goes on the name of the call.
 Each argument becomes a `const` named after its parameter (keeping the parameter's type annotation), the body's statements follow, and the call is replaced by the returned expression, in parentheses unless it is a simple expression.
 The definition and every other call stay as they are.
@@ -32,7 +32,7 @@ function run(): string {
 
 The function must be a function declaration in the same file, with plain required parameters, and a body of `const`, `let`, and expression statements followed by one final `return` of a value.
 The new statements go right before the call's statement, so the call must be evaluated exactly once there: it can be the whole value of a `return`, an expression statement, or an initializer, the first operand of an operator, the condition of an `if` (not `else if`), the discriminant of a `switch`, or the iterable of a `for...of`.
-Anything evaluated earlier in the statement must be provably independent of the call (see [inline variable](inline-variable.md) for what counts as stable).
+Anything evaluated earlier in the statement must be provably independent of the call (see [Inline Variable](inline-variable.md) for what counts as stable).
 
 It refuses when:
 

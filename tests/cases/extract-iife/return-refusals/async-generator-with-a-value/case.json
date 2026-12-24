@@ -1,0 +1,9 @@
+{
+  "refuse": "non-local-control-flow",
+  "naiveShouldFail": true,
+  "spec": [
+    "ECMAScript §14.10 The return Statement",
+    "ECMAScript §27.6 AsyncGenerator Objects"
+  ],
+  "notes": "`return` awaits its value inside the selection's `try`; returning the call would await it after the `catch`."
+}

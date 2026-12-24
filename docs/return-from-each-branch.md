@@ -1,6 +1,6 @@
-# Return from each branch
+# Return from Each Branch
 
-Return from each branch turns an `if`/`else if`/`else` chain whose branches each end by assigning one local variable, followed by `return name;`, into a chain whose branches return the values directly.
+Return from Each Branch turns an `if`/`else if`/`else` chain whose branches each end by assigning one local variable, followed by `return name;`, into a chain whose branches return the values directly.
 The cursor goes on the variable in the `return`, or on the target of the last assignment of a branch.
 
 ```ts
