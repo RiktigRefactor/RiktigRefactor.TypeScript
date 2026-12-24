@@ -79,6 +79,7 @@ const sharedDocumentRegistry = ts.createDocumentRegistry();
 
 class InMemoryLanguageServiceHost implements ts.LanguageServiceHost {
     private readonly workspace: Workspace;
+    private readonly versions = new Map<string, string>();
 
     constructor(workspace: Workspace) {
         this.workspace = workspace;
@@ -90,10 +91,14 @@ class InMemoryLanguageServiceHost implements ts.LanguageServiceHost {
     getScriptFileNames() {
         return [...this.workspace.files.keys()];
     }
+    /** The registry keeps a parsed file until its version changes, also from one workspace to the next. */
     getScriptVersion(fileName: string) {
-        const text = this.workspace.files.get(fileName);
-        if (text === undefined) return "disk";
-        return hashText(text);
+        let version = this.versions.get(fileName);
+        if (version === undefined) {
+            version = hashText(this.readFile(fileName) ?? "");
+            this.versions.set(fileName, version);
+        }
+        return version;
     }
     getScriptSnapshot(fileName: string) {
         const text = this.readFile(fileName);
