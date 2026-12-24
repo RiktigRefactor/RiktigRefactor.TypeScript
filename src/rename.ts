@@ -1,6 +1,7 @@
 import ts from "typescript";
 import { commitMessage, definitionOf, qualifiedName } from "./commitMessage.js";
 import { EditMap, locationOf, offsetOf, type TextEdit, toProtocolEdits } from "./edits.js";
+import { isUsedByEmittedCode } from "./emittedNames.js";
 import type { Position, Result, Warning } from "./protocol.js";
 import { refuse } from "./results.js";
 import {
@@ -89,7 +90,20 @@ export function rename(workspace: Workspace, request: RenameRequest): Result {
             identifierSite,
         );
     }
-    if (isMember) {
+    if (!isMember && symbol.flags & (ts.SymbolFlags.Value | ts.SymbolFlags.Alias)) {
+        const isHidden = locations.some((location) =>
+            isUsedByEmittedCode(program, program.getSourceFile(location.fileName)!, newName),
+        );
+        if (isHidden) {
+            return refuse(
+                workspace,
+                "runtime-protocol-name",
+                `\`${newName}\` is a name that the module system or the compiler's emitted code uses.`,
+                identifierSite,
+            );
+        }
+    }
+    if (isMember || isExported(symbol)) {
         const dynamicAccess = findDynamicMemberAccess(program, workspace, checker, [oldName, newName]);
         if (dynamicAccess) {
             return refuse(
@@ -197,6 +211,15 @@ function findInvalidNameReason(oldName: string, newName: string, isMember: boole
  * Renaming a member of a class or interface to a name that a base or derived type already has
  * can make one override the other without any reference changing what it binds to.
  */
+/** An exported name is a property of the module's object, which a value of type `any` can hold. */
+function isExported(symbol: ts.Symbol): boolean {
+    return (symbol.declarations ?? []).some(
+        (declaration) =>
+            ts.isExportSpecifier(declaration) ||
+            (ts.getCombinedModifierFlags(declaration) & ts.ModifierFlags.Export) !== 0,
+    );
+}
+
 function findInheritedMemberCollision(
     program: ts.Program,
     workspace: Workspace,

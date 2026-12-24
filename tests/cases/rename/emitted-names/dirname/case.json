@@ -1,0 +1,10 @@
+{
+  "options": {
+    "newName": "__dirname"
+  },
+  "refuse": "runtime-protocol-name",
+  "spec": [
+    "ECMAScript §16.2.1.6 Source Text Module Records"
+  ],
+  "notes": "The compiled module uses `__dirname`, or gets it as a parameter."
+}
