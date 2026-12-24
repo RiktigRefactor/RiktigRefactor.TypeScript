@@ -103,3 +103,20 @@ test("the command line takes a pattern, to check a position or to give the locat
         assert.match(result.err, /Usage:/);
     }
 });
+
+test("--range is two positions", () => {
+    const directory = fs.mkdtempSync(path.join(os.tmpdir(), "riktig-ts-range-"));
+    fs.writeFileSync(path.join(directory, "tsconfig.json"), JSON.stringify({ files: ["a.ts"] }));
+    fs.writeFileSync(path.join(directory, "a.ts"), source);
+    const extract = (range: string) => {
+        let err = "";
+        const argv = ["extract-iife", "--experimental", "--workspace", path.join(directory, "tsconfig.json")];
+        argv.push("--file", "a.ts", "--range", range);
+        const exitCode = main(argv, { out: () => undefined, err: (text) => (err += text) });
+        return { exitCode, err };
+    };
+    assert.equal(extract("2:22-2:35").exitCode, 0);
+    const extra = extract("2:22-2:35-2:36");
+    assert.equal(extra.exitCode, 2);
+    assert.match(extra.err, /--range needs two positions/);
+});

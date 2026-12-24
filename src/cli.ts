@@ -142,7 +142,8 @@ function locationFrom(values: Values, kind: "cursor" | "range"): RequestedLocati
     } else if (values.range !== undefined) {
         if (values.from !== undefined || values.to !== undefined)
             throw new UsageError("Give the range with --range or with --from and --to, not both.");
-        const [start, end] = String(values.range).split("-");
+        const [start, end, ...rest] = String(values.range).split("-");
+        if (rest.length > 0) throw new UsageError("--range needs two positions, written as line:column-line:column.");
         location.start = parsePosition(start, "range");
         location.end = parsePosition(end, "range");
     } else {
