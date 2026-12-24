@@ -9,7 +9,9 @@ It refuses when:
 - the target or a class related to it has a member with the same name;
 - a field's initializer is not a literal, or the target class has static initialization that is not;
 - a reference is not written `ClassName.member` (a variable of constructor type, destructuring), or reaches a field through a subclass;
-- a reference runs while modules or classes are being defined (outside any function), when the target may not be defined yet;
+- a reference runs while modules or classes are being defined (outside any function), or could, when the target may not be defined yet: code runs between the definitions of the source and a target after it, or a module of an import cycle runs code (`initialization-order`);
+- a file imports the target only for types, so using it would make its module load (`import-would-change-load-order`);
+- the name is one the runtime or a library looks up on classes, such as `toString` or `name` (`runtime-protocol-name`);
 - the target class's name doesn't refer to it at a reference, which would need a new import;
 - a file's import of the source module would be left unused, so the compiler would drop it and the module would stop running there;
 - the moved code would not compile at the target, or a name in it would refer to something else there.

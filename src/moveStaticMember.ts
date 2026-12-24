@@ -1,6 +1,8 @@
 import ts from "typescript";
 import { commitMessage, qualifiedName } from "./commitMessage.js";
 import { offsetOf, type TextEdit } from "./edits.js";
+import { isConstantLiteral, runsNoCode } from "./inertCode.js";
+import { importIsRetained, isUsableBeforeItsModuleRan } from "./moduleGraph.js";
 import {
     analyze,
     type Analysis,
@@ -21,7 +23,12 @@ import {
 } from "./methodSupport.js";
 import type { Position, Result } from "./protocol.js";
 import type { RefactoringOptions } from "./makeMethodStatic.js";
-import { bindsOwnArgumentsAndSuper, enclosingRuntimeFunction, isSubtypeByHeritage } from "./semantics.js";
+import {
+    bindsOwnArgumentsAndSuper,
+    enclosingRuntimeFunction,
+    isSubtypeByHeritage,
+    runtimeProtocolNames,
+} from "./semantics.js";
 import type { Workspace } from "./workspace.js";
 
 export interface MoveStaticMemberRequest {
@@ -99,7 +106,10 @@ export function moveStaticMember(
             });
             rewrittenQualifiers.push(qualifier);
         }
-        if (!naive) checkImportsStay(analysis, rewrittenQualifiers);
+        if (!naive) {
+            checkImportsStay(analysis, rewrittenQualifiers);
+            checkTargetIsReadyWhenUsed(analysis, workspace, references, source, target);
+        }
 
         const sourceFile = member.getSourceFile();
         const targetFile = target.getSourceFile();
@@ -208,6 +218,13 @@ function checkMember(
             member.initializer,
         );
     }
+    if (runtimeProtocolNames.has(memberName)) {
+        throw new Refusal(
+            "runtime-protocol-name",
+            `The runtime or a library may look up \`${memberName}\` on a class by name.`,
+            member.name,
+        );
+    }
     const visit = (node: ts.Node) => {
         if (node.kind === ts.SyntaxKind.ThisKeyword || node.kind === ts.SyntaxKind.SuperKeyword) {
             throw new Refusal(
@@ -268,20 +285,57 @@ function checkMember(
     }
 }
 
-function isConstantLiteral(expression: ts.Expression): boolean {
-    if (ts.isParenthesizedExpression(expression)) return isConstantLiteral(expression.expression);
-    if (ts.isPrefixUnaryExpression(expression) && expression.operator === ts.SyntaxKind.MinusToken) {
-        return ts.isNumericLiteral(expression.operand);
+/** A reference in a function can run as soon as the source class is defined, so the target must be defined by then. */
+function checkTargetIsReadyWhenUsed(
+    analysis: Analysis,
+    workspace: Workspace,
+    references: readonly ts.Node[],
+    source: ts.ClassDeclaration,
+    target: ts.ClassDeclaration,
+) {
+    const targetFile = target.getSourceFile();
+    const refusal = (reference: ts.Node) =>
+        new Refusal(
+            "initialization-order",
+            "This reference could run before the target class is defined, while modules are loading.",
+            reference,
+        );
+    if (source.getSourceFile() === targetFile) {
+        const isDefinedTogether = statementsBetween(source, target).every(runsNoCode);
+        if (references.length > 0 && !isDefinedTogether) throw refusal(references[0]);
+        return;
     }
-    return (
-        ts.isNumericLiteral(expression) ||
-        ts.isStringLiteral(expression) ||
-        ts.isNoSubstitutionTemplateLiteral(expression) ||
-        ts.isBigIntLiteral(expression) ||
-        expression.kind === ts.SyntaxKind.TrueKeyword ||
-        expression.kind === ts.SyntaxKind.FalseKeyword ||
-        expression.kind === ts.SyntaxKind.NullKeyword
+    const statementsBeforeTarget = targetFile.statements.slice(0, targetFile.statements.indexOf(target));
+    for (const reference of references) {
+        const file = reference.getSourceFile();
+        if (isUsableBeforeItsModuleRan(analysis.program, workspace, file.fileName)) throw refusal(reference);
+        if (file === targetFile) {
+            if (!statementsBeforeTarget.every(runsNoCode)) throw refusal(reference);
+            continue;
+        }
+        checkTargetIsLoaded(analysis, workspace, reference, target.name!.text);
+    }
+}
+
+function checkTargetIsLoaded(analysis: Analysis, workspace: Workspace, reference: ts.Node, targetName: string) {
+    const name = analysis.checker
+        .getSymbolsInScope(reference, ts.SymbolFlags.Alias)
+        .find((candidate) => candidate.name === targetName);
+    const declaration = name?.declarations?.[0];
+    const clause = declaration && ts.findAncestor(declaration, ts.isImportClause);
+    if (!clause || importIsRetained(analysis, workspace, clause)) return;
+    throw new Refusal(
+        "import-would-change-load-order",
+        "This file's import of the target is only used for types, so the compiler drops it; using the target would make its module load.",
+        clause,
     );
+}
+
+/** The statements from the source to the target, or none when the target comes first. */
+function statementsBetween(source: ts.ClassDeclaration, target: ts.ClassDeclaration): readonly ts.Statement[] {
+    const statements = target.getSourceFile().statements;
+    if (source.parent !== target.parent) return statements;
+    return statements.slice(statements.indexOf(source), statements.indexOf(target) + 1);
 }
 
 /** The `Source` in `Source.member`; it must name the class itself, or for methods a subclass. */

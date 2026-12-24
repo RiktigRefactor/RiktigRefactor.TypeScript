@@ -1,0 +1,11 @@
+{
+  "options": {
+    "target": "target.ts#Target"
+  },
+  "refuse": "initialization-order",
+  "spec": [
+    "ECMAScript §16.2.1.6 Source Text Module Records",
+    "ECMAScript §14.3.1 Let and Const Declarations"
+  ],
+  "notes": "`caller.ts` calls `use` before the target's module has run."
+}

@@ -1,10 +1,10 @@
 import ts from "typescript";
 import { commitMessage, qualifiedName } from "./commitMessage.js";
 import type { TextEdit } from "./edits.js";
-import { isImportOrExportName, offsetOfCursor, refusingWith, trailerFor } from "./cursorSupport.js";
+import { offsetOfCursor, refusingWith, trailerFor } from "./cursorSupport.js";
 import { newlineOf } from "./expressionSupport.js";
 import { analyze, findReferences, movedRange, Refusal, successResult, verifyEdits } from "./methodSupport.js";
-import { isInImportCycle, resolveModule } from "./moduleGraph.js";
+import { importIsRetained, isUsableBeforeItsModuleRan, resolveModule } from "./moduleGraph.js";
 import type { Position, Result } from "./protocol.js";
 import { findDirectEval } from "./semantics.js";
 import { forEachDescendant, identifierAt } from "./syntax.js";
@@ -131,11 +131,7 @@ export function moveToModule(workspace: Workspace, request: MoveToModuleRequest)
                 "The existing import is type-only or has attributes.",
                 existingImport,
             );
-        if (
-            clause &&
-            !workspace.compilerOptions.verbatimModuleSyntax &&
-            !importIsRetained(analysis, workspace, clause)
-        ) {
+        if (clause && !importIsRetained(analysis, workspace, clause)) {
             throw new Refusal(
                 "import-would-change-load-order",
                 "The existing import is only used for types, so the compiler drops it; adding a use would make the target load.",
@@ -148,7 +144,7 @@ export function moveToModule(workspace: Workspace, request: MoveToModuleRequest)
                 throw new Refusal("not-movable", "The function is used in another file.", reference);
         }
 
-        if (isInImportCycle(analysis.program, workspace, fileName)) {
+        if (isUsableBeforeItsModuleRan(analysis.program, workspace, fileName)) {
             throw new Refusal(
                 "import-would-change-load-order",
                 "The function's file is in an import cycle, so the function could be called before the target has run.",
@@ -230,42 +226,5 @@ export function moveToModule(workspace: Workspace, request: MoveToModuleRequest)
 function isInside(node: ts.Node, container: ts.Node): boolean {
     for (let current: ts.Node | undefined = node; current; current = current.parent)
         if (current === container) return true;
-    return false;
-}
-
-/** True when some binding of the import is used as a value, so the compiler keeps the import. */
-function importIsRetained(
-    analysis: ReturnType<typeof analyze>,
-    workspace: Workspace,
-    clause: ts.ImportClause,
-): boolean {
-    const names: ts.Identifier[] = [];
-    if (clause.name) names.push(clause.name);
-    if (clause.namedBindings) {
-        if (ts.isNamespaceImport(clause.namedBindings)) names.push(clause.namedBindings.name);
-        else for (const element of clause.namedBindings.elements) names.push(element.name);
-    }
-    for (const name of names) {
-        const symbol = analysis.checker.getSymbolAtLocation(name);
-        const declaration = symbol?.declarations?.[0];
-        if (!declaration) continue;
-        for (const reference of findReferences(analysis, workspace, declaration)) {
-            if (
-                reference === name ||
-                isImportOrExportName(reference) ||
-                reference.getSourceFile() !== clause.getSourceFile()
-            )
-                continue;
-            let inType = false;
-            for (
-                let current: ts.Node | undefined = reference;
-                current && !ts.isStatement(current);
-                current = current.parent
-            ) {
-                if (ts.isTypeNode(current) && !ts.isExpressionWithTypeArguments(current)) inType = true;
-            }
-            if (!inType) return true;
-        }
-    }
     return false;
 }

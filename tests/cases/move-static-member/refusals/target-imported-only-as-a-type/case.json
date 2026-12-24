@@ -1,0 +1,10 @@
+{
+  "options": {
+    "target": "target.ts#Target"
+  },
+  "refuse": "import-would-change-load-order",
+  "spec": [
+    "ECMAScript §16.2.1.6 Source Text Module Records"
+  ],
+  "notes": "The compiler drops the import, so the target's module does not run now, but would after the move."
+}

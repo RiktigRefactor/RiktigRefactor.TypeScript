@@ -10,7 +10,7 @@ import {
     type RangeRequest,
 } from "./expressionSupport.js";
 import { analyze, Refusal, refusalResult, successResult, verifyEdits } from "./methodSupport.js";
-import { isInImportCycle } from "./moduleGraph.js";
+import { isUsableBeforeItsModuleRan } from "./moduleGraph.js";
 import type { Result } from "./protocol.js";
 import { findDirectEval } from "./semantics.js";
 import type { Workspace } from "./workspace.js";
@@ -62,7 +62,7 @@ export function extractConstant(workspace: Workspace, request: ExtractConstantRe
                 `\`${request.name}\` is a name that the module system or the compiler's emitted code uses.`,
             );
         }
-        if (isInHoistedFunction(selection) && isInImportCycle(analysis.program, workspace, fileName)) {
+        if (isInHoistedFunction(selection) && isUsableBeforeItsModuleRan(analysis.program, workspace, fileName)) {
             throw new Refusal(
                 "initialization-order",
                 "The file is in an import cycle, so another module could call this function before the constant is initialized.",

@@ -26,7 +26,7 @@ It refuses (see [refusal codes](../refusal-codes.md)) when:
 - the name is not a valid identifier (`invalid-identifier`) or is already declared where the constant would be visible: a local, a parameter, a module-level declaration, or a global (`conflicting-declaration`);
 - the name is one that the module system or the compiler's emitted code uses, such as `module` or `__dirname` (`runtime-protocol-name`);
 - the literal is where a name would not mean the same: a directive, a property name, an enum initializer, a type, a decorator, a module specifier, a case label, a bracket access key, or a template (`literal-position`);
-- the literal is in a top-level function declaration and the file is in an import cycle, so another module could call the function before the constant is initialized (`initialization-order`);
+- the literal is in a top-level function declaration and the file is in an import cycle with code that runs while the modules load, which could call the function before the constant is initialized (`initialization-order`);
 - the file calls `eval` directly (`direct-eval`).
 
 After the change it type-checks the result and re-binds every identifier.

@@ -1,13 +1,22 @@
 import ts from "typescript";
+import { isImportOrExportName } from "./cursorSupport.js";
+import { runsNoCode } from "./inertCode.js";
+import { type Analysis, findReferences } from "./methodSupport.js";
 import { forEachDescendant } from "./syntax.js";
 import type { Workspace } from "./workspace.js";
 
 /**
- * True when loading the file can load the file itself again, directly or through other modules.
- * Then another module of the cycle can run first and call the file's functions before any of its statements ran.
+ * True when code can call the file's functions before any of its statements ran:
+ * a module of an import cycle with the file can run first, and does more than declare something.
  */
-export function isInImportCycle(program: ts.Program, workspace: Workspace, fileName: string): boolean {
-    return canLoad(program, workspace, fileName, fileName);
+export function isUsableBeforeItsModuleRan(program: ts.Program, workspace: Workspace, fileName: string): boolean {
+    if (!canLoad(program, workspace, fileName, fileName)) return false;
+    return [...workspace.files.keys()].some(
+        (other) =>
+            !program.getSourceFile(other)?.statements.every(runsNoCode) &&
+            canLoad(program, workspace, fileName, other) &&
+            canLoad(program, workspace, other, fileName),
+    );
 }
 
 /** True when loading the first file loads the second one, directly or through other modules of the workspace. */
@@ -63,4 +72,38 @@ export function resolveModule(workspace: Workspace, fromFile: string, specifier:
         readFile: (fileName) => workspace.files.get(fileName) ?? ts.sys.readFile(fileName),
     };
     return ts.resolveModuleName(specifier, fromFile, workspace.compilerOptions, host).resolvedModule?.resolvedFileName;
+}
+
+/** True when some binding of the import is used as a value, so the compiler keeps the import. */
+export function importIsRetained(analysis: Analysis, workspace: Workspace, clause: ts.ImportClause): boolean {
+    if (workspace.compilerOptions.verbatimModuleSyntax) return true;
+    const names: ts.Identifier[] = [];
+    if (clause.name) names.push(clause.name);
+    if (clause.namedBindings) {
+        if (ts.isNamespaceImport(clause.namedBindings)) names.push(clause.namedBindings.name);
+        else for (const element of clause.namedBindings.elements) names.push(element.name);
+    }
+    for (const name of names) {
+        const symbol = analysis.checker.getSymbolAtLocation(name);
+        const declaration = symbol?.declarations?.[0];
+        if (!declaration) continue;
+        for (const reference of findReferences(analysis, workspace, declaration)) {
+            if (
+                reference === name ||
+                isImportOrExportName(reference) ||
+                reference.getSourceFile() !== clause.getSourceFile()
+            )
+                continue;
+            let inType = false;
+            for (
+                let current: ts.Node | undefined = reference;
+                current && !ts.isStatement(current);
+                current = current.parent
+            ) {
+                if (ts.isTypeNode(current) && !ts.isExpressionWithTypeArguments(current)) inType = true;
+            }
+            if (!inType) return true;
+        }
+    }
+    return false;
 }

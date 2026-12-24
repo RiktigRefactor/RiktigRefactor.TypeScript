@@ -10,7 +10,7 @@ The function's file must already import the target, so the move adds no import a
 It refuses when:
 
 - the function's file has no import of the target;
-- the function's file is in an import cycle, directly or through other modules, so another module could call the function before the target has run;
+- the function's file is in an import cycle, directly or through other modules, with code that runs while the modules load, which could call the function before the target has run;
 - the import is `import type`, or the compiler would drop it because only types use its names (the function would make the target load);
 - the import is a namespace import (`import * as pricing`), which cannot hold another name.
 

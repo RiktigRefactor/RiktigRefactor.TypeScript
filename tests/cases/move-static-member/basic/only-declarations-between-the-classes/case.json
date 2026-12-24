@@ -1,0 +1,10 @@
+{
+  "options": {
+    "target": "main.ts#Target"
+  },
+  "spec": [
+    "ECMAScript §15.7 Class Definitions",
+    "ECMAScript §14.3.1 Let and Const Declarations"
+  ],
+  "notes": "No code runs between the definitions of the classes."
+}
