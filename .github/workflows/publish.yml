@@ -1,8 +1,11 @@
 name: Publish
 
-# Every push to main publishes a prerelease, <package.json version>-main.<run number>, under the npm dist-tag "next".
-# A real release is started by hand: Actions > Publish > Run workflow, with a version such as 1.2.3
-# (or: gh workflow run publish.yml -f version=1.2.3). It publishes under "latest" and creates a GitHub release.
+# Every push to main builds the npm package, as a workflow artifact, and publishes nothing.
+# Publishing is started by hand: Actions > Publish > Run workflow.
+# Without a version (or: gh workflow run publish.yml), it publishes a prerelease,
+# <package.json version>-main.<run number>, under the npm dist-tag "next".
+# With a version such as 1.2.3 (or: gh workflow run publish.yml -f version=1.2.3), it publishes under "latest" and
+# creates a GitHub release.
 # Nothing is published until the repository variable PUBLISH_ENABLED is true.
 # npm trusts this workflow (no token) once it is set up as the package's trusted publisher on npmjs.com.
 on:
@@ -19,13 +22,15 @@ permissions:
   contents: read
 
 concurrency:
-  group: publish
+  # Apart, so that a push doesn't cancel a release that waits to start.
+  group: publish-${{ github.event_name }}
   cancel-in-progress: false
 
 jobs:
-  publish:
-    if: vars.PUBLISH_ENABLED == 'true'
+  package:
     runs-on: ubuntu-latest
+    env:
+      PUBLISH: ${{ github.event_name == 'workflow_dispatch' && vars.PUBLISH_ENABLED == 'true' }}
     permissions:
       contents: write
       id-token: write
@@ -49,11 +54,18 @@ jobs:
           echo "DIST_TAG=$dist_tag" >> "$GITHUB_ENV"
       - run: ./build-and-test
         shell: bash
+      - run: mkdir -p artifacts && npm pack --pack-destination artifacts
+      - uses: actions/upload-artifact@v7
+        with:
+          name: npm
+          path: artifacts/*.tgz
       # Trusted publishing needs npm 11.5.1 or later.
-      - run: npm install --global npm@12
-      - run: npm publish --tag "$DIST_TAG"
+      - if: env.PUBLISH == 'true'
+        run: npm install --global npm@12
+      - if: env.PUBLISH == 'true'
+        run: npm publish --tag "$DIST_TAG"
       - name: GitHub release
-        if: env.DIST_TAG == 'latest'
+        if: env.PUBLISH == 'true' && env.DIST_TAG == 'latest'
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh release create "v$VERSION" --target "$GITHUB_SHA" --title "v$VERSION" --generate-notes
