@@ -162,7 +162,6 @@ export function extractObjectFromArguments(workspace: Workspace, request: Extrac
             });
             for (let position = 0; position < pieces.length; position++) {
                 const piece = pieces[position];
-                const prefix = position === 0 ? "{ " : ", ";
                 const startOfArgument = piece.argument.getStart(callFile);
                 if (position === 0) {
                     edits.push({
@@ -187,13 +186,10 @@ export function extractObjectFromArguments(workspace: Workspace, request: Extrac
                         newText: piece.isShorthand ? ", " : `, ${piece.key}: `,
                     });
                 }
-                prefix;
             }
             const lastArgument = pieces.at(-1)!.argument;
             edits.push({ fileName: callFile.fileName, start: lastArgument.end, end: lastArgument.end, newText: " }" });
         }
-        const firstParameter = grouped[0];
-        const lastParameter = grouped.at(-1)!;
         const parameterRange = { start: func.parameters[first].getStart(funcFile), end: func.parameters[last].end };
         if (hasComment(funcFile.text.slice(parameterRange.start, parameterRange.end))) {
             throw new Refusal(
@@ -202,8 +198,6 @@ export function extractObjectFromArguments(workspace: Workspace, request: Extrac
                 func.parameters[first],
             );
         }
-        firstParameter;
-        lastParameter;
         edits.push({
             fileName: funcFile.fileName,
             start: parameterRange.start,

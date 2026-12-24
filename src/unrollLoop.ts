@@ -6,7 +6,6 @@ import { enclosingNode, hasComment, offsetOfCursor, refusingWith, trailerFor } f
 import { analyze, Refusal, successResult, verifyEdits } from "./methodSupport.js";
 import type { Position, Result } from "./protocol.js";
 import { isAssignmentTarget, isRuntimeFunction } from "./semantics.js";
-import { forEachDescendant } from "./syntax.js";
 import type { Workspace } from "./workspace.js";
 
 export interface UnrollLoopRequest {
@@ -77,7 +76,7 @@ export function unrollLoop(workspace: Workspace, request: UnrollLoopRequest): Re
             }
             values = source.elements.map((element) => element.getText(sourceFile));
         } else {
-            const counted = countedValues(loop, sourceFile);
+            const counted = countedValues(loop);
             if (!counted)
                 throw notUnrollable(
                     "The loop is not a counting loop over integer literals with a literal bound and step.",
@@ -90,10 +89,8 @@ export function unrollLoop(workspace: Workspace, request: UnrollLoopRequest): Re
             throw notUnrollable(`The loop runs ${values.length} times; only 1 to ${maximumIterations} are unrolled.`);
         }
         const name = (variable.name as ts.Identifier).text;
-        checkBody(body, loop, name, analysis.checker, variable, notUnrollable);
-        const typeText = analysis.checker.typeToString(analysis.checker.getTypeAtLocation(variable.name));
+        checkBody(body, name, analysis.checker, variable, notUnrollable);
         const type = ts.isForOfStatement(loop) ? widened(analysis.checker, variable) : "number";
-        typeText;
 
         const ind = lineIndentation(text, loop.getStart(sourceFile));
         const newline = newlineOf(text);
@@ -110,11 +107,9 @@ export function unrollLoop(workspace: Workspace, request: UnrollLoopRequest): Re
             throw new Refusal("comment-would-be-lost", "A comment next to the loop braces would be deleted.", body);
         }
         const bodyIndentation = lineIndentation(text, first.getStart(sourceFile));
-        const unit = bodyIndentation.startsWith(ind) ? bodyIndentation.slice(ind.length) : "    ";
         for (const value of values) {
             copies += `${ind}{${newline}${bodyIndentation}${keyword} ${name}: ${type} = ${value};${newline}${bodyText}${newline}${ind}}${newline}`;
         }
-        unit;
         const start = lineStartOf(text, loop.getStart(sourceFile));
         const afterEnd = text.indexOf("\n", loop.end);
         const trailing = text.slice(loop.end, afterEnd === -1 ? text.length : afterEnd);
@@ -182,10 +177,7 @@ function workspaceMentionsPatchedIteration(workspace: Workspace): boolean {
     return false;
 }
 
-function countedValues(
-    loop: ts.ForStatement,
-    sourceFile: ts.SourceFile,
-): { variable: ts.VariableDeclaration; values: string[] } | undefined {
+function countedValues(loop: ts.ForStatement): { variable: ts.VariableDeclaration; values: string[] } | undefined {
     const initializer = loop.initializer;
     if (!initializer || !ts.isVariableDeclarationList(initializer) || initializer.declarations.length !== 1)
         return undefined;
@@ -255,7 +247,6 @@ function countedValues(
         if (!holds) break;
         values.push(String(value));
     }
-    sourceFile;
     return { variable, values };
 }
 
@@ -274,7 +265,6 @@ function integerOf(node: ts.Expression): number | undefined {
 
 function checkBody(
     body: ts.Block,
-    loop: ts.Node,
     name: string,
     checker: ts.TypeChecker,
     variable: ts.VariableDeclaration,
@@ -329,6 +319,4 @@ function checkBody(
         });
     };
     visit(body, false, false);
-    forEachDescendant(body, () => {});
-    loop;
 }

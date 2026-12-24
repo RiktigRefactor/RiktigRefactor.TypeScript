@@ -35,8 +35,7 @@ export function removeDeadAssignment(workspace: Workspace, request: RemoveDeadAs
             ) {
                 throw notDead("The variable is not the only one declared by its statement.");
             }
-            if (!parent.initializer || (parent.type === undefined && false))
-                throw notDead("The declaration has no value.");
+            if (!parent.initializer) throw notDead("The declaration has no value.");
             statement = list.parent;
             value = parent.initializer;
             isDeclaration = true;

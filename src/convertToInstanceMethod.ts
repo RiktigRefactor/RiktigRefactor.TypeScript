@@ -138,7 +138,6 @@ export function convertToInstanceMethod(workspace: Workspace, request: ConvertTo
 
         const references = findReferences(analysis, workspace, func);
         const edits: TextEdit[] = [];
-        const callReceivers: ts.Node[] = [];
         for (const reference of references) {
             const call = reference.parent;
             if (
@@ -277,7 +276,6 @@ export function convertToInstanceMethod(workspace: Workspace, request: ConvertTo
             },
         });
         if (refusal) return refusal;
-        callReceivers;
         return successResult(
             workspace,
             edits,

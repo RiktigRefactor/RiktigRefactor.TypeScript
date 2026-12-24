@@ -1,7 +1,7 @@
 import ts from "typescript";
 import { commitMessage, enclosingPhrase } from "./commitMessage.js";
 import { offsetOf, type TextEdit } from "./edits.js";
-import { isNeverWritten, isStable, statementEvaluatingExactlyOnceInOrder } from "./expressionSupport.js";
+import { isStable, statementEvaluatingExactlyOnceInOrder } from "./expressionSupport.js";
 import {
     analyze,
     findReferences,
@@ -133,7 +133,7 @@ export function inlineVariable(workspace: Workspace, request: InlineVariableRequ
             }
             checkRunsRightAfterTheDeclaration(references[0], "The initializer has effects or might change");
         }
-        checkNamesMeanTheSameAtUses(analysis, workspace, initializer, references);
+        checkNamesMeanTheSameAtUses(analysis, initializer, references);
         if (isStableInitializer && !isStable(analysis, workspace, initializer)) {
             // Reading a name throws when it has no value yet: an ambient declaration promises one the program might lack,
             // and a `let`, `const` or class of another scope might still be uninitialized. Where the declaration threw,
@@ -206,7 +206,6 @@ function usesFunctionBindings(node: ts.Node): boolean {
 
 function checkNamesMeanTheSameAtUses(
     analysis: ReturnType<typeof analyze>,
-    workspace: Workspace,
     initializer: ts.Expression,
     references: readonly ts.Node[],
 ) {
@@ -232,7 +231,6 @@ function checkNamesMeanTheSameAtUses(
             }
         }
     }
-    workspace;
 }
 
 function checkComments(text: string, statement: ts.Statement, sourceFile: ts.SourceFile) {
@@ -271,5 +269,3 @@ function needsParentheses(initializer: ts.Expression, reference: ts.Node): boole
         !ts.isObjectLiteralExpression(initializer)
     );
 }
-
-isNeverWritten;
