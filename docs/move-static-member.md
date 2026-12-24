@@ -1,6 +1,6 @@
-# Move static member
+# Move Static Member
 
-Move static member moves a static method or field of a class to another class (`--target src/pricing.ts#Pricing`), in the same file or another, and rewrites every `Source.member` to `Target.member`.
+Move Static Member moves a static method or field of a class to another class (`--target src/pricing.ts#Pricing`), in the same file or another, and rewrites every `Source.member` to `Target.member`.
 The member goes first in the target class, with its leading comments.
 Moving module-level functions and constants, or moving to a module, is not supported yet.
 It refuses when:

@@ -1,0 +1,9 @@
+{
+  "refuse": "non-local-control-flow",
+  "naiveShouldFail": true,
+  "spec": [
+    "ECMAScript §14.10 The return Statement",
+    "ECMAScript §15.7 Class Definitions"
+  ],
+  "notes": "`return` with a value in a constructor replaces the object."
+}

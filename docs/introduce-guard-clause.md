@@ -1,6 +1,6 @@
-# Introduce guard clause
+# Introduce Guard Clause
 
-Introduce guard clause replaces a nested conditional with an early exit, so the main path is no longer indented.
+Introduce Guard Clause replaces a nested conditional with an early exit, so the main path is no longer indented.
 The cursor goes on the `if` header (or on its `else` keyword).
 The specification has no page for this refactoring yet.
 

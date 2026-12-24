@@ -1,6 +1,6 @@
-# Make method static
+# Make Method Static
 
-Make method static turns an instance method into a static method of its class: the receiver becomes the first parameter (named after the class in camelCase, or `--receiver-name`), `this` in the method (including in arrow functions) becomes that parameter, and every call `recv.total(3)` becomes `Order.total(recv, 3)`.
+Make Method Static turns an instance method into a static method of its class: the receiver becomes the first parameter (named after the class in camelCase, or `--receiver-name`), `this` in the method (including in arrow functions) becomes that parameter, and every call `recv.total(3)` becomes `Order.total(recv, 3)`.
 It refuses when:
 
 - a related class or interface (a base, a subclass, or any interface or object type) has a member with the method's name, or the method is abstract, overrides another, or is called through `super`;

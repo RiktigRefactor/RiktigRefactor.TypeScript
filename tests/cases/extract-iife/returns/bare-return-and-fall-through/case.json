@@ -1,0 +1,6 @@
+{
+  "spec": [
+    "ECMAScript §14.10 The return Statement"
+  ],
+  "notes": "A path that returns nothing and a path that falls through both give `undefined`."
+}

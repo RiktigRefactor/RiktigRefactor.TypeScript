@@ -1,0 +1,8 @@
+{
+  "refuse": "captured-variable",
+  "naiveShouldFail": true,
+  "spec": [
+    "ECMAScript §14.10 The return Statement"
+  ],
+  "notes": "The closure reads the original variable, which would not see the write to the parameter."
+}

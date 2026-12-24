@@ -1,0 +1,7 @@
+{
+  "spec": [
+    "ECMAScript §14.10 The return Statement",
+    "TypeScript feature: generics"
+  ],
+  "notes": "Only the return type mentions the type parameter, which the new function declares."
+}

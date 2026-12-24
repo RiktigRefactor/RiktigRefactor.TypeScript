@@ -1,4 +1,5 @@
 import ts from "typescript";
+import { commitMessage, qualifiedName } from "./commitMessage.js";
 import type { TextEdit } from "./edits.js";
 import { offsetOfCursor, refusingWith, trailerFor, hasComment } from "./cursorSupport.js";
 import {
@@ -148,9 +149,11 @@ export function replaceDuplicateFunction(workspace: Workspace, request: ReplaceD
         return successResult(
             workspace,
             edits,
-            `. r Replace duplicate function ${duplicate.name.text} with ${kept.name.text}`,
-            "",
-            trailerFor(workspace, "replace-duplicate-method", fileName, request.position),
+            commitMessage(
+                `Replace \`${qualifiedName(duplicate)}\` with \`${qualifiedName(kept)}\``,
+                "Replace Duplicate Method with Call",
+                trailerFor(workspace, "replace-duplicate-method", fileName, request.position),
+            ),
         );
     });
 }

@@ -1,6 +1,6 @@
-# Unroll loop
+# Unroll Loop
 
-Unroll loop replaces a `for` loop that runs a small, known number of times with one block per iteration.
+Unroll Loop replaces a `for` loop that runs a small, known number of times with one block per iteration.
 Each block declares the loop variable with that iteration's value, then repeats the body, so a closure created in an iteration still captures its own binding.
 It only unrolls: code that the known values make constant (an `if (i === 1)`) stays as it is.
 

@@ -1,0 +1,9 @@
+{
+  "options": {
+    "newName": "extracted"
+  },
+  "spec": [
+    "ECMAScript §14.10 The return Statement"
+  ],
+  "notes": "The path that falls through gives `undefined`, as the enclosing function did."
+}

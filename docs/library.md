@@ -9,4 +9,4 @@ const extracted = extractIife(workspace, { file: "src/order.ts", start: { line: 
 ```
 
 The package is not published yet.
-The result follows the [protocol](https://github.com/RiktigRefactor/riktigrefactor.spec/blob/main/protocol.md): edits with 1-based lines and columns, or a refusal with a reason code.
+The result follows the [protocol](https://github.com/RiktigRefactor/riktigrefactor.spec/blob/main/request-and-result-protocol.md): edits with 1-based lines and columns, or a refusal with a reason code.

@@ -1,6 +1,6 @@
-# Remove unused import
+# Remove Unused Import
 
-Remove unused import deletes one name bound by an import declaration when nothing in the program refers to it.
+Remove Unused Import deletes one name bound by an import declaration when nothing in the program refers to it.
 The cursor is on the bound name: a default binding, a namespace binding, or a named specifier (on its local alias, if it has one).
 
 ```ts

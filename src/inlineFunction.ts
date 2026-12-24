@@ -1,4 +1,5 @@
 import ts from "typescript";
+import { commitMessage, qualifiedName } from "./commitMessage.js";
 import type { TextEdit } from "./edits.js";
 import { lineIndentation, newlineOf, statementEvaluatingExactlyOnceInOrder } from "./expressionSupport.js";
 import { hasComment, offsetOfCursor, refusingWith, trailerFor } from "./cursorSupport.js";
@@ -233,9 +234,11 @@ export function inlineFunction(workspace: Workspace, request: InlineFunctionRequ
         return successResult(
             workspace,
             edits,
-            `. r Inline call of ${func.name.text}`,
-            "",
-            trailerFor(workspace, "inline-function", fileName, request.position),
+            commitMessage(
+                `Inline Function \`${qualifiedName(func)}\``,
+                "Inline Function",
+                trailerFor(workspace, "inline-function", fileName, request.position),
+            ),
         );
     });
 }
