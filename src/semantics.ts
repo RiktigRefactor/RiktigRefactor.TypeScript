@@ -187,6 +187,74 @@ export function enclosingRuntimeFunction(node: ts.Node): ts.Node | undefined {
     return undefined;
 }
 
+/** True for the `arguments` object of a function, not a declaration with that name. */
+export function isImplicitArguments(checker: ts.TypeChecker, identifier: ts.Identifier): boolean {
+    if (identifier.text !== "arguments") return false;
+    const symbol = checker.getSymbolAtLocation(identifier);
+    return !symbol?.declarations || symbol.declarations.length === 0;
+}
+
+/**
+ * Outside strict mode, `arguments` aliases the parameters. Whether code runs in strict mode depends on how it is
+ * compiled and loaded, so this doesn't try to tell.
+ * Finds a use of `arguments` through which a parameter's value could change: any other than reading one member.
+ */
+export function findArgumentsThatCanChange(checker: ts.TypeChecker, parameter: ts.Symbol): ts.Node | undefined {
+    return findArgumentsOfItsFunction(checker, parameter, (use) => !isReadOfOneMember(use));
+}
+
+/** Finds a use of `arguments` that could see a change of a parameter's value: any other than reading the length. */
+export function findArgumentsThatCanSee(checker: ts.TypeChecker, parameter: ts.Symbol): ts.Node | undefined {
+    const isReadOfLength = (use: ts.Identifier) =>
+        isReadOfOneMember(use) && ts.isPropertyAccessExpression(use.parent) && use.parent.name.text === "length";
+    return findArgumentsOfItsFunction(checker, parameter, (use) => !isReadOfLength(use));
+}
+
+function findArgumentsOfItsFunction(
+    checker: ts.TypeChecker,
+    symbol: ts.Symbol,
+    matches: (use: ts.Identifier) => boolean,
+): ts.Node | undefined {
+    for (const declaration of symbol.declarations ?? []) {
+        const parameter = ts.findAncestor(declaration, ts.isParameter);
+        if (!parameter) continue;
+        const itsFunction = parameter.parent;
+        let found: ts.Node | undefined;
+        forEachDescendant(itsFunction, (node) => {
+            if (found || !ts.isIdentifier(node) || !isImplicitArguments(checker, node)) return;
+            if (functionOfArguments(node) === itsFunction && matches(node)) found = node;
+        });
+        if (found) return found;
+    }
+    return undefined;
+}
+
+/** The function whose `arguments` the identifier names. A member's name and decorators use the ones around the member. */
+function functionOfArguments(identifier: ts.Identifier): ts.Node | undefined {
+    let isInParameterDecorator = false;
+    for (let child: ts.Node = identifier; child.parent; child = child.parent) {
+        const parent = child.parent;
+        if (ts.isDecorator(child) && ts.isParameter(parent)) isInParameterDecorator = true;
+        if (!bindsOwnArgumentsAndSuper(parent)) continue;
+        const isOutside = isInParameterDecorator || ts.isDecorator(child) || ts.isComputedPropertyName(child);
+        if (!isOutside) return parent;
+        isInParameterDecorator = false;
+    }
+    return undefined;
+}
+
+/** `object.member` or `object[index]` that is only read, so nothing gets hold of the object itself. */
+function isReadOfOneMember(object: ts.Identifier): boolean {
+    const access = object.parent;
+    if (!ts.isPropertyAccessExpression(access) && !ts.isElementAccessExpression(access)) return false;
+    if (access.expression !== object) return false;
+    const outer = skipParenthesesUpward(access);
+    const isCalled =
+        (ts.isCallExpression(outer.parent) && outer.parent.expression === outer) ||
+        (ts.isTaggedTemplateExpression(outer.parent) && outer.parent.tag === outer);
+    return !isCalled && !isAssignmentTarget(access) && !ts.isDeleteExpression(outer.parent);
+}
+
 /** True when the expression is a target that gets assigned, not a value that is read. */
 export function isAssignmentTarget(node: ts.Node): boolean {
     const outer = skipParenthesesUpward(node);

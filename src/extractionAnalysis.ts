@@ -4,9 +4,12 @@ import type { Position, RefusalCode } from "./protocol.js";
 import {
     bindsOwnArgumentsAndSuper,
     enclosingRuntimeFunction,
+    findArgumentsThatCanChange,
+    findArgumentsThatCanSee,
     isAssignmentTarget,
     isDirectEvalCall,
     isClassFieldInitializerBoundary,
+    isImplicitArguments,
     isRuntimeFunction,
     skipParenthesesDownward,
     skipParenthesesUpward,
@@ -330,7 +333,8 @@ export class ExtractionAnalysis {
     ) {
         if (!insideOwnArgumentsBinder) {
             const isNewTarget = ts.isMetaProperty(node) && node.keywordToken === ts.SyntaxKind.NewKeyword;
-            const isArguments = ts.isIdentifier(node) && node.text === "arguments" && this.isImplicitArguments(node);
+            const isArguments =
+                ts.isIdentifier(node) && node.text === "arguments" && isImplicitArguments(this.checker, node);
             if (node.kind === ts.SyntaxKind.SuperKeyword || isNewTarget || isArguments) {
                 throw new Refusal(
                     "arguments-or-super",
@@ -388,11 +392,6 @@ export class ExtractionAnalysis {
                 node,
             );
         }
-    }
-
-    private isImplicitArguments(identifier: ts.Identifier): boolean {
-        const symbol = this.checker.getSymbolAtLocation(identifier);
-        return !symbol?.declarations || symbol.declarations.length === 0;
     }
 
     private checkNoDirectEval() {
@@ -470,7 +469,7 @@ export class ExtractionAnalysis {
                 this.checkNotCapturedAndMutable(symbol);
                 this.checkNoTemporalDeadZone(symbol, declaration);
                 if (isWrittenInSelection) this.checkWritesSurviveExceptions(symbol, declaration);
-                if (this.tailReturn) this.checkNotAliasedByArguments(symbol, isWrittenInSelection);
+                this.checkNotAliasedByArguments(symbol, isWrittenInSelection);
             }
             parameters.push({
                 symbol,
@@ -515,25 +514,17 @@ export class ExtractionAnalysis {
         }
     }
 
-    /**
-     * Outside strict mode, `arguments` aliases the parameters. A write that stays in the new function's parameter
-     * would not show in an `arguments` object that outlives the call, and a write to an `arguments` object that
-     * the selection can reach would not show in the new function's parameter. Whether the code runs in strict mode
-     * depends on how it is compiled and loaded, so this doesn't try to tell.
-     */
+    /** A copy goes stale if the parameter changes through `arguments`, or if `arguments` is read after the copy changes. */
     private checkNotAliasedByArguments(symbol: ts.Symbol, isWrittenInSelection: boolean) {
-        const parameter = symbol.declarations?.find((declaration) => findAncestor(declaration, ts.isParameter));
-        if (!parameter) return;
-        forEachDescendant(enclosingRuntimeFunction(parameter)!, (node) => {
-            if (!ts.isIdentifier(node) || node.text !== "arguments" || !this.isImplicitArguments(node)) return;
-            if (!isWrittenInSelection && isReadOfOneMember(node)) return;
-            const change = isWrittenInSelection ? "is assigned" : "is used";
-            throw new Refusal(
-                "captured-variable",
-                `\`${symbol.name}\` ${change}, and \`arguments\` can alias it, so a copy passed to ${this.wording.theFunction} could go stale.`,
-                node,
-            );
-        });
+        let alias = findArgumentsThatCanChange(this.checker, symbol);
+        if (isWrittenInSelection) alias ??= findArgumentsThatCanSee(this.checker, symbol);
+        if (!alias) return;
+        const use = isWrittenInSelection ? "is assigned" : "is used";
+        throw new Refusal(
+            "captured-variable",
+            `\`${symbol.name}\` ${use}, and \`arguments\` can alias it, so a copy passed to ${this.wording.theFunction} could go stale.`,
+            alias,
+        );
     }
 
     /**
@@ -954,18 +945,6 @@ function isPrologueDirective(statement: ts.ExpressionStatement): boolean {
         if (candidate === statement) return true;
     }
     return false;
-}
-
-/** `object.member` or `object[index]` that is only read, so nothing gets hold of the object itself. */
-function isReadOfOneMember(object: ts.Identifier): boolean {
-    const access = object.parent;
-    if (!ts.isPropertyAccessExpression(access) && !ts.isElementAccessExpression(access)) return false;
-    if (access.expression !== object) return false;
-    const outer = skipParenthesesUpward(access);
-    const isCalled =
-        (ts.isCallExpression(outer.parent) && outer.parent.expression === outer) ||
-        (ts.isTaggedTemplateExpression(outer.parent) && outer.parent.tag === outer);
-    return !isCalled && !isAssignmentTarget(access) && !ts.isDeleteExpression(outer.parent);
 }
 
 function isOptionalChainPart(expression: ts.Expression): boolean {

@@ -51,7 +51,7 @@ It refuses when it can't prove that wrapping keeps behavior, for example when:
 
 - the selection contains `return` and is not the last statements of the function's body;
 - the selection contains `yield`, `await`, or a `break` or `continue` whose target is outside it;
-- the selection returns and assigns a parameter of a function that uses `arguments`, which can alias it outside strict mode, or reads one while `arguments` is used for more than reading one member;
+- the selection assigns a parameter of a function that uses `arguments` other than for its length, or reads a parameter while `arguments` is used for more than reading one member: outside strict mode `arguments` aliases the parameters;
 - the statements start with a string literal, which is a directive such as `"use strict"` at the start of a function;
 - it uses `arguments`, `super`, or `new.target`;
 - the expression is used as a reference: assigned to, deleted, called as a method (which would lose its `this`), part of an optional chain, or a name that `typeof` reads, also in parentheses or a type assertion;

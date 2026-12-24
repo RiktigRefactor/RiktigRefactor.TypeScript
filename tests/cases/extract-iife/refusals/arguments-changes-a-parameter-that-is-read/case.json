@@ -1,0 +1,7 @@
+{
+  "refuse": "captured-variable",
+  "spec": [
+    "ECMAScript §10.4.4 Arguments Exotic Objects"
+  ],
+  "notes": "Outside strict mode the write to `all` changes `value`, but not a copy of it. The tests emit strict code, so the program can not show the alias."
+}
