@@ -159,7 +159,8 @@ function hasUnknownBase(checker: ts.TypeChecker, node: ts.ClassLikeDeclaration |
     return !symbol || !(symbol.flags & ts.SymbolFlags.Class);
 }
 
-function mayBeNamed(checker: ts.TypeChecker, memberName: ts.PropertyName, name: string): boolean {
+/** True also for a computed name whose text is not known. */
+export function mayBeNamed(checker: ts.TypeChecker, memberName: ts.PropertyName, name: string): boolean {
     if (!ts.isComputedPropertyName(memberName)) return memberNameText(memberName) === name;
     const key = checker.getTypeAtLocation(memberName.expression);
     if (key.isStringLiteral()) return key.value === name;

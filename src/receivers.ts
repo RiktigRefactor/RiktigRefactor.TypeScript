@@ -1,6 +1,6 @@
 import ts from "typescript";
-import { type Analysis, findReferences, memberNameText, Refusal } from "./methodSupport.js";
-import { bindsOwnArgumentsAndSuper, findDynamicMemberAccess, isClassFieldInitializerBoundary } from "./semantics.js";
+import { type Analysis, memberNameText, Refusal } from "./methodSupport.js";
+import { bindsOwnArgumentsAndSuper, isClassFieldInitializerBoundary, isDestructuringTarget } from "./semantics.js";
 import { forEachDescendant } from "./syntax.js";
 import type { Workspace } from "./workspace.js";
 
@@ -117,24 +117,46 @@ function classOfThis(analysis: Analysis, workspace: Workspace, use: ts.Node): ts
     return undefined;
 }
 
-/** True when every use of the method is a call `object.method()`, so its `this` is an object that has the method. */
+/**
+ * True when every use of the method is a call `object.method()`, so its `this` is an object that has the method.
+ * Looks at every member of that name, because the object can be used through an unrelated type that also has it.
+ */
 function isOnlyCalledOnObjects(analysis: Analysis, workspace: Workspace, method: ts.MethodDeclaration): boolean {
     const name = memberNameText(method.name);
-    if (name === undefined) return false;
-    const isCalledOnObject = (reference: ts.Node) => {
-        const access = reference.parent;
+    return name !== undefined && !isTakenByName(analysis, workspace, name) && !isTakenByKey(analysis, workspace, name);
+}
+
+function isTakenByName(analysis: Analysis, workspace: Workspace, name: string): boolean {
+    for (const fileName of workspace.files.keys()) {
+        const sourceFile = analysis.program.getSourceFile(fileName);
+        if (!sourceFile) continue;
+        let found = false;
+        forEachDescendant(sourceFile, (node) => {
+            if (ts.isPropertyAccessExpression(node) && node.name.text === name) {
+                const isCalled = ts.isCallExpression(node.parent) && node.parent.expression === node;
+                if (!isCalled) found = true;
+            } else if (ts.isObjectBindingPattern(node) || ts.isObjectLiteralExpression(node)) {
+                if (takesMember(node, name)) found = true;
+            }
+        });
+        if (found) return true;
+    }
+    return false;
+}
+
+/** `{ name } = object`, as a declaration or an assignment. */
+function takesMember(pattern: ts.ObjectBindingPattern | ts.ObjectLiteralExpression, name: string): boolean {
+    if (ts.isObjectLiteralExpression(pattern)) {
         return (
-            ts.isPropertyAccessExpression(access) &&
-            access.name === reference &&
-            ts.isCallExpression(access.parent) &&
-            access.parent.expression === access
+            isDestructuringTarget(pattern) &&
+            pattern.properties.some((property) => property.name && mayBeWrittenAs(property.name, name))
         );
-    };
-    return (
-        findReferences(analysis, workspace, method).every(isCalledOnObject) &&
-        !findDynamicMemberAccess(analysis.program, workspace, analysis.checker, [name]) &&
-        !isTakenByKey(analysis, workspace, name)
-    );
+    }
+    return pattern.elements.some((element) => mayBeWrittenAs(element.propertyName ?? element.name, name));
+}
+
+function mayBeWrittenAs(name: ts.PropertyName | ts.BindingName, text: string): boolean {
+    return ts.isComputedPropertyName(name) || memberNameText(name) === text;
 }
 
 /** True when a bracket access with a key that is not a number may take the member from an object that has it. */

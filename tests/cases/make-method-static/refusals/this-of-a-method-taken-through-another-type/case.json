@@ -1,0 +1,7 @@
+{
+  "refuse": "receiver-may-be-null",
+  "spec": [
+    "ECMAScript §13.3.6 Function Calls"
+  ],
+  "notes": "`describe` is taken from an interface that the class does not name."
+}

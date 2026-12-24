@@ -1,0 +1,7 @@
+{
+  "refuse": "dynamic-dispatch",
+  "spec": [
+    "ECMAScript §20.1.2.1 Object.assign ( target, ...sources )"
+  ],
+  "notes": "The object gets its own `total`, which hides the method."
+}

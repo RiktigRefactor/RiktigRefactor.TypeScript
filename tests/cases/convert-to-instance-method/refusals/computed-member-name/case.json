@@ -1,0 +1,10 @@
+{
+  "options": {
+    "receiver": "order"
+  },
+  "refuse": "conflicting-declaration",
+  "spec": [
+    "ECMAScript §15.7 Class Definitions"
+  ],
+  "notes": "The computed name turns out to be the name of the new method, which it would override."
+}

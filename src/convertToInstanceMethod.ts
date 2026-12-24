@@ -3,7 +3,15 @@ import { commitMessage, qualifiedName } from "./commitMessage.js";
 import type { TextEdit } from "./edits.js";
 import { lineIndentation, newlineOf } from "./expressionSupport.js";
 import { hasComment, offsetOfCursor, refusingWith, trailerFor } from "./cursorSupport.js";
-import { analyze, findReferences, movedRange, Refusal, successResult, verifyEdits } from "./methodSupport.js";
+import {
+    analyze,
+    findReferences,
+    mayBeNamed,
+    movedRange,
+    Refusal,
+    successResult,
+    verifyEdits,
+} from "./methodSupport.js";
 import type { Position, Result } from "./protocol.js";
 import { checkIsInstanceOf } from "./receivers.js";
 import { isAssignmentTarget, findDirectEval, runtimeProtocolNames } from "./semantics.js";
@@ -351,7 +359,12 @@ function checkNameIsFree(program: ts.Program, workspace: Workspace, name: string
                 ts.isElementAccessExpression(node) &&
                 ts.isStringLiteralLike(node.argumentExpression) &&
                 node.argumentExpression.text === name;
-            if (isMemberName || isAccess || isStringKey) found = node;
+            const isComputedMemberName =
+                ts.isClassElement(node) &&
+                node.name !== undefined &&
+                ts.isComputedPropertyName(node.name) &&
+                mayBeNamed(program.getTypeChecker(), node.name, name);
+            if (isMemberName || isComputedMemberName || isAccess || isStringKey) found = node;
         });
         if (found) {
             throw new Refusal(

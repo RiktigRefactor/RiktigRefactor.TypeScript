@@ -219,11 +219,11 @@ function checkDeclaration(
             related,
         );
     }
-    const structural = findTypeMemberNamed(analysis, workspace, methodName);
+    const structural = findMemberOfOtherObjects(analysis, workspace, methodName);
     if (structural) {
         throw new Refusal(
             "dynamic-dispatch",
-            `An interface or object type declares \`${methodName}\`; an instance assigned to it could stop providing the method without a compile error.`,
+            `An interface, object type or object literal has \`${methodName}\`: an instance could be used as that type, or get that function assigned.`,
             structural,
         );
     }
@@ -332,7 +332,7 @@ function staticInsertionPoint(method: ts.MethodDeclaration): number {
     return method.name.getStart(sourceFile);
 }
 
-function findTypeMemberNamed(
+function findMemberOfOtherObjects(
     analysis: Parameters<typeof findReferences>[0],
     workspace: Workspace,
     name: string,
@@ -342,8 +342,14 @@ function findTypeMemberNamed(
         if (!sourceFile) continue;
         let found: ts.Node | undefined;
         forEachDescendant(sourceFile, (node) => {
-            if (found || !(ts.isPropertySignature(node) || ts.isMethodSignature(node))) return;
-            if (memberNameText(node.name) === name) found = node;
+            if (found) return;
+            const isTypeMember = ts.isPropertySignature(node) || ts.isMethodSignature(node);
+            const isFunctionInObjectLiteral =
+                ts.isObjectLiteralElement(node) &&
+                ts.isObjectLiteralExpression(node.parent) &&
+                analysis.checker.getTypeAtLocation(node).getCallSignatures().length > 0;
+            if (!isTypeMember && !isFunctionInObjectLiteral) return;
+            if (node.name && memberNameText(node.name) === name) found = node;
         });
         if (found) return found;
     }
