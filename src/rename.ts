@@ -18,7 +18,7 @@ import { findMergeWithSameName, findPossibleOverride, findTestForNewName } from 
 import { findUseAsTypeWithOptionalMember, renamedMember } from "./structuralReaders.js";
 import { forEachDescendant, identifierAt, isReservedWord, isValidIdentifierText } from "./syntax.js";
 import { collectBoundOccurrences, describeDiagnostic, findBindingChanges, findNewDiagnostics } from "./verification.js";
-import { visibleOutsideWarnings } from "./visibility.js";
+import { declarationsReachableFrom, visibleOutsideWarnings } from "./visibility.js";
 import { RequestError, type Workspace } from "./workspace.js";
 
 export interface RenameRequest {
@@ -85,6 +85,17 @@ export function rename(workspace: Workspace, request: RenameRequest): Result {
         });
         if (refusal) return refusal;
     }
+    const renamedSpans = new Set(
+        locations.filter(isNameReplaced).map((location) => `${location.fileName}#${location.textSpan.start}`),
+    );
+    const isRenamedName = (name: ts.Node) => {
+        const quote = ts.isStringLiteral(name) ? 1 : 0;
+        return renamedSpans.has(`${name.getSourceFile().fileName}#${name.getStart() + quote}`);
+    };
+    const isRenamed = (declaration: ts.Declaration) => {
+        const declaredName = ts.getNameOfDeclaration(declaration);
+        return declaredName !== undefined && isRenamedName(declaredName);
+    };
     const ambient = findAmbientDeclaration(program, locations);
     if (ambient) {
         return refuse(
@@ -92,6 +103,15 @@ export function rename(workspace: Workspace, request: RenameRequest): Result {
             "not-renameable",
             `\`${oldName}\` is only declared here; what has the name is somewhere the rename can't reach, such as a package, the environment, or a JavaScript file.`,
             siteOf(ambient.getSourceFile(), ambient),
+        );
+    }
+    const provider = isMember && findAmbientValueWithMember(program, workspace, isRenamed);
+    if (provider) {
+        return refuse(
+            workspace,
+            "not-renameable",
+            `This only declares something that exists elsewhere, such as in a JavaScript file or the environment, and that gives or takes objects with the member \`${oldName}\`; they would keep the old name.`,
+            siteOf(provider.getSourceFile(), provider),
         );
     }
     const outside = locations.find((location) => !workspace.files.has(location.fileName));
@@ -158,17 +178,6 @@ export function rename(workspace: Workspace, request: RenameRequest): Result {
         }
     }
 
-    const renamedSpans = new Set(
-        locations.filter(isNameReplaced).map((location) => `${location.fileName}#${location.textSpan.start}`),
-    );
-    const isRenamedName = (name: ts.Node) => {
-        const quote = ts.isStringLiteral(name) ? 1 : 0;
-        return renamedSpans.has(`${name.getSourceFile().fileName}#${name.getStart() + quote}`);
-    };
-    const isRenamed = (declaration: ts.Declaration) => {
-        const declaredName = ts.getNameOfDeclaration(declaration);
-        return declaredName !== undefined && isRenamedName(declaredName);
-    };
     if (isMember || isExported(symbol)) {
         const member = renamedMember(oldName, newName, isRenamed);
         const otherUse = findUseAsTypeWithOptionalMember(program, workspace, member);
@@ -376,6 +385,39 @@ function findAmbientDeclaration(program: ts.Program, locations: readonly ts.Rena
             ts.isModuleDeclaration(parent),
     );
     return values.every(({ parent }) => isAmbient(parent)) ? values[0] : undefined;
+}
+
+/** A declared value or function of the workspace that has the renamed member somewhere in its type. */
+function findAmbientValueWithMember(
+    program: ts.Program,
+    workspace: Workspace,
+    isRenamed: (declaration: ts.Declaration) => boolean,
+): ts.Node | undefined {
+    const checker = program.getTypeChecker();
+    for (const fileName of workspace.files.keys()) {
+        const sourceFile = program.getSourceFile(fileName);
+        if (!sourceFile) continue;
+        let found: ts.Node | undefined;
+        const visit = (node: ts.Node) => {
+            const isValue =
+                ts.isVariableDeclaration(node) || ts.isFunctionDeclaration(node) || ts.isClassDeclaration(node);
+            if (isValue && node.name && isAmbient(node)) {
+                const symbol = checker.getSymbolAtLocation(node.name);
+                const reachable = symbol && declarationsReachableFrom(workspace, checker, [symbol]);
+                if (reachable && [...reachable].some(isRenamed)) found ??= node.name;
+            }
+            // Only the top level, namespaces and variable statements hold declared values.
+            const canHold =
+                ts.isModuleDeclaration(node) ||
+                ts.isModuleBlock(node) ||
+                ts.isVariableStatement(node) ||
+                ts.isVariableDeclarationList(node);
+            if (canHold) ts.forEachChild(node, visit);
+        };
+        ts.forEachChild(sourceFile, visit);
+        if (found) return found;
+    }
+    return undefined;
 }
 
 function isTypeMember(node: ts.Node): boolean {

@@ -1,0 +1,1 @@
+globalThis.settings = { language: "sv" };
