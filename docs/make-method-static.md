@@ -4,6 +4,7 @@ Make Method Static turns an instance method into a static method of its class: t
 It refuses when:
 
 - a related class or interface (a base, a subclass, or any interface or object type) has a member with the method's name, also a class with an unknown base, such as one that a mixin returns, or the method is abstract, overrides another, or is called through `super`;
+- code may use the name by its spelling: an access on a value of type `any` or `unknown`, or a string that reaches the runtime as a property name, such as the left side of `in` (`dynamic-access-possible`, `string-names-symbol`);
 - the method is used other than by a plain call: a method reference, an optional call, a bracket access, or through `any`, `unknown`, or the class's `prototype`;
 - a call's receiver can't be proved to be an instance of the class or a subclass: `this`, a `new` expression, or a `const` holding one.
   A null receiver fails at a different point after the change, and an object of another class with the same shape has other methods.

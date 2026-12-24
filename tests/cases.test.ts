@@ -174,6 +174,7 @@ function runRefactoring(
             file: selection.file,
             position: selection.start,
             newName: metadata.options!.newName!,
+            allowDynamicAccess: metadata.options!.allowDynamicAccess === true,
         });
     }
     if (refactoring === "extract-iife") {

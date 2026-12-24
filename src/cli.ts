@@ -53,7 +53,7 @@ const usage = `Usage:
   riktig-ts doctor [--workspace tsconfig.json] [--json]
       Checks whether the tool can refactor in a workspace. It changes nothing.
 
-  riktig-ts rename --workspace tsconfig.json --file src/foo.ts --at 12:5 --new-name count --experimental [--apply] [--json]
+  riktig-ts rename --workspace tsconfig.json --file src/foo.ts --at 12:5 --new-name count [--allow-dynamic-access] --experimental [--apply] [--json]
   riktig-ts extract-iife --workspace tsconfig.json --file src/foo.ts --from 12:19 --to 12:30 --experimental [--apply] [--json]
   riktig-ts extract-method --workspace tsconfig.json --file src/foo.ts --from 12:19 --to 12:30 --new-name computeTotal --experimental [--apply] [--json]
   riktig-ts make-method-static --workspace tsconfig.json --file src/foo.ts --at 12:5 [--receiver-name order] --experimental [--apply] [--json]
@@ -95,6 +95,7 @@ interface OptionValues {
     keep?: string;
     "keep-at"?: string;
     "keep-file"?: string;
+    "allow-dynamic-access"?: boolean;
     receiver?: string;
     "receiver-name"?: string;
     target?: string;
@@ -107,6 +108,7 @@ const commands: Record<string, (workspace: Workspace, file: string, values: Opti
             file,
             position: parsePosition(values.at, "at"),
             newName: required(values["new-name"], "new-name"),
+            allowDynamicAccess: values["allow-dynamic-access"],
         }),
     "extract-iife": (workspace, file, values) =>
         extractIife(workspace, {
@@ -259,6 +261,7 @@ export function main(
                 keep: { type: "string" },
                 "keep-at": { type: "string" },
                 "keep-file": { type: "string" },
+                "allow-dynamic-access": { type: "boolean" },
                 receiver: { type: "string" },
                 "receiver-name": { type: "string" },
                 target: { type: "string" },

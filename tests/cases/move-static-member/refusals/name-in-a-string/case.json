@@ -1,0 +1,9 @@
+{
+  "refuse": "string-names-symbol",
+  "options": {
+    "target": "main.ts#Target"
+  },
+  "spec": [
+    "ECMAScript §13.10.1 Runtime Semantics: Evaluation"
+  ]
+}

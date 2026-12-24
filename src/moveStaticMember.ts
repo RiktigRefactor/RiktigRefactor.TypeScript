@@ -26,6 +26,9 @@ import type { RefactoringOptions } from "./makeMethodStatic.js";
 import {
     bindsOwnArgumentsAndSuper,
     enclosingRuntimeFunction,
+    findDirectEval,
+    findDynamicMemberAccess,
+    findStringsNamingMember,
     isSubtypeByHeritage,
     runtimeProtocolNames,
 } from "./semantics.js";
@@ -226,6 +229,24 @@ function checkMember(
             `The runtime or a library may look up \`${memberName}\` on a class by name.`,
             member.name,
         );
+    }
+    const dynamic = findDynamicMemberAccess(analysis.program, workspace, analysis.checker, [memberName]);
+    if (dynamic) {
+        throw new Refusal(
+            "dynamic-access-possible",
+            `\`${memberName}\` is accessed on a value of type \`any\` or \`unknown\`, which may be this member.`,
+        );
+    }
+    const [textUse] = findStringsNamingMember(analysis.program, workspace, analysis.checker, memberName);
+    if (textUse) {
+        throw new Refusal(
+            "string-names-symbol",
+            `A string names \`${memberName}\` where the property name reaches the runtime as text, such as with \`in\`.`,
+        );
+    }
+    const files = new Set([member.getSourceFile().fileName, target.getSourceFile().fileName]);
+    if (findDirectEval(analysis.program, workspace, files)) {
+        throw new Refusal("direct-eval", "A file calls eval directly, which can see names as text.");
     }
     const visit = (node: ts.Node) => {
         if (node.kind === ts.SyntaxKind.ThisKeyword || node.kind === ts.SyntaxKind.SuperKeyword) {

@@ -15,6 +15,7 @@ import {
 import type { Position, Result } from "./protocol.js";
 import { forEachDescendant, identifierAt } from "./syntax.js";
 import { visibleOutsideWarnings } from "./visibility.js";
+import { findDirectEval } from "./semantics.js";
 import type { Workspace } from "./workspace.js";
 
 export interface ReplaceDuplicateFunctionRequest {
@@ -101,6 +102,9 @@ export function replaceDuplicateFunction(workspace: Workspace, request: ReplaceD
                     );
                 }
             });
+        }
+        if (findDirectEval(analysis.program, workspace, new Set([fileName]))) {
+            throw new Refusal("direct-eval", "The file calls eval directly, which can see names as text.");
         }
         const references = findReferences(analysis, workspace, duplicate);
         const edits: TextEdit[] = [];

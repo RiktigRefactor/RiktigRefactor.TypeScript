@@ -74,18 +74,17 @@ export const runtimeProtocolNames = new Set([
 ]);
 
 /** A property access by name on a value whose type doesn't resolve it, such as `any`. */
-export function findDynamicMemberAccess(
+export function findDynamicMemberAccesses(
     program: ts.Program,
     workspace: Workspace,
     checker: ts.TypeChecker,
     names: readonly string[],
-): NamedSite | undefined {
+): NamedSite[] {
+    const sites: NamedSite[] = [];
     for (const fileName of workspace.files.keys()) {
         const sourceFile = program.getSourceFile(fileName);
         if (!sourceFile) continue;
-        let found: NamedSite | undefined;
         forEachDescendant(sourceFile, (node) => {
-            if (found) return;
             let nameNode: ts.Node | undefined;
             let name: string | undefined;
             if (ts.isPropertyAccessExpression(node) && ts.isIdentifier(node.name)) {
@@ -104,16 +103,24 @@ export function findDynamicMemberAccess(
             if (!nameNode || name === undefined || !names.includes(name)) return;
             if (ts.isBindingElement(node)) {
                 const patternType = checker.getTypeAtLocation(node.parent);
-                if (isUntypedObject(patternType)) found = { name, site: siteOf(sourceFile, nameNode) };
+                if (isUntypedObject(patternType)) sites.push({ name, site: siteOf(sourceFile, nameNode) });
                 return;
             }
             const receiver = (node as ts.PropertyAccessExpression | ts.ElementAccessExpression).expression;
             if (isUntypedObject(checker.getTypeAtLocation(receiver)))
-                found = { name, site: siteOf(sourceFile, nameNode) };
+                sites.push({ name, site: siteOf(sourceFile, nameNode) });
         });
-        if (found) return found;
     }
-    return undefined;
+    return sites;
+}
+
+export function findDynamicMemberAccess(
+    program: ts.Program,
+    workspace: Workspace,
+    checker: ts.TypeChecker,
+    names: readonly string[],
+): NamedSite | undefined {
+    return findDynamicMemberAccesses(program, workspace, checker, names)[0];
 }
 
 export function isUntypedObject(type: ts.Type): boolean {
@@ -318,4 +325,42 @@ export function findDirectEval(program: ts.Program, workspace: Workspace, fileNa
         if (found) return found;
     }
     return undefined;
+}
+
+/**
+ * Property names reach the runtime as text in `in`, bracket access, string literal types, and computed keys.
+ * A string the rename doesn't change there could stop matching the renamed member.
+ */
+export function findStringsNamingMember(
+    program: ts.Program,
+    workspace: Workspace,
+    checker: ts.TypeChecker,
+    name: string,
+    renamedSpans: ReadonlySet<string> = new Set(),
+) {
+    const sites: ReturnType<typeof siteOf>[] = [];
+    for (const fileName of workspace.files.keys()) {
+        const sourceFile = program.getSourceFile(fileName);
+        if (!sourceFile) continue;
+        forEachDescendant(sourceFile, (node) => {
+            if (ts.isComputedPropertyName(node)) {
+                const keyType = checker.getTypeAtLocation(node.expression);
+                const keyTypes = keyType.isUnion() ? keyType.types : [keyType];
+                if (keyTypes.some((type) => type.isStringLiteral() && type.value === name))
+                    sites.push(siteOf(sourceFile, node));
+                return;
+            }
+            if (!ts.isStringLiteralLike(node) || node.text !== name) return;
+            if (renamedSpans.has(`${fileName}#${node.getStart(sourceFile) + 1}`)) return;
+            const parent = node.parent;
+            const isInOperand =
+                ts.isBinaryExpression(parent) &&
+                parent.operatorToken.kind === ts.SyntaxKind.InKeyword &&
+                parent.left === node;
+            const isBracketKey = ts.isElementAccessExpression(parent) && parent.argumentExpression === node;
+            const isLiteralType = ts.isLiteralTypeNode(parent);
+            if (isInOperand || isBracketKey || isLiteralType) sites.push(siteOf(sourceFile, node));
+        });
+    }
+    return sites;
 }

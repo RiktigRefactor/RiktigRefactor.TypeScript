@@ -1,0 +1,9 @@
+{
+  "refuse": "dynamic-access-possible",
+  "options": {
+    "target": "main.ts#Target"
+  },
+  "spec": [
+    "ECMAScript §13.3.2 Property Accessors"
+  ]
+}

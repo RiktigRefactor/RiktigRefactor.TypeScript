@@ -1,0 +1,13 @@
+{
+  "options": {
+    "newName": "total",
+    "allowDynamicAccess": true
+  },
+  "warnings": [
+    "dynamic-access-possible"
+  ],
+  "notes": "With the option it renames, and warns at the access that it can't resolve.",
+  "spec": [
+    "ECMAScript §13.3.2 Property Accessors"
+  ]
+}

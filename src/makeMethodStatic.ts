@@ -20,6 +20,7 @@ import { checkIsInstanceOf } from "./receivers.js";
 import {
     bindsOwnArgumentsAndSuper,
     findDynamicMemberAccess,
+    findStringsNamingMember,
     isSubtypeByHeritage,
     runtimeProtocolNames,
 } from "./semantics.js";
@@ -246,6 +247,13 @@ function checkDeclaration(
         throw new Refusal(
             "dynamic-access-possible",
             `\`${methodName}\` is accessed on a value of type \`any\` or \`unknown\`, which may be this method.`,
+        );
+    }
+    const [textUse] = findStringsNamingMember(analysis.program, workspace, analysis.checker, methodName);
+    if (textUse) {
+        throw new Refusal(
+            "string-names-symbol",
+            `A string names \`${methodName}\` where the property name reaches the runtime as text, such as with \`in\`.`,
         );
     }
     const prototypeUse = findPrototypeAccess(analysis, workspace, classDeclaration);

@@ -12,7 +12,7 @@ Usage:
   riktig-ts doctor [--workspace tsconfig.json] [--json]
       Checks whether the tool can refactor in a workspace. It changes nothing.
 
-  riktig-ts rename --workspace tsconfig.json --file src/foo.ts --at 12:5 --new-name count --experimental [--apply] [--json]
+  riktig-ts rename --workspace tsconfig.json --file src/foo.ts --at 12:5 --new-name count [--allow-dynamic-access] --experimental [--apply] [--json]
   riktig-ts extract-iife --workspace tsconfig.json --file src/foo.ts --from 12:19 --to 12:30 --experimental [--apply] [--json]
   riktig-ts extract-method --workspace tsconfig.json --file src/foo.ts --from 12:19 --to 12:30 --new-name computeTotal --experimental [--apply] [--json]
   riktig-ts make-method-static --workspace tsconfig.json --file src/foo.ts --at 12:5 [--receiver-name order] --experimental [--apply] [--json]

@@ -12,6 +12,7 @@ import {
 } from "./methodSupport.js";
 import type { Position, Result } from "./protocol.js";
 import { identifierAt } from "./syntax.js";
+import { findDirectEval } from "./semantics.js";
 import type { Workspace } from "./workspace.js";
 
 export interface RemoveUnusedImportRequest {
@@ -72,6 +73,9 @@ export function removeUnusedImport(workspace: Workspace, request: RemoveUnusedIm
                 `\`${identifier.text}\` is used, so its import is needed.`,
                 references[0],
             );
+        }
+        if (findDirectEval(analysis.program, workspace, new Set([fileName]))) {
+            throw new Refusal("direct-eval", "The file calls eval directly, which can see names as text.");
         }
         const edits: TextEdit[] = [];
         const isOnlyBinding =

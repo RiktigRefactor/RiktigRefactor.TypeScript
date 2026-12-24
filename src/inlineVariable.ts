@@ -16,6 +16,7 @@ import {
 import type { Position, Result } from "./protocol.js";
 import { forEachDescendant } from "./syntax.js";
 import { visibleOutsideWarnings } from "./visibility.js";
+import { findDirectEval } from "./semantics.js";
 import type { Workspace } from "./workspace.js";
 
 export interface InlineVariableRequest {
@@ -60,6 +61,9 @@ export function inlineVariable(workspace: Workspace, request: InlineVariableRequ
         }
         const initializer = declaration.initializer;
         const sourceFile = declaration.getSourceFile();
+        if (findDirectEval(analysis.program, workspace, new Set([fileName]))) {
+            throw new Refusal("direct-eval", "The file calls eval directly, which can see names as text.");
+        }
         const references = findReferences(analysis, workspace, declaration);
         if (references.length === 0) {
             throw new Refusal(

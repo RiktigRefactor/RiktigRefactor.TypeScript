@@ -17,6 +17,8 @@ It refuses when:
 - an object with the renamed member is used as another type that has an optional member of the old or new name, in the workspace or in a library: the value would get lost, or appear, without a compile error;
 - a string equal to the member's old name is used where property names reach the runtime as text: the left side of `in`, a bracket access, a string literal type, or a computed key whose type includes the old name.
 
+With `allowDynamicAccess` (`--allow-dynamic-access`), an access by name (the `any` or `unknown` access, the `eval` call, or the string) does not refuse: the rename proceeds, leaves those uses as they are, and warns at each one.
+
 ## Command
 
 ```shell

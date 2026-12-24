@@ -2,11 +2,12 @@ import ts from "typescript";
 import { commitMessage, definitionOf, qualifiedName } from "./commitMessage.js";
 import { EditMap, locationOf, offsetOf, type TextEdit, toProtocolEdits } from "./edits.js";
 import { isUsedByEmittedCode } from "./emittedNames.js";
-import type { Position, Result, Warning } from "./protocol.js";
-import { refuse } from "./results.js";
+import type { Position, RefusalCode, Result, Warning } from "./protocol.js";
+import { refuse, type RefusalSite } from "./results.js";
 import {
     findDirectEval,
-    findDynamicMemberAccess,
+    findDynamicMemberAccesses,
+    findStringsNamingMember,
     isSubtypeByHeritage,
     runtimeProtocolNames,
     siteOf,
@@ -22,6 +23,8 @@ export interface RenameRequest {
     file: string;
     position: Position;
     newName: string;
+    /** Renames although code may use the old or new name by its spelling at run time, with a warning at each such use. */
+    allowDynamicAccess?: boolean;
 }
 
 const memberFlags =
@@ -75,15 +78,6 @@ export function rename(workspace: Workspace, request: RenameRequest): Result {
         );
     }
 
-    const evalCall = findDirectEval(program, workspace, new Set(locations.map((location) => location.fileName)));
-    if (evalCall) {
-        return refuse(
-            workspace,
-            "dynamic-access-possible",
-            "A file the rename edits calls `eval` directly, which can refer to names in code the compiler can't see.",
-            evalCall,
-        );
-    }
     if (isMember && (runtimeProtocolNames.has(oldName) || runtimeProtocolNames.has(newName))) {
         return refuse(
             workspace,
@@ -105,17 +99,6 @@ export function rename(workspace: Workspace, request: RenameRequest): Result {
             );
         }
     }
-    if (isMember || isExported(symbol)) {
-        const dynamicAccess = findDynamicMemberAccess(program, workspace, checker, [oldName, newName]);
-        if (dynamicAccess) {
-            return refuse(
-                workspace,
-                "dynamic-access-possible",
-                `\`${dynamicAccess.name}\` is accessed on a value whose type does not say which member it is, so the rename can't tell whether it refers to the renamed member.`,
-                dynamicAccess.site,
-            );
-        }
-    }
     if (isMember) {
         const collision = findInheritedMemberCollision(program, workspace, checker, symbol, newName);
         if (collision) {
@@ -130,15 +113,6 @@ export function rename(workspace: Workspace, request: RenameRequest): Result {
 
     if (isMember) {
         const renamedSpans = new Set(locations.map((location) => `${location.fileName}#${location.textSpan.start}`));
-        const literalUse = findLiteralUseOfName(program, workspace, checker, oldName, renamedSpans);
-        if (literalUse) {
-            return refuse(
-                workspace,
-                "string-names-symbol",
-                `A string names the member \`${oldName}\` where the property name reaches the runtime as text, and the rename would not change it.`,
-                literalUse,
-            );
-        }
         const isRenamed = (declaration: ts.Declaration) => {
             const declaredName = ts.getNameOfDeclaration(declaration);
             if (!declaredName) return false;
@@ -154,6 +128,53 @@ export function rename(workspace: Workspace, request: RenameRequest): Result {
                 otherUse.site,
             );
         }
+    }
+
+    function findUsesByName() {
+        const uses: { code: RefusalCode; message: string; site: RefusalSite }[] = [];
+        const evalCall = findDirectEval(program, workspace, new Set(locations!.map((location) => location.fileName)));
+        if (evalCall) {
+            uses.push({
+                code: "dynamic-access-possible",
+                message:
+                    "A file the rename edits calls `eval` directly, which can refer to names in code the compiler can't see.",
+                site: evalCall,
+            });
+        }
+        if (isMember || isExported(symbol!)) {
+            for (const access of findDynamicMemberAccesses(program, workspace, checker, [oldName, newName])) {
+                uses.push({
+                    code: "dynamic-access-possible",
+                    message: `\`${access.name}\` is accessed on a value whose type does not say which member it is, so the rename can't tell whether it refers to the renamed member.`,
+                    site: access.site,
+                });
+            }
+        }
+        if (isMember) {
+            const renamedSpans = new Set(
+                locations!.map((location) => `${location.fileName}#${location.textSpan.start}`),
+            );
+            for (const site of findStringsNamingMember(program, workspace, checker, oldName, renamedSpans)) {
+                uses.push({
+                    code: "string-names-symbol",
+                    message: `A string names the member \`${oldName}\` where the property name reaches the runtime as text, and the rename would not change it.`,
+                    site,
+                });
+            }
+        }
+        return uses;
+    }
+
+    const dynamicUses = findUsesByName();
+    if (dynamicUses.length > 0 && !request.allowDynamicAccess) {
+        const [first] = dynamicUses;
+        return refuse(
+            workspace,
+            first.code,
+            first.message,
+            first.site,
+            "`allowDynamicAccess` (`--allow-dynamic-access`) renames anyway, with a warning at each such use.",
+        );
     }
 
     const edits: TextEdit[] = locations.map((location) => ({
@@ -203,6 +224,11 @@ export function rename(workspace: Workspace, request: RenameRequest): Result {
         workspaceRoot: workspace.root,
         edits: toProtocolEdits(workspace, edits),
         warnings: [
+            ...dynamicUses.map(({ code, message, site }) => ({
+                code,
+                message,
+                location: locationOf(workspace, site.fileName, site.start, site.end),
+            })),
             ...findStringsNamingSymbol(program, workspace, oldName),
             ...visibleOutsideWarnings(workspace, program, renamedDeclaration(checker, symbol), "its old name gone"),
         ],
@@ -307,44 +333,4 @@ function findStringsNamingSymbol(program: ts.Program, workspace: Workspace, oldN
         });
     }
     return warnings;
-}
-
-/**
- * Property names reach the runtime as text in `in`, bracket access, string literal types, and computed keys.
- * A string the rename doesn't change there could stop matching the renamed member.
- */
-function findLiteralUseOfName(
-    program: ts.Program,
-    workspace: Workspace,
-    checker: ts.TypeChecker,
-    name: string,
-    renamedSpans: ReadonlySet<string>,
-) {
-    for (const fileName of workspace.files.keys()) {
-        const sourceFile = program.getSourceFile(fileName);
-        if (!sourceFile) continue;
-        let found: ReturnType<typeof siteOf> | undefined;
-        forEachDescendant(sourceFile, (node) => {
-            if (found) return;
-            if (ts.isComputedPropertyName(node)) {
-                const keyType = checker.getTypeAtLocation(node.expression);
-                const keyTypes = keyType.isUnion() ? keyType.types : [keyType];
-                if (keyTypes.some((type) => type.isStringLiteral() && type.value === name))
-                    found = siteOf(sourceFile, node);
-                return;
-            }
-            if (!ts.isStringLiteralLike(node) || node.text !== name) return;
-            if (renamedSpans.has(`${fileName}#${node.getStart(sourceFile) + 1}`)) return;
-            const parent = node.parent;
-            const isInOperand =
-                ts.isBinaryExpression(parent) &&
-                parent.operatorToken.kind === ts.SyntaxKind.InKeyword &&
-                parent.left === node;
-            const isBracketKey = ts.isElementAccessExpression(parent) && parent.argumentExpression === node;
-            const isLiteralType = ts.isLiteralTypeNode(parent);
-            if (isInOperand || isBracketKey || isLiteralType) found = siteOf(sourceFile, node);
-        });
-        if (found) return found;
-    }
-    return undefined;
 }
