@@ -86,6 +86,10 @@ A new code is listed in the release notes.
 | `file-not-type-checked` | Extract Method: the file has a `@ts-nocheck` comment, so the compiler would not report what the extraction breaks. |
 | `caller-info-would-change` | Move Static Member, Move to Module: the moved code reads `__filename`, `__dirname`, or `import.meta`, which tell about its file. `allowCallerInfoChanges` (`--allow-caller-info-changes`) lifts it, with a warning. |
 | `experimental-refactoring` | The refactoring is experimental, and the request does not opt in with `experimental` (`--experimental` on the command line). Every refactoring of this tool is experimental. |
+| `selection-pattern-mismatch` | The selection pattern does not match what is at the location. |
+| `invalid-selection-pattern` | The selection pattern is not a JavaScript regular expression with the `u` flag, has more than one capturing group, or has none although no position is given. |
+| `pattern-not-found` | The selection pattern matches nowhere in the file. |
+| `pattern-ambiguous` | The selection pattern matches more than once, and no position says which one is meant. |
 | `internal-verification-failed` | The tool's own check of its result failed. This is a bug in the tool; please report it. |
 
 ## Warnings

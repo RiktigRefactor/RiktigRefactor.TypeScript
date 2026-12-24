@@ -40,6 +40,10 @@ Usage:
 Every refactoring is experimental, so each one also needs --experimental.
 Positions are line:column, 1-based; columns count Unicode scalar values.
 --to is the position just after the selection.
+--selection-pattern REGEX checks the location: it must match the whole selection, or the identifier or keyword
+at the cursor; with one capturing group, the group is what is acted on. Leave out --at, --from and --to to let
+a pattern with a group find the place. --range 12:19-12:30 is the same as --from and --to.
+--keep-selection-pattern does the same for --keep-at.
 Without --apply, prints a unified diff. With --json, prints the protocol result instead.
 Exit codes: 0 success, 1 refused, 2 error.
 

@@ -529,6 +529,33 @@ export const refusals = {
             "Review the diff and run the tests afterwards.",
         ],
     },
+    "selection-pattern-mismatch": {
+        summary: "The selection pattern does not match what is at the location.",
+        why: "The position or the pattern is wrong, so the tool could have changed other code than meant.",
+        nextSteps: [
+            "Correct the line and column, or leave them out and give a pattern with a capturing group.",
+            "Do not loosen the pattern to something like `.*`.",
+        ],
+        example: 'location: { file: "a.ts", selectionPattern: "const (total) =" }',
+    },
+    "invalid-selection-pattern": {
+        summary:
+            "The selection pattern is not a JavaScript regular expression with the `u` flag, has more than one capturing group, or has none although no position is given.",
+        why: "Without a clear target the tool can't check or find what to change.",
+        nextSteps: [
+            "Use one capturing group around the target and `(?:…)` for other groups, and escape characters such as `(`, `.` and `[`.",
+        ],
+    },
+    "pattern-not-found": {
+        summary: "The selection pattern matches nowhere in the file.",
+        why: "There is nothing to act on, and the tool does not guess.",
+        nextSteps: ["Read the file again and write the pattern for the code as it is now."],
+    },
+    "pattern-ambiguous": {
+        summary: "The selection pattern matches more than once, and no position says which one is meant.",
+        why: "Picking one could change other code than meant.",
+        nextSteps: ["Add surrounding code to the pattern, outside the capturing group, or give a position."],
+    },
     "internal-verification-failed": {
         summary: "The tool's own check of its result failed. This is a bug in the tool; please report it.",
         why: "The result would not be what the refactoring promises, so nothing was changed.",

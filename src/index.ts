@@ -23,3 +23,6 @@ export { Workspace, defaultCompilerOptions } from "./workspace.js";
 export type { ExperimentalRequest } from "./experimental.js";
 export * from "./protocol.js";
 export * from "./library.js";
+export * from "./request.js";
+export type { RequestedLocation } from "./selectionPattern.js";
+export { refactoringNames, type RefactoringName } from "./refactorings.js";

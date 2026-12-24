@@ -2,32 +2,11 @@
 import * as fs from "node:fs";
 import * as path from "node:path";
 import { parseArgs } from "node:util";
+import { refactoringNames, refactorings, type RefactoringName } from "./refactorings.js";
+import { refusalWithoutOptIn, runRequest, type Request } from "./request.js";
+import type { RequestedLocation } from "./selectionPattern.js";
 import { unifiedDiff } from "./diff.js";
 import { explainCode, formatGuidance, unknownCodeMessage } from "./explain.js";
-import { refuseAsExperimental } from "./experimental.js";
-import {
-    convertToInstanceMethod,
-    extractConstant,
-    extractIife,
-    extractMethod,
-    extractObjectFromArguments,
-    extractVariable,
-    inlineFunction,
-    inlineVariable,
-    introduceGuardClause,
-    makeMethodStatic,
-    moveStaticMember,
-    moveToModule,
-    moveToModuleLevel,
-    removeDeadAssignment,
-    removeUnusedImport,
-    rename,
-    replaceDuplicateFunction,
-    replaceParameterWithValue,
-    returnFromEachBranch,
-    unrollLoop,
-    type KeepLocation,
-} from "./index.js";
 import { applyProtocolEdits, toTextEdits } from "./edits.js";
 import { installInstructionsFrom } from "./installInstructions.js";
 import type { Position, Result } from "./protocol.js";
@@ -82,6 +61,10 @@ const usage = `Usage:
 Every refactoring is experimental, so each one also needs --experimental.
 Positions are line:column, 1-based; columns count Unicode scalar values.
 --to is the position just after the selection.
+--selection-pattern REGEX checks the location: it must match the whole selection, or the identifier or keyword
+at the cursor; with one capturing group, the group is what is acted on. Leave out --at, --from and --to to let
+a pattern with a group find the place. --range 12:19-12:30 is the same as --from and --to.
+--keep-selection-pattern does the same for --keep-at.
 Without --apply, prints a unified diff. With --json, prints the protocol result instead.
 Exit codes: 0 success, 1 refused, 2 error.
 
@@ -89,147 +72,119 @@ AI agents: run \`riktig-ts skill\` before using this tool.`;
 
 class UsageError extends Error {}
 
-interface OptionValues {
-    at?: string;
-    from?: string;
-    to?: string;
-    "new-name"?: string;
-    parameters?: string;
-    "type-name"?: string;
-    keep?: string;
-    "keep-at"?: string;
-    "keep-file"?: string;
-    "allow-dynamic-access"?: boolean;
-    "allow-caller-info-changes"?: boolean;
-    receiver?: string;
-    "receiver-name"?: string;
-    target?: string;
+/** The command-line options that are not a refactoring's own. */
+const commonOptions = {
+    workspace: { type: "string" },
+    file: { type: "string" },
+    at: { type: "string" },
+    from: { type: "string" },
+    to: { type: "string" },
+    range: { type: "string" },
+    "selection-pattern": { type: "string" },
+    apply: { type: "boolean" },
+    json: { type: "boolean" },
+    experimental: { type: "boolean" },
+} as const;
+
+/** Flags of further locations; `--keep NAME` is the older form of `--keep-at`. */
+const keepFlags = ["keep", "keep-at", "keep-file", "keep-selection-pattern"];
+
+type Values = Record<string, string | boolean | undefined>;
+
+/** `newName` is `--new-name`. */
+function flagOf(optionName: string) {
+    return optionName.replace(/[A-Z]/g, (capital) => `-${capital.toLowerCase()}`);
 }
 
-const commands: Record<string, (workspace: Workspace, file: string, values: OptionValues) => Result> = {
-    rename: (workspace, file, values) =>
-        rename(workspace, {
-            experimental: true,
-            file,
-            position: parsePosition(values.at, "at"),
-            newName: required(values["new-name"], "new-name"),
-            allowDynamicAccess: values["allow-dynamic-access"],
-        }),
-    "extract-iife": (workspace, file, values) =>
-        extractIife(workspace, {
-            experimental: true,
-            file,
-            start: parsePosition(values.from, "from"),
-            end: parsePosition(values.to, "to"),
-        }),
-    "extract-method": (workspace, file, values) =>
-        extractMethod(workspace, {
-            experimental: true,
-            file,
-            start: parsePosition(values.from, "from"),
-            end: parsePosition(values.to, "to"),
-            newName: required(values["new-name"], "new-name"),
-        }),
-    "extract-variable": (workspace, file, values) =>
-        extractVariable(workspace, {
-            experimental: true,
-            file,
-            start: parsePosition(values.from, "from"),
-            end: parsePosition(values.to, "to"),
-            newName: required(values["new-name"], "new-name"),
-        }),
-    "extract-constant": (workspace, file, values) =>
-        extractConstant(workspace, {
-            experimental: true,
-            file,
-            start: parsePosition(values.from, "from"),
-            end: parsePosition(values.to, "to"),
-            newName: required(values["new-name"], "new-name"),
-        }),
-    "inline-variable": (workspace, file, values) =>
-        inlineVariable(workspace, { experimental: true, file, position: parsePosition(values.at, "at") }),
-    "remove-unused-import": (workspace, file, values) =>
-        removeUnusedImport(workspace, { experimental: true, file, position: parsePosition(values.at, "at") }),
-    "introduce-guard-clause": (workspace, file, values) =>
-        introduceGuardClause(workspace, { experimental: true, file, position: parsePosition(values.at, "at") }),
-    "move-to-module-level": (workspace, file, values) =>
-        moveToModuleLevel(workspace, { experimental: true, file, position: parsePosition(values.at, "at") }),
-    "remove-dead-assignment": (workspace, file, values) =>
-        removeDeadAssignment(workspace, { experimental: true, file, position: parsePosition(values.at, "at") }),
-    "replace-parameter-with-value": (workspace, file, values) =>
-        replaceParameterWithValue(workspace, { experimental: true, file, position: parsePosition(values.at, "at") }),
-    "return-from-each-branch": (workspace, file, values) =>
-        returnFromEachBranch(workspace, { experimental: true, file, position: parsePosition(values.at, "at") }),
-    "unroll-loop": (workspace, file, values) =>
-        unrollLoop(workspace, { experimental: true, file, position: parsePosition(values.at, "at") }),
-    "convert-to-instance-method": (workspace, file, values) =>
-        convertToInstanceMethod(workspace, {
-            experimental: true,
-            file,
-            position: parsePosition(values.at, "at"),
-            receiver: required(values.receiver, "receiver"),
-        }),
-    "move-to-module": (workspace, file, values) =>
-        moveToModule(workspace, {
-            experimental: true,
-            file,
-            position: parsePosition(values.at, "at"),
-            target: required(values.target, "target"),
-            allowCallerInfoChanges: values["allow-caller-info-changes"],
-        }),
-    "inline-function": (workspace, file, values) =>
-        inlineFunction(workspace, { experimental: true, file, position: parsePosition(values.at, "at") }),
-    "extract-object-from-arguments": (workspace, file, values) =>
-        extractObjectFromArguments(workspace, {
-            experimental: true,
-            file,
-            position: parsePosition(values.at, "at"),
-            parameters: required(values.parameters, "parameters").split(","),
-            typeName: required(values["type-name"], "type-name"),
-        }),
-    "replace-duplicate-method": (workspace, file, values) =>
-        replaceDuplicateFunction(workspace, {
-            experimental: true,
-            file,
-            position: parsePosition(values.at, "at"),
-            keep: keepOption(values),
-        }),
-    "make-method-static": (workspace, file, values) =>
-        makeMethodStatic(workspace, {
-            experimental: true,
-            file,
-            position: parsePosition(values.at, "at"),
-            receiverName: values["receiver-name"],
-        }),
-    "move-static-member": (workspace, file, values) =>
-        moveStaticMember(workspace, {
-            experimental: true,
-            file,
-            position: parsePosition(values.at, "at"),
-            target: required(values.target, "target"),
-            allowCallerInfoChanges: values["allow-caller-info-changes"],
-        }),
-};
-
-/** `--keep-at` with `--keep-file`, or the older `--keep NAME`. */
-function keepOption(values: OptionValues): KeepLocation | string {
-    if (values.keep && !values["keep-at"] && !values["keep-file"]) return values.keep;
-    if (values.keep) throw new UsageError("Give the function to keep with --keep-at or with --keep, not both.");
-    return { file: values["keep-file"], start: parsePosition(values["keep-at"], "keep-at") };
+function parseRefactoringArguments(args: readonly string[]): Values {
+    const options: Record<string, { type: "string" | "boolean" }> = { ...commonOptions };
+    for (const name of refactoringNames) {
+        for (const option of refactorings[name].options) {
+            if (option.type === "location") {
+                for (const flag of keepFlags) options[flag] = { type: "string" };
+            } else {
+                options[flagOf(option.name)] = { type: option.type === "boolean" ? "boolean" : "string" };
+            }
+        }
+    }
+    return parseArgs({ args: [...args], options }).values as Values;
 }
 
-function parsePosition(text: string | undefined, option: string): Position {
-    const match = /^(\d+):(\d+)$/.exec(text ?? "");
+function parsePosition(text: string | boolean | undefined, option: string): Position {
+    const match = /^(\d+):(\d+)$/.exec(String(text ?? ""));
     if (!match) throw new UsageError(`--${option} needs a position written as line:column.`);
     return { line: Number(match[1]), column: Number(match[2]) };
 }
 
-function required(value: string | undefined, option: string): string {
-    if (!value) throw new UsageError(`--${option} is required.`);
+function required(values: Values, option: string): string {
+    const value = values[option];
+    if (typeof value !== "string" || value === "") throw new UsageError(`--${option} is required.`);
     return value;
 }
 
-export const refactoringNames = Object.keys(commands);
+function locationFrom(values: Values, kind: "cursor" | "range"): RequestedLocation {
+    const location: RequestedLocation = { file: required(values, "file") };
+    const selectionPattern = values["selection-pattern"];
+    if (typeof selectionPattern === "string") location.selectionPattern = selectionPattern;
+    const given = ["at", "from", "to", "range"].filter((flag) => values[flag] !== undefined);
+    // The pattern alone gives the location.
+    if (given.length === 0 && location.selectionPattern !== undefined) return location;
+    let accepted = ["from", "to", "range"];
+    if (kind === "cursor") accepted = ["at"];
+    const unwanted = given.find((flag) => !accepted.includes(flag));
+    if (unwanted) throw new UsageError(`--${unwanted} is not how this refactoring takes its location.`);
+    if (kind === "cursor") {
+        location.start = parsePosition(values.at, "at");
+    } else if (values.range !== undefined) {
+        if (values.from !== undefined || values.to !== undefined)
+            throw new UsageError("Give the range with --range or with --from and --to, not both.");
+        const [start, end] = String(values.range).split("-");
+        location.start = parsePosition(start, "range");
+        location.end = parsePosition(end, "range");
+    } else {
+        location.start = parsePosition(values.from, "from");
+        location.end = parsePosition(values.to, "to");
+    }
+    return location;
+}
+
+/** `--keep-at` or `--keep-selection-pattern`, with `--keep-file`; or the older `--keep NAME`. */
+function keepFrom(values: Values): Partial<RequestedLocation> | string {
+    const [name, at, file, pattern] = keepFlags.map((flag) => values[flag] as string | undefined);
+    if (name !== undefined) {
+        if (at === undefined && file === undefined && pattern === undefined) return name;
+        throw new UsageError("Give the function to keep with --keep-at or with --keep, not both.");
+    }
+    const keep: Partial<RequestedLocation> = {};
+    if (file !== undefined) keep.file = file;
+    if (pattern !== undefined) keep.selectionPattern = pattern;
+    if (at !== undefined || pattern === undefined) keep.start = parsePosition(at, "keep-at");
+    return keep;
+}
+
+function requestFrom(name: RefactoringName, tsconfig: string, values: Values): Request {
+    const refactoring = refactorings[name];
+    const location = locationFrom(values, refactoring.location);
+    const options: Record<string, unknown> = { experimental: true };
+    const flags = new Set<string>(Object.keys(commonOptions));
+    for (const option of refactoring.options) {
+        const flag = flagOf(option.name);
+        if (option.type === "location") {
+            for (const keepFlag of keepFlags) flags.add(keepFlag);
+            options[option.name] = keepFrom(values);
+            continue;
+        }
+        flags.add(flag);
+        if (option.required) required(values, flag);
+        const value = values[flag];
+        if (value === undefined) continue;
+        if (option.type === "string-list") options[option.name] = String(value).split(",");
+        else options[option.name] = value;
+    }
+    const unwanted = Object.keys(values).find((flag) => !flags.has(flag));
+    if (unwanted) throw new UsageError(`--${unwanted} is not an option of ${name}.`);
+    return { refactoring: name, workspace: tsconfig, location, options };
+}
 
 export function main(
     argv: readonly string[],
@@ -255,44 +210,19 @@ export function main(
             return 0;
         }
         if (command === "explain-refusal") return explainRefusalCommand(rest, output);
-        const { values } = parseArgs({
-            args: rest,
-            options: {
-                workspace: { type: "string" },
-                file: { type: "string" },
-                at: { type: "string" },
-                from: { type: "string" },
-                to: { type: "string" },
-                "new-name": { type: "string" },
-                parameters: { type: "string" },
-                "type-name": { type: "string" },
-                keep: { type: "string" },
-                "keep-at": { type: "string" },
-                "keep-file": { type: "string" },
-                "allow-dynamic-access": { type: "boolean" },
-                "allow-caller-info-changes": { type: "boolean" },
-                receiver: { type: "string" },
-                "receiver-name": { type: "string" },
-                target: { type: "string" },
-                apply: { type: "boolean", default: false },
-                json: { type: "boolean", default: false },
-                experimental: { type: "boolean", default: false },
-            },
-        });
-        const run = commands[command ?? ""];
-        if (!run) throw new UsageError(`Unknown command ${command ?? "(none)"}.`);
-        const tsconfig = required(values.workspace, "workspace");
-        if (!values.experimental) {
-            const root = path.dirname(path.resolve(tsconfig));
-            report(refuseAsExperimental(root, "Add --experimental."), values.json, output);
+        const values = parseRefactoringArguments(rest);
+        const name = refactoringNames.find((candidate) => candidate === command);
+        if (!name) throw new UsageError(`Unknown command ${command ?? "(none)"}.`);
+        const tsconfig = required(values, "workspace");
+        const refusal = refusalWithoutOptIn(tsconfig, values.experimental, "Add --experimental.");
+        if (refusal) {
+            report(refusal, values.json === true, output);
             return 1;
         }
-        const workspace = Workspace.fromTsconfig(tsconfig);
-        const file = required(values.file, "file");
-        const result = run(workspace, file, values);
-        report(result, values.json, output, workspace);
+        const { result, workspace } = runRequest(requestFrom(name, tsconfig, values));
+        report(result, values.json === true, output, workspace);
         if (result.status !== "success") return 1;
-        if (values.apply) {
+        if (values.apply && workspace) {
             for (const [fileName, text] of applyProtocolEdits(workspace, result.edits))
                 fs.writeFileSync(fileName, text);
         }
