@@ -84,6 +84,13 @@ export function removeUnusedImport(workspace: Workspace, request: RemoveUnusedIm
             1;
         let deleteFrom: number;
         let deleteTo: number;
+        if (isOnlyBinding && isImportKeptWithoutUses(workspace.compilerOptions, declaration)) {
+            throw new Refusal(
+                "import-has-side-effects",
+                "The import may be kept at run time although nothing uses it, so removing it would stop its module from running.",
+                declaration,
+            );
+        }
         if (isOnlyBinding) {
             const range = movedRange(sourceFile, declaration);
             const comments = text.slice(declaration.getFullStart(), declaration.getStart(sourceFile));
@@ -141,4 +148,16 @@ export function removeUnusedImport(workspace: Workspace, request: RemoveUnusedIm
         if (error instanceof Refusal) return refusalResult(workspace, error);
         throw error;
     }
+}
+
+/** TypeScript drops an unused import only when it compiles a TypeScript file; Node.js, which only strips types, keeps it. */
+function isImportKeptWithoutUses(options: ts.CompilerOptions, declaration: ts.ImportDeclaration): boolean {
+    const isJavaScript = /\.[cm]?jsx?$/.test(declaration.getSourceFile().fileName);
+    const specifier = (declaration.moduleSpecifier as ts.StringLiteral).text;
+    const mayRunUncompiled =
+        options.allowImportingTsExtensions === true ||
+        options.erasableSyntaxOnly === true ||
+        options.rewriteRelativeImportExtensions === true ||
+        /\.[cm]?tsx?$/.test(specifier);
+    return isJavaScript || mayRunUncompiled;
 }

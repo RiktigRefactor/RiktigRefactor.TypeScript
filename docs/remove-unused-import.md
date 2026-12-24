@@ -16,13 +16,15 @@ console.log(value);
 When other bindings remain, the import clause is rewritten without the removed one (a `type` modifier on the clause is kept).
 When nothing else would remain, the whole import declaration is deleted.
 
-TypeScript's emit already elides an import whose bindings are never used as values, so removing it does not change what the program does.
+TypeScript's emit already elides an import whose bindings are never used as values, so removing it does not change what the compiled program does.
+Node.js can also run TypeScript files itself; it keeps every import, so the last binding of an import is not removed where that seems possible.
 It refuses when:
 
 - the name is still referenced, as a value, in a type position, through `typeof`, in a shorthand property, or by an `export { name }` (`binding-is-used`);
 - the cursor is not on a name an import declaration binds, or the import has attributes (`not-an-import`);
 - the deleted import declaration or the rewritten import clause contains a comment (`comment-would-be-lost`);
-- the compiler options keep imports as written (`verbatimModuleSyntax`, `preserveValueImports`, or `importsNotUsedAsValues: "preserve"`), because then the imported module would stop running (`import-has-side-effects`).
+- the compiler options keep imports as written (`verbatimModuleSyntax`, `preserveValueImports`, or `importsNotUsedAsValues: "preserve"`), because then the imported module would stop running (`import-has-side-effects`);
+- nothing else of the import would remain, and the import may be kept at run time: the file is JavaScript, the specifier ends with `.ts`, or `allowImportingTsExtensions`, `erasableSyntaxOnly` or `rewriteRelativeImportExtensions` is on (`import-has-side-effects`).
 
 After the change it type-checks the result and re-binds every identifier.
 

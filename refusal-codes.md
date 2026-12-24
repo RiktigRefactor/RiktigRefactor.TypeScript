@@ -58,7 +58,7 @@ A new code is listed in the release notes.
 | `comment-would-be-lost` | Inline Variable, Remove Unused Import: deleting the declaration or import would delete a comment. |
 | `binding-is-used` | Remove Unused Import: the name the import binds is used. |
 | `not-an-import` | Remove Unused Import: the cursor is not on a name that an import declaration binds, or the import has attributes. |
-| `import-has-side-effects` | Remove Unused Import: the compiler options keep imports as written, so removing one would stop its module from running. |
+| `import-has-side-effects` | Remove Unused Import: the import may be kept at run time (JavaScript, compiler options that keep imports as written, or a file that Node.js can run itself), so removing one would stop its module from running. |
 | `not-a-dead-assignment` | Remove Dead Assignment: the cursor is not on the name of a single-variable declaration with a value or on the target of a plain assignment statement, or it is not a local variable, or the statement is not directly in a block. |
 | `value-has-effects` | Remove Dead Assignment: evaluating the value might have an effect, throw, or depend on state. |
 | `not-a-branch-assignment` | Return from Each Branch: the cursor, the if chain, or the return after it does not have the supported shape: every branch, with a final else, ends with a plain `name = value;`, and a bare `return name;` follows the if. |
