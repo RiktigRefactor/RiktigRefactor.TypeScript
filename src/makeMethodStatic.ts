@@ -3,6 +3,7 @@ import { commitMessage, commitTrailer, qualifiedName } from "./commitMessage.js"
 import { offsetOf, type TextEdit } from "./edits.js";
 import {
     analyze,
+    checkIsNotUsedByEmittedCode,
     findReferences,
     findRelatedMemberNamed,
     lowerCamelCase,
@@ -87,6 +88,15 @@ export function makeMethodStatic(
         const receiverName = request.receiverName ?? lowerCamelCase(className);
         if (!isValidIdentifierText(receiverName) || isReservedWord(receiverName)) {
             throw new Refusal("invalid-identifier", `\`${receiverName}\` is not a valid parameter name.`);
+        }
+        if (!naive) {
+            checkIsNotUsedByEmittedCode(
+                analysis,
+                method.getSourceFile(),
+                receiverName,
+                method.name,
+                "Choose another name for the receiver (`receiverName`, or `--receiver-name` on the command line).",
+            );
         }
 
         if (!naive) checkDeclaration(analysis, workspace, method, classDeclaration, methodName);

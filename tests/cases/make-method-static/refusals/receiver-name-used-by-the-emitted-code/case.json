@@ -1,0 +1,11 @@
+{
+  "options": {
+    "receiverName": "exports"
+  },
+  "refuse": "runtime-protocol-name",
+  "naiveShouldFail": true,
+  "spec": [
+    "TypeScript feature: CommonJS module emit"
+  ],
+  "notes": "The code emitted for `count++` assigns `exports.count`, which would find the receiver."
+}
