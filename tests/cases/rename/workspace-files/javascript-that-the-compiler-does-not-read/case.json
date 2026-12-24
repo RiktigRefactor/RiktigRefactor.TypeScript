@@ -1,0 +1,11 @@
+{
+  "options": {
+    "newName": "sum"
+  },
+  "refuse": "import-not-resolved",
+  "naiveShouldFail": true,
+  "run": "main.js",
+  "spec": [
+    "ECMAScript §16.2 Modules"
+  ]
+}

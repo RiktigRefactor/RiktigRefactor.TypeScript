@@ -1,0 +1,14 @@
+{
+  "options": {
+    "target": "packages/text/index.ts#Lines"
+  },
+  "refuse": "initialization-order",
+  "links": {
+    "node_modules/text": "packages/text"
+  },
+  "run": "packages/shop/main.js",
+  "spec": [
+    "ECMAScript §16.2 Modules"
+  ],
+  "notes": "npm, pnpm and Yarn workspaces link their packages into `node_modules`, so an import by name is one of a file of the workspace."
+}

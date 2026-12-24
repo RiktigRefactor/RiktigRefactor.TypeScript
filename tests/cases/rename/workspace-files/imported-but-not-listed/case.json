@@ -1,0 +1,10 @@
+{
+  "options": {
+    "newName": "sum"
+  },
+  "run": "dist/src/main.js",
+  "spec": [
+    "ECMAScript §16.2 Modules"
+  ],
+  "notes": "The compiler reads `print.ts` too, because `main.ts` imports it."
+}

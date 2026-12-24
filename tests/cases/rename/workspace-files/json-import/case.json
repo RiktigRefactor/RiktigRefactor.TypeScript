@@ -1,0 +1,11 @@
+{
+  "options": {
+    "newName": "portNumber"
+  },
+  "refuse": "would-introduce-errors",
+  "naiveShouldFail": true,
+  "spec": [
+    "TypeScript feature: JSON modules"
+  ],
+  "notes": "The data keeps its name."
+}

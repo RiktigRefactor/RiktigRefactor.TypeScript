@@ -2,6 +2,7 @@ import ts from "typescript";
 import { commitMessage, definitionOf, qualifiedName } from "./commitMessage.js";
 import { EditMap, locationOf, offsetOf, type TextEdit, toProtocolEdits } from "./edits.js";
 import { isUsedByEmittedCode } from "./emittedNames.js";
+import { canBeUsedInOtherFiles, checkUsesAreVisible, findRefusal } from "./methodSupport.js";
 import type { Position, RefusalCode, Result, Warning, WarningCode } from "./protocol.js";
 import { refuse, type RefusalSite } from "./results.js";
 import {
@@ -69,6 +70,13 @@ export function rename(workspace: Workspace, request: RenameRequest): Result {
     });
     if (!locations || locations.length === 0) {
         return refuse(workspace, "no-symbol", `Found no references to \`${oldName}\`.`, identifierSite);
+    }
+    const renamed = renamedDeclaration(checker, symbol);
+    if (renamed.some((declaration) => canBeUsedInOtherFiles(checker, declaration))) {
+        const refusal = findRefusal(workspace, () => {
+            checkUsesAreVisible({ service, program, checker }, workspace, [oldName]);
+        });
+        if (refusal) return refusal;
     }
     const outside = locations.find((location) => !workspace.files.has(location.fileName));
     if (outside) {
@@ -232,7 +240,7 @@ export function rename(workspace: Workspace, request: RenameRequest): Result {
                 location: locationOf(workspace, site.fileName, site.start, site.end),
             })),
             ...findStringsNamingSymbol(program, workspace, oldName),
-            ...visibleOutsideWarnings(workspace, program, renamedDeclaration(checker, symbol), "its old name gone"),
+            ...visibleOutsideWarnings(workspace, program, renamed, "its old name gone"),
         ],
         commit: commitMessage(
             `Rename \`${qualifiedName(definition)}\` -> \`${qualifiedName(definition, newName)}\``,

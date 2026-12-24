@@ -21,11 +21,22 @@ export class Workspace {
     readonly root: string;
     readonly files: ReadonlyMap<string, string>;
     readonly compilerOptions: ts.CompilerOptions;
+    /** Absent for a workspace that is only in memory: then no file under the root but `files` exists. */
+    private readonly disk?: FilesOnDisk;
+    private readonly host: WorkspaceHost;
+    private service?: ts.LanguageService;
 
-    constructor(root: string, files: ReadonlyMap<string, string>, compilerOptions: ts.CompilerOptions) {
+    constructor(
+        root: string,
+        files: ReadonlyMap<string, string>,
+        compilerOptions: ts.CompilerOptions,
+        disk?: FilesOnDisk,
+    ) {
         this.root = toForwardSlashes(path.resolve(root));
         this.files = files;
         this.compilerOptions = compilerOptions;
+        this.disk = disk;
+        this.host = new WorkspaceHost(this, disk);
     }
 
     static fromRelativeFiles(
@@ -39,17 +50,72 @@ export class Workspace {
         return new Workspace(absoluteRoot, files, options);
     }
 
+    /** Holds every source file that the compiler reads for the project, also those that the tsconfig doesn't list. */
     static fromTsconfig(tsconfigPath: string): Workspace {
         const absoluteConfig = path.resolve(tsconfigPath);
         const config = ts.readConfigFile(absoluteConfig, ts.sys.readFile);
         if (config.error) throw new RequestError(ts.flattenDiagnosticMessageText(config.error.messageText, "\n"));
         const root = path.dirname(absoluteConfig);
         const parsed = ts.parseJsonConfigFileContent(config.config, ts.sys, root);
-        const files = new Map<string, string>();
-        for (const fileName of parsed.fileNames) {
-            files.set(toForwardSlashes(path.resolve(fileName)), fs.readFileSync(fileName, "utf8"));
+        const options = { ...parsed.options, noEmit: true };
+        const read = (fileName: string) => fs.readFileSync(fileName, "utf8");
+        const listed = parsed.fileNames.map((fileName) => toForwardSlashes(path.resolve(fileName)));
+        const files = new Map(listed.map((fileName) => [fileName, read(fileName)]));
+        const disk = new FilesOnDisk(toForwardSlashes(root), new Set(listed));
+        const program = new Workspace(root, files, options, disk).createLanguageService().getProgram()!;
+        const allFiles = new Map(files);
+        for (const sourceFile of program.getSourceFiles()) {
+            const { fileName } = sourceFile;
+            const isOfPackage = program.isSourceFileDefaultLibrary(sourceFile) || fileName.includes("/node_modules/");
+            if (!isOfPackage && !allFiles.has(fileName)) allFiles.set(fileName, read(fileName));
         }
-        return new Workspace(root, files, { ...parsed.options, noEmit: true });
+        return new Workspace(root, allFiles, options, disk);
+    }
+
+    /**
+     * Why the tool must not change the file, although the program holds it, or undefined when it can.
+     * A file outside the root that the tsconfig doesn't list is another project's, and data can have other readers.
+     */
+    reasonNotToEdit(fileName: string): string | undefined {
+        const name = this.relativePath(fileName);
+        if (fileName.endsWith(".json")) return `${name} is data, which other code can read too`;
+        if (!this.disk || !this.files.has(fileName)) return undefined;
+        if (!this.disk.listedFiles.has(fileName)) {
+            if (!fileName.startsWith(this.root + "/")) return `${name} is outside the workspace`;
+            if (isDeclarationFileName(fileName))
+                return `${name} is a declaration file that the tsconfig doesn't list, so a build may have written it`;
+        }
+        const realPath = this.disk.realPath(fileName);
+        const alias = [...this.files.keys()].find(
+            (other) => other !== fileName && this.disk!.realPath(other) === realPath,
+        );
+        return alias && `${name} and ${this.relativePath(alias)} are the same file, through a symbolic link`;
+    }
+
+    /** The declaration files that the program reads although the tsconfig doesn't list them, such as a build's output. */
+    unlistedDeclarationFiles(): string[] {
+        const listed = this.disk?.listedFiles;
+        return listed ? [...this.files.keys()].filter((name) => !listed.has(name) && isDeclarationFileName(name)) : [];
+    }
+
+    /** What the compiler resolves the specifier of an import, a `require` or an `import()` to. */
+    resolveModule(specifier: ts.StringLiteralLike): ts.ResolvedModuleFull | undefined {
+        const file = specifier.getSourceFile();
+        const mode = ts.getModeForUsageLocation(file, specifier, this.compilerOptions);
+        return this.resolveModuleNamed(specifier.text, file.fileName, mode);
+    }
+
+    resolveModuleNamed(name: string, fromFile: string, mode?: ts.ResolutionMode): ts.ResolvedModuleFull | undefined {
+        return ts.resolveModuleName(name, fromFile, this.compilerOptions, this.host, undefined, undefined, mode)
+            .resolvedModule;
+    }
+
+    readFile(fileName: string): string | undefined {
+        return this.host.readFile(fileName);
+    }
+
+    fileExists(fileName: string): boolean {
+        return this.host.fileExists(fileName);
     }
 
     relativePath(fileName: string): string {
@@ -63,11 +129,12 @@ export class Workspace {
     withChangedFiles(changed: ReadonlyMap<string, string>): Workspace {
         const files = new Map(this.files);
         for (const [fileName, text] of changed) files.set(fileName, text);
-        return new Workspace(this.root, files, this.compilerOptions);
+        return new Workspace(this.root, files, this.compilerOptions, this.disk);
     }
 
+    /** The one service of this workspace, whose files never change. */
     createLanguageService(): ts.LanguageService {
-        return ts.createLanguageService(new InMemoryLanguageServiceHost(this), sharedDocumentRegistry);
+        return (this.service ??= ts.createLanguageService(this.host, sharedDocumentRegistry));
     }
 }
 
@@ -75,14 +142,47 @@ export function toForwardSlashes(fileName: string): string {
     return fileName.replace(/\\/g, "/");
 }
 
-const sharedDocumentRegistry = ts.createDocumentRegistry();
+function isDeclarationFileName(fileName: string): boolean {
+    return /\.d\.([^./]+\.)?[cm]?ts$/.test(fileName);
+}
 
-class InMemoryLanguageServiceHost implements ts.LanguageServiceHost {
+class FilesOnDisk {
+    private readonly root: string;
+    private readonly realRoot: string;
+    readonly listedFiles: ReadonlySet<string>;
+    private readonly realPaths = new Map<string, string>();
+
+    constructor(root: string, listedFiles: ReadonlySet<string>) {
+        this.root = root;
+        this.listedFiles = listedFiles;
+        this.realRoot = toForwardSlashes(ts.sys.realpath!(root));
+    }
+
+    /** The path without symbolic links, but under the root as the workspace names it, which can be a link itself. */
+    realPath(fileName: string): string {
+        let real = this.realPaths.get(fileName);
+        if (real === undefined) {
+            real = toForwardSlashes(ts.sys.realpath!(fileName));
+            if (real.startsWith(this.realRoot + "/")) real = this.root + real.slice(this.realRoot.length);
+            this.realPaths.set(fileName, real);
+        }
+        return real;
+    }
+}
+
+const sharedDocumentRegistry = ts.createDocumentRegistry(ts.sys.useCaseSensitiveFileNames);
+
+class WorkspaceHost implements ts.LanguageServiceHost {
     private readonly workspace: Workspace;
+    private readonly disk: FilesOnDisk | undefined;
     private readonly versions = new Map<string, string>();
+    /** Without it the compiler takes a package that a workspace links into node_modules for an installed one. */
+    readonly realpath?: (fileName: string) => string;
 
-    constructor(workspace: Workspace) {
+    constructor(workspace: Workspace, disk: FilesOnDisk | undefined) {
         this.workspace = workspace;
+        this.disk = disk;
+        if (disk) this.realpath = (fileName) => disk.realPath(fileName);
     }
 
     getCompilationSettings() {
@@ -112,15 +212,12 @@ class InMemoryLanguageServiceHost implements ts.LanguageServiceHost {
         return ts.getDefaultLibFilePath(options);
     }
     fileExists(fileName: string) {
-        return (
-            this.workspace.files.has(fileName) ||
-            (isOutsideWorkspace(this.workspace, fileName) && ts.sys.fileExists(fileName))
-        );
+        return this.workspace.files.has(fileName) || (this.isReadFromDisk(fileName) && ts.sys.fileExists(fileName));
     }
     readFile(fileName: string) {
         const text = this.workspace.files.get(fileName);
         if (text !== undefined) return text;
-        if (isOutsideWorkspace(this.workspace, fileName)) return ts.sys.readFile(fileName);
+        if (this.isReadFromDisk(fileName)) return ts.sys.readFile(fileName);
         return undefined;
     }
     directoryExists(directoryName: string) {
@@ -130,6 +227,15 @@ class InMemoryLanguageServiceHost implements ts.LanguageServiceHost {
         return ts.sys.getDirectories(directoryName);
     }
 
+    useCaseSensitiveFileNames() {
+        return ts.sys.useCaseSensitiveFileNames;
+    }
+
+    /** In a workspace in memory, a file under the root that it doesn't hold does not exist, whatever is on disk. */
+    private isReadFromDisk(fileName: string): boolean {
+        return this.disk !== undefined || isOutsideRoot(this.workspace, fileName);
+    }
+
     private workspaceHasDirectory(directoryName: string) {
         const prefix = toForwardSlashes(directoryName).replace(/\/?$/, "/");
         for (const fileName of this.workspace.files.keys()) if (fileName.startsWith(prefix)) return true;
@@ -137,8 +243,7 @@ class InMemoryLanguageServiceHost implements ts.LanguageServiceHost {
     }
 }
 
-/** Files under the workspace root come only from memory, so an edited workspace never sees stale disk contents. */
-function isOutsideWorkspace(workspace: Workspace, fileName: string) {
+function isOutsideRoot(workspace: Workspace, fileName: string) {
     return !toForwardSlashes(fileName).startsWith(workspace.root + "/") || fileName.includes("/node_modules/");
 }
 

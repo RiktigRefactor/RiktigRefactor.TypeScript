@@ -1,5 +1,6 @@
 import ts from "typescript";
 import { EditMap, locationOf, type TextEdit, toProtocolEdits } from "./edits.js";
+import { findUnresolvedImport } from "./moduleGraph.js";
 import type { CommitMessage, RefusalCode, Result, Warning } from "./protocol.js";
 import { bugReportSuggestion, refuse } from "./results.js";
 import { forEachDescendant, identifierAt } from "./syntax.js";
@@ -33,6 +34,17 @@ export function refusalResult(workspace: Workspace, refusal: Refusal): Result {
     return refuse(workspace, refusal.code, refusal.message, site, refusal.suggestion);
 }
 
+/** The refusal that the check throws, if it does. */
+export function findRefusal(workspace: Workspace, check: () => void): Result | undefined {
+    try {
+        check();
+    } catch (error) {
+        if (error instanceof Refusal) return refusalResult(workspace, error);
+        throw error;
+    }
+    return undefined;
+}
+
 export interface Analysis {
     service: ts.LanguageService;
     program: ts.Program;
@@ -58,9 +70,54 @@ export function symbolAtCursor(analysis: Analysis, workspace: Workspace, fileNam
     return { identifier, symbol };
 }
 
+/** Refuses when a use of something that other files can use could be where the compiler does not see it. */
+export function checkUsesAreVisible({ program }: Analysis, workspace: Workspace, declaredNames: readonly string[]) {
+    const unresolved = findUnresolvedImport(program, workspace);
+    if (unresolved) {
+        throw new Refusal(
+            "import-not-resolved",
+            `The compiler does not find or read the module \`${unresolved.text}\`, so uses in it or through it could be missed.`,
+            unresolved,
+        );
+    }
+    for (const fileName of workspace.unlistedDeclarationFiles()) {
+        forEachDescendant(program.getSourceFile(fileName)!, (node) => {
+            if (!ts.isIdentifier(node) || !declaredNames.includes(node.text)) return;
+            if ((node.parent as ts.NamedDeclaration).name !== node) return;
+            throw new Refusal(
+                "not-renameable",
+                `\`${node.text}\` is also declared in ${workspace.relativePath(fileName)}, which the tsconfig doesn't list; a build may have written it, and its uses would be missed.`,
+                node,
+            );
+        });
+    }
+}
+
+/** True for a member, an export, and a global of a script; false for what is local to a function or a module. */
+export function canBeUsedInOtherFiles(checker: ts.TypeChecker, declaration: ts.Declaration): boolean {
+    if (ts.isClassElement(declaration) || ts.isTypeElement(declaration) || ts.isObjectLiteralElement(declaration))
+        return true;
+    if (ts.isEnumMember(declaration) || ts.isExportSpecifier(declaration)) return true;
+    if (ts.isParameter(declaration)) return ts.isParameterPropertyDeclaration(declaration, declaration.parent);
+    if (ts.isImportSpecifier(declaration) || ts.isImportClause(declaration) || ts.isNamespaceImport(declaration))
+        return false;
+    if (ts.findAncestor(declaration.parent, ts.isFunctionLike)) return false;
+    const symbol = checker.getSymbolAtLocation(ts.getNameOfDeclaration(declaration) ?? declaration);
+    const sourceFile = declaration.getSourceFile();
+    const module = checker.getSymbolAtLocation(sourceFile);
+    if (!module || ts.isModuleBlock(declaration.parent) || !symbol) return true;
+    const exported = checker.getExportsOfModule(module);
+    return exported.some((candidate) => {
+        const target = candidate.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(candidate) : candidate;
+        return target === checker.getExportSymbolOfSymbol(symbol);
+    });
+}
+
 /** Every identifier in the workspace, other than declaration names, that refers to the symbol. */
 export function findReferences(analysis: Analysis, workspace: Workspace, declaration: ts.NamedDeclaration): ts.Node[] {
     const name = declaration.name!;
+    if (canBeUsedInOtherFiles(analysis.checker, declaration))
+        checkUsesAreVisible(analysis, workspace, ts.isIdentifier(name) ? [name.text] : []);
     const sourceFile = declaration.getSourceFile();
     const referenced = analysis.service.findReferences(sourceFile.fileName, name.getStart(sourceFile)) ?? [];
     const result: ts.Node[] = [];

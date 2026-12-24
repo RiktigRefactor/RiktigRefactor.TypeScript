@@ -1,0 +1,10 @@
+{
+  "options": {
+    "newName": "ANSWER"
+  },
+  "refuse": "initialization-order",
+  "run": "dist/src/main.js",
+  "spec": [
+    "ECMAScript §16.2 Modules"
+  ]
+}

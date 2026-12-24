@@ -1,7 +1,9 @@
 import type { Workspace } from "./workspace.js";
 import { requiringOptIn } from "./experimental.js";
 import { reportLostComments } from "./lostComments.js";
+import { offsetOf } from "./edits.js";
 import type { Result } from "./protocol.js";
+import { refuse } from "./results.js";
 import { extractIife as extractIifeRefactoring } from "./extractIife.js";
 import { extractMethod as extractMethodRefactoring } from "./extractMethod.js";
 import { extractConstant as extractConstantRefactoring } from "./extractConstant.js";
@@ -23,13 +25,26 @@ import { makeMethodStatic as makeMethodStaticRefactoring } from "./makeMethodSta
 import { moveStaticMember as moveStaticMemberRefactoring } from "./moveStaticMember.js";
 import { rename as renameRefactoring } from "./rename.js";
 
-/** The refactoring as the library offers it: opted in to, and telling which comments it drops. */
+/** The refactoring as the library offers it: opted in to, with the checks that every result must pass. */
 function library<Request extends object, Options extends unknown[]>(
     refactoring: (workspace: Workspace, request: Request, ...options: Options) => Result,
 ) {
     return requiringOptIn((workspace: Workspace, request: Request, ...options: Options) =>
-        reportLostComments(workspace, refactoring(workspace, request, ...options)),
+        reportLostComments(workspace, checkEditedFiles(workspace, refactoring(workspace, request, ...options))),
     );
+}
+
+function checkEditedFiles(workspace: Workspace, result: Result): Result {
+    if (result.status !== "success") return result;
+    for (const edit of new Map(result.edits.map((edit) => [edit.file, edit])).values()) {
+        const fileName = workspace.absolutePath(edit.file);
+        const reason = workspace.reasonNotToEdit(fileName);
+        if (!reason) continue;
+        const start = offsetOf(workspace.files.get(fileName)!, edit.start)!;
+        const message = `The change would edit ${edit.file}, but ${reason}.`;
+        return refuse(workspace, "not-renameable", message, { fileName, start, end: start });
+    }
+    return result;
 }
 export const extractIife = library(extractIifeRefactoring);
 export const extractMethod = library(extractMethodRefactoring);

@@ -1,0 +1,13 @@
+{
+  "options": {
+    "newName": "sum"
+  },
+  "refuse": "dynamic-access-possible",
+  "naiveShouldFail": true,
+  "workspace": "app/tsconfig.json",
+  "run": "dist/app/main.js",
+  "spec": [
+    "ECMAScript §16.2 Modules"
+  ],
+  "notes": "A file outside the directory of the tsconfig that the program imports."
+}

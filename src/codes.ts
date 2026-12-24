@@ -511,6 +511,15 @@ export const refusals = {
         why: "The check of the result depends on the compiler's errors.",
         nextSteps: ["Remove `@ts-nocheck` and fix the errors first."],
     },
+    "import-not-resolved": {
+        summary:
+            "The compiler doesn't find the file of an import of this project's own code (a relative path, a path alias, or a package of the workspace), or finds JavaScript that it doesn't read, and the refactoring changes something that other files can use.",
+        why: "Uses in that file, or through that import, would be missed.",
+        nextSteps: [
+            "Make the import resolve: install the packages, generate the missing file, or correct the path.",
+            "For JavaScript, set `allowJs` in the tsconfig, or write a declaration file for it.",
+        ],
+    },
     "caller-info-would-change": {
         summary:
             "Move Static Member, Move to Module: the moved code reads `__filename`, `__dirname`, or `import.meta`, which tell about its file. `allowCallerInfoChanges` (`--allow-caller-info-changes`) lifts it, with a warning.",

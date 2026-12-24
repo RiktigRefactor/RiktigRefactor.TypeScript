@@ -4,7 +4,7 @@ import type { TextEdit } from "./edits.js";
 import { offsetOfCursor, refusingWith, trailerFor } from "./cursorSupport.js";
 import { newlineOf } from "./expressionSupport.js";
 import { analyze, findReferences, movedRange, Refusal, successResult, verifyEdits } from "./methodSupport.js";
-import { importIsRetained, isUsableBeforeItsModuleRan, resolveModule } from "./moduleGraph.js";
+import { importIsRetained, isUsableBeforeItsModuleRan } from "./moduleGraph.js";
 import type { Position, Result } from "./protocol.js";
 import { findDirectEval } from "./semantics.js";
 import { forEachDescendant, identifierAt } from "./syntax.js";
@@ -118,7 +118,7 @@ export function moveToModule(workspace: Workspace, request: MoveToModuleRequest)
             (statement): statement is ts.ImportDeclaration =>
                 ts.isImportDeclaration(statement) &&
                 ts.isStringLiteral(statement.moduleSpecifier) &&
-                resolveModule(workspace, fileName, statement.moduleSpecifier.text) === targetFileName,
+                workspace.resolveModule(statement.moduleSpecifier)?.resolvedFileName === targetFileName,
         );
         if (!existingImport) {
             throw new Refusal(

@@ -1,3 +1,4 @@
+import * as path from "node:path";
 import ts from "typescript";
 import { isImportOrExportName } from "./cursorSupport.js";
 import { runsNoCode } from "./inertCode.js";
@@ -19,59 +20,126 @@ export function isUsableBeforeItsModuleRan(program: ts.Program, workspace: Works
     );
 }
 
-/** True when loading the first file loads the second one, directly or through other modules of the workspace. */
+/**
+ * True when loading the first file loads the second one, directly or through other modules of the workspace.
+ * An import that does not resolve could load any of them.
+ */
 export function canLoad(program: ts.Program, workspace: Workspace, fromFile: string, toFile: string): boolean {
     const visited = new Set<string>();
     const pending = [fromFile];
     for (let current = pending.pop(); current !== undefined; current = pending.pop()) {
-        for (const loaded of modulesLoadedBy(program, workspace, current)) {
-            if (loaded === toFile) return true;
-            if (visited.has(loaded)) continue;
-            visited.add(loaded);
-            pending.push(loaded);
+        const loaded = modulesLoadedBy(program, workspace, current);
+        if (loaded === "unknown") return true;
+        for (const file of loaded) {
+            if (file === toFile) return true;
+            if (visited.has(file)) continue;
+            visited.add(file);
+            pending.push(file);
         }
     }
     return false;
 }
 
-const loadedModulesCache = new WeakMap<ts.SourceFile, readonly string[]>();
+const loadedModulesCache = new WeakMap<ts.Program, Map<string, readonly string[] | "unknown">>();
 
 /** Includes imports that the compiler drops because only types use them, so it can name more modules than run. */
-function modulesLoadedBy(program: ts.Program, workspace: Workspace, fileName: string): readonly string[] {
+function modulesLoadedBy(program: ts.Program, workspace: Workspace, fileName: string): readonly string[] | "unknown" {
     const sourceFile = program.getSourceFile(fileName);
     if (!sourceFile || !workspace.files.has(fileName)) return [];
-    const cached = loadedModulesCache.get(sourceFile);
-    if (cached) return cached;
-    const loaded: string[] = [];
-    forEachDescendant(sourceFile, (node) => {
-        const specifier = specifierLoadedBy(node);
-        const resolved = specifier && resolveModule(workspace, fileName, specifier.text);
-        if (resolved !== undefined && workspace.files.has(resolved)) loaded.push(resolved);
-    });
-    loadedModulesCache.set(sourceFile, loaded);
+    let cache = loadedModulesCache.get(program);
+    if (!cache) loadedModulesCache.set(program, (cache = new Map()));
+    let loaded = cache.get(fileName);
+    if (!loaded) {
+        const specifiers = specifiersIn(sourceFile, isLoad);
+        loaded = specifiers
+            .map((specifier) => workspace.resolveModule(specifier)?.resolvedFileName)
+            .filter((resolved) => resolved !== undefined && workspace.files.has(resolved)) as string[];
+        if (specifiers.some((specifier) => isUnresolved(program, workspace, specifier))) loaded = "unknown";
+        cache.set(fileName, loaded);
+    }
     return loaded;
 }
 
-function specifierLoadedBy(node: ts.Node): ts.StringLiteralLike | undefined {
-    let specifier: ts.Expression | undefined;
-    if (ts.isImportDeclaration(node) && !node.importClause?.isTypeOnly) specifier = node.moduleSpecifier;
-    else if (ts.isExportDeclaration(node) && !node.isTypeOnly) specifier = node.moduleSpecifier;
-    else if (ts.isExternalModuleReference(node)) specifier = node.expression;
-    else if (ts.isCallExpression(node) && isImportOrRequire(node.expression)) specifier = node.arguments[0];
-    return specifier && ts.isStringLiteralLike(specifier) ? specifier : undefined;
+/** The names of modules in imports, exports, `require` and `import()`, whose statement or call `matches`. */
+function specifiersIn(sourceFile: ts.SourceFile, matches: (node: ts.Node) => boolean): ts.StringLiteralLike[] {
+    const specifiers: ts.StringLiteralLike[] = [];
+    forEachDescendant(sourceFile, (node) => {
+        const specifier = specifierOf(node);
+        if (specifier && ts.isStringLiteralLike(specifier) && matches(node)) specifiers.push(specifier);
+    });
+    return specifiers;
+}
+
+function specifierOf(node: ts.Node): ts.Node | undefined {
+    if (ts.isImportDeclaration(node) || ts.isExportDeclaration(node)) return node.moduleSpecifier;
+    if (ts.isExternalModuleReference(node)) return node.expression;
+    if (ts.isImportTypeNode(node) && ts.isLiteralTypeNode(node.argument)) return node.argument.literal;
+    return ts.isCallExpression(node) && isImportOrRequire(node.expression) ? node.arguments[0] : undefined;
+}
+
+function isLoad(node: ts.Node): boolean {
+    if (ts.isImportDeclaration(node)) return !node.importClause?.isTypeOnly;
+    if (ts.isExportDeclaration(node)) return !node.isTypeOnly;
+    return !ts.isImportTypeNode(node);
+}
+
+/** An import of code of this project that the compiler finds no file for, or only JavaScript that it does not read. */
+export function findUnresolvedImport(program: ts.Program, workspace: Workspace): ts.StringLiteralLike | undefined {
+    for (const fileName of workspace.files.keys()) {
+        const sourceFile = program.getSourceFile(fileName);
+        if (!sourceFile) continue;
+        const unresolved = specifiersIn(sourceFile, () => true).find((specifier) =>
+            isUnresolved(program, workspace, specifier),
+        );
+        if (unresolved) return unresolved;
+    }
+    return undefined;
+}
+
+function isUnresolved(program: ts.Program, workspace: Workspace, specifier: ts.StringLiteralLike): boolean {
+    const resolved = workspace.resolveModule(specifier);
+    if (resolved && workspace.files.has(resolved.resolvedFileName)) return false;
+    // An ambient module, such as `declare module "*.svg"`.
+    if (program.getTypeChecker().getSymbolAtLocation(specifier)) return false;
+    if (resolved) return !resolved.resolvedFileName.includes("/node_modules/") && !resolved.isExternalLibraryImport;
+    const { text } = specifier;
+    if (/^\.{0,2}\//.test(text)) {
+        const directory = path.posix.dirname(specifier.getSourceFile().fileName);
+        // Something that a bundler loads, such as a style sheet.
+        return !workspace.fileExists(path.posix.resolve(directory, text.replace(/\?.*$/, "")));
+    }
+    if (text.startsWith("#")) return true;
+    const aliases = Object.keys(workspace.compilerOptions.paths ?? {}).filter((pattern) => pattern !== "*");
+    if (aliases.some((pattern) => text.startsWith(pattern.replace(/\*.*$/, "")))) return true;
+    return packagesOf(workspace).some((name) => text === name || text.startsWith(name + "/"));
+}
+
+const packagesCache = new WeakMap<Workspace, string[]>();
+
+/** The names of the packages that the workspace's files belong to; one can import another through a link. */
+function packagesOf(workspace: Workspace): string[] {
+    const cached = packagesCache.get(workspace);
+    if (cached) return cached;
+    const directories = new Set<string>();
+    for (const fileName of workspace.files.keys()) {
+        let directory = path.posix.dirname(fileName);
+        while (directory.startsWith(workspace.root) && !directories.has(directory)) {
+            directories.add(directory);
+            directory = path.posix.dirname(directory);
+        }
+    }
+    const names: string[] = [];
+    for (const directory of directories) {
+        const text = workspace.readFile(`${directory}/package.json`);
+        const name: unknown = text && ts.parseConfigFileTextToJson("package.json", text).config?.name;
+        if (typeof name === "string" && name !== "") names.push(name);
+    }
+    packagesCache.set(workspace, names);
+    return names;
 }
 
 function isImportOrRequire(callee: ts.Expression): boolean {
     return callee.kind === ts.SyntaxKind.ImportKeyword || (ts.isIdentifier(callee) && callee.text === "require");
-}
-
-/** The absolute path of the file that the specifier names, if it names one. */
-export function resolveModule(workspace: Workspace, fromFile: string, specifier: string): string | undefined {
-    const host: ts.ModuleResolutionHost = {
-        fileExists: (fileName) => workspace.files.has(fileName) || ts.sys.fileExists(fileName),
-        readFile: (fileName) => workspace.files.get(fileName) ?? ts.sys.readFile(fileName),
-    };
-    return ts.resolveModuleName(specifier, fromFile, workspace.compilerOptions, host).resolvedModule?.resolvedFileName;
 }
 
 /** True when some binding of the import is used as a value, so the compiler keeps the import. */
