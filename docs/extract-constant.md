@@ -2,7 +2,8 @@
 
 Extract Constant moves one literal to a new module-level `const` and writes the constant's name in its place.
 The selection is a range covering exactly one number (optionally with a minus sign), string, template literal without substitutions, boolean, or `null`.
-The constant goes after the directive prologue and the imports, before the first other statement, so it is initialized before any code of the module can read it.
+The constant goes after the directive prologue and the imports, before the first other statement, so it is initialized before any other statement of the module runs.
+Only a function declaration can be called earlier, by another module of an import cycle, and such a selection is refused.
 
 ```ts
 // Before
@@ -24,6 +25,7 @@ It refuses (see [refusal codes](../refusal-codes.md)) when:
 - the file is a script, so the constant would become a global (`not-a-module`);
 - the name is not a valid identifier (`invalid-identifier`) or is already declared where the constant would be visible: a local, a parameter, a module-level declaration, or a global (`conflicting-declaration`);
 - the literal is where a name would not mean the same: a directive, a property name, an enum initializer, a type, a decorator, a module specifier, a case label, a bracket access key, or a template (`literal-position`);
+- the literal is in a top-level function declaration and the file is in an import cycle, so another module could call the function before the constant is initialized (`initialization-order`);
 - the file calls `eval` directly (`direct-eval`).
 
 After the change it type-checks the result and re-binds every identifier.

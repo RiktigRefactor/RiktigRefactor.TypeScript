@@ -9,6 +9,7 @@ import {
     type RangeRequest,
 } from "./expressionSupport.js";
 import { analyze, Refusal, refusalResult, successResult, verifyEdits } from "./methodSupport.js";
+import { isInImportCycle } from "./moduleGraph.js";
 import type { Result } from "./protocol.js";
 import { findDirectEval } from "./semantics.js";
 import type { Workspace } from "./workspace.js";
@@ -51,6 +52,13 @@ export function extractConstant(workspace: Workspace, request: ExtractConstantRe
             throw new Refusal(
                 "conflicting-declaration",
                 `\`${request.name}\` is already declared where the constant would be visible.`,
+                selection,
+            );
+        }
+        if (isInHoistedFunction(selection) && isInImportCycle(analysis.program, workspace, fileName)) {
+            throw new Refusal(
+                "initialization-order",
+                "The file is in an import cycle, so another module could call this function before the constant is initialized.",
                 selection,
             );
         }
@@ -110,6 +118,13 @@ function isImmutableLiteral(node: ts.Expression): boolean {
 
 function isDirective(statement: ts.Statement): boolean {
     return ts.isExpressionStatement(statement) && ts.isStringLiteral(statement.expression);
+}
+
+/** True inside a function declaration of the module's top level, which exists before any statement of the module runs. */
+function isInHoistedFunction(node: ts.Node): boolean {
+    let topLevel = node;
+    while (!ts.isSourceFile(topLevel.parent)) topLevel = topLevel.parent;
+    return ts.isFunctionDeclaration(topLevel);
 }
 
 function checkPosition(selection: ts.Expression) {

@@ -36,13 +36,13 @@ A new code is listed in the release notes.
 | `generic-class` | Make Method Static: the class has type parameters, which a static method can't use. |
 | `receiver-may-be-null` | A call's receiver can't be proved non-null, and a null receiver would fail at a different point after the change. |
 | `class-name-not-in-scope` | The class's name doesn't refer to the class at a call site that would need it. |
-| `method-used-as-value` | The method is referenced other than by a plain call, such as a method reference or an optional call. |
+| `method-used-as-value` | The method is referenced other than by a plain call, such as a method reference or an optional call. Move to Module Level: also a function that is compared, stored or returned, because each run creates another object. |
 | `super-in-body` | Make Method Static: the method uses `super`. |
 | `this-type` | Make Method Static: the method uses `this` as a type. Extract Method: the selection uses `this` as a type, or an expression has the polymorphic `this` type, which it would lose when `this` becomes `self`. |
 | `arguments-in-body` | The method uses `arguments`, whose contents would change. |
 | `not-movable` | Move Static Member: the symbol is not a static method or field of a named class, or has decorators, overload signatures, or a computed or private name. |
 | `target-not-found` | Move Static Member: the target file or class doesn't exist in the workspace, or is the member's own class. |
-| `initialization-order` | Move Static Member: a reference runs while modules or classes are being defined, when the target may not be defined yet. |
+| `initialization-order` | Move Static Member: a reference runs, or could run, while modules or classes are being defined, when the target may not be defined yet. Extract Constant: another module of an import cycle could call the function before the constant is initialized. |
 | `target-not-in-scope` | Move Static Member: the target class's name doesn't refer to it at a reference. |
 | `reference-not-through-class` | Move Static Member: a reference is not `ClassName.member`, or reaches a field through a subclass. |
 | `import-would-be-removed` | A file's import would be left unused, so the compiler would drop it and its module would stop running there. |

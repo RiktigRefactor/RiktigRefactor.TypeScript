@@ -1,0 +1,10 @@
+{
+  "options": {
+    "name": "GREETING"
+  },
+  "spec": [
+    "ECMAScript §16.2.1.6 Source Text Module Records",
+    "ECMAScript §14.3.1 Let and Const Declarations"
+  ],
+  "notes": "No code can call the arrow function before the statements of the module run."
+}

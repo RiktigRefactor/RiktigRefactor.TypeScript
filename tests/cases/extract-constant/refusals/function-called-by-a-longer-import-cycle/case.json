@@ -1,0 +1,11 @@
+{
+  "options": {
+    "name": "GREETING"
+  },
+  "refuse": "initialization-order",
+  "spec": [
+    "ECMAScript §16.2.1.6 Source Text Module Records",
+    "ECMAScript §14.3.1 Let and Const Declarations"
+  ],
+  "notes": "The cycle goes through a module that only exports the names of another one."
+}
