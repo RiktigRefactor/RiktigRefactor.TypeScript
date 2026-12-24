@@ -1,0 +1,7 @@
+{
+  "refuse": "variable-may-be-observed",
+  "spec": [
+    "ECMAScript §10.4.4 Arguments Exotic Objects"
+  ],
+  "notes": "Outside strict mode the returned closure sees the assignment to `value` through `arguments`. The tests emit strict code, so the program can not show the alias."
+}

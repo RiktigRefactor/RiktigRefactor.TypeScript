@@ -62,7 +62,7 @@ A new code is listed in the release notes.
 | `not-a-dead-assignment` | Remove Dead Assignment: the cursor is not on the name of a single-variable declaration with a value or on the target of a plain assignment statement, or it is not a local variable, or the statement is not directly in a block. |
 | `value-has-effects` | Remove Dead Assignment: evaluating the value might have an effect, throw, or depend on state. |
 | `not-a-branch-assignment` | Return from Each Branch: the cursor, the if chain, or the return after it does not have the supported shape: every branch, with a final else, ends with a plain `name = value;`, and a bare `return name;` follows the if. |
-| `variable-may-be-observed` | Return from Each Branch: the variable is not local to the function, is used by a nested function, or the if is inside a `try` with `finally` or a `with`. |
+| `variable-may-be-observed` | Return from Each Branch: the variable is not local to the function, is used by a nested function, or can be read through `arguments`, or the if is inside a `try` with `finally` or a `with`. |
 | `no-guard-form` | Introduce Guard Clause: no supported form applies: the if is not directly in a block, is not the last statement of a function or loop body without an else, or its if branch does not end with a jump when it has an else. |
 | `not-an-unrollable-loop` | Unroll Loop: the cursor is not on the header of a `for` over an array literal of literals or a counting loop over integer literals, or the loop is too long, empty, or its body assigns or redeclares the loop variable. |
 | `iteration-may-be-patched` | Unroll Loop: the workspace mentions `Symbol.iterator` or `Array.prototype`, which could change how the array literal is iterated. |

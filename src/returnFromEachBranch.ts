@@ -4,7 +4,7 @@ import type { TextEdit } from "./edits.js";
 import { hasComment, offsetOfCursor, refusingWith, trailerFor } from "./cursorSupport.js";
 import { analyze, findReferences, movedRange, Refusal, successResult, verifyEdits } from "./methodSupport.js";
 import type { Position, Result } from "./protocol.js";
-import { enclosingRuntimeFunction } from "./semantics.js";
+import { enclosingRuntimeFunction, findArgumentsThatCanSee } from "./semantics.js";
 import { identifierAt } from "./syntax.js";
 import type { Workspace } from "./workspace.js";
 
@@ -49,6 +49,14 @@ export function returnFromEachBranch(workspace: Workspace, request: ReturnFromEa
                     reference,
                 );
             }
+        }
+        const alias = findArgumentsThatCanSee(analysis.checker, symbol);
+        if (alias) {
+            throw new Refusal(
+                "variable-may-be-observed",
+                "The function uses `arguments`, which can alias the parameter and be read after the assignment.",
+                alias,
+            );
         }
         for (
             let ancestor: ts.Node | undefined = ifStatement.parent;
