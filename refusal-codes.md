@@ -65,7 +65,7 @@ A new code is listed in the release notes.
 | `variable-may-be-observed` | Return from Each Branch: the variable is not local to the function, is used by a nested function, or can be read through `arguments`, or the if is inside a `try` with `finally` or a `with`. |
 | `no-guard-form` | Introduce Guard Clause: no supported form applies: the if is not directly in a block, is not the last statement of a function or loop body without an else, or its if branch does not end with a jump when it has an else. |
 | `not-an-unrollable-loop` | Unroll Loop: the cursor is not on the header of a `for` over an array literal of literals or a counting loop over integer literals, or the loop is too long, empty, or its body assigns or redeclares the loop variable. |
-| `iteration-may-be-patched` | Unroll Loop: the workspace mentions `Symbol.iterator` or `Array.prototype`, which could change how the array literal is iterated. |
+| `iteration-may-be-patched` | Unroll Loop: the workspace mentions a prototype or an iterator, which could change how the array literal is iterated. |
 | `not-a-parameter` | Replace Parameter with Value: the cursor is not on a plain parameter of a called function declaration, or the parameter is optional, defaulted, rest, or read by a later parameter's default. |
 | `argument-not-same-literal` | Replace Parameter with Value: a call spreads its arguments, leaves the argument out, or passes something other than the same literal as every other call. |
 | `not-a-nested-function` | Move to Module Level: the cursor is not on a nested function declaration that is defined once, outside the module level. |

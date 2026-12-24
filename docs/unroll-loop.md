@@ -34,7 +34,7 @@ It refuses when:
 
 - the cursor is not on the header of such a loop, the source is not literal (a variable, a call element), the loop runs 0 or more than 10 times, the body is not a block or is empty, the loop uses `var`, `for await`, or a destructuring pattern, or the body assigns the loop variable, declares the same name directly in its block, or has a labeled statement (`not-an-unrollable-loop`);
 - a `break` or `continue` in the body targets the loop, or has a label (`non-local-control-flow`);
-- the workspace mentions `Symbol.iterator` or `Array.prototype`, which could change how an array literal is iterated (`iteration-may-be-patched`);
+- the workspace mentions a prototype (`prototype`, `__proto__`, `getPrototypeOf`) or an `iterator`, which could change how an array literal is iterated (`iteration-may-be-patched`);
 - the loop header or the braces hold a comment that would be deleted (`comment-would-be-lost`);
 - the variable's type can't be written as a simple annotation (`type-not-nameable`).
 

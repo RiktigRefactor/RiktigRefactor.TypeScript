@@ -71,7 +71,7 @@ export function unrollLoop(workspace: Workspace, request: UnrollLoopRequest): Re
             if (workspaceMentionsPatchedIteration(workspace)) {
                 throw new Refusal(
                     "iteration-may-be-patched",
-                    "The workspace mentions Symbol.iterator or Array.prototype, which could change how an array is iterated.",
+                    "The workspace mentions a prototype or an iterator, which could change how an array is iterated.",
                     source,
                 );
             }
@@ -176,9 +176,9 @@ function widened(checker: ts.TypeChecker, variable: ts.VariableDeclaration): str
     return text;
 }
 
+/** Changing how arrays are iterated takes a prototype, of arrays or of their iterators, or the iterator symbol. */
 function workspaceMentionsPatchedIteration(workspace: Workspace): boolean {
-    for (const text of workspace.files.values())
-        if (/Symbol\.iterator|Array\.prototype|\.prototype\s*\[/.test(text)) return true;
+    for (const text of workspace.files.values()) if (/prototype|__proto__|\biterator\b/i.test(text)) return true;
     return false;
 }
 

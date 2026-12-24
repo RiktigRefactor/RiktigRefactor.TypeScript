@@ -1,0 +1,7 @@
+{
+  "refuse": "iteration-may-be-patched",
+  "spec": [
+    "ECMAScript §23.1.5 Array Iterator Objects"
+  ],
+  "notes": "The iterator's prototype is reached without naming `Symbol.iterator` or `Array.prototype`."
+}
