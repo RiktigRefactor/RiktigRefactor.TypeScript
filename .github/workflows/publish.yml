@@ -50,7 +50,7 @@ jobs:
       - run: ./build-and-test
         shell: bash
       # Trusted publishing needs npm 11.5.1 or later.
-      - run: npm install --global npm@11
+      - run: npm install --global npm@12
       - run: npm publish --tag "$DIST_TAG"
       - name: GitHub release
         if: env.DIST_TAG == 'latest'
