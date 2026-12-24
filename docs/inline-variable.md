@@ -14,6 +14,7 @@ const shifted = next() + 10;
 ```
 
 An initializer that is stable (a literal, a read of a variable nothing assigns, or primitive arithmetic on such reads) is copied into any number of uses.
+A parameter is not stable when the function uses `arguments` for more than reading one member, because outside strict mode that can assign it.
 Any other initializer, such as a call, is inlined only when there is exactly one use, in the statement right after the declaration, and nothing evaluated before it in that statement could depend on it, so it still runs once and in the same order.
 
 It refuses when:

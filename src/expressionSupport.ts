@@ -4,6 +4,7 @@ import { type Analysis, Refusal } from "./methodSupport.js";
 import type { Position } from "./protocol.js";
 import {
     enclosingRuntimeFunction,
+    findArgumentsThatCanChange,
     isAssignmentTarget,
     isAssignmentOperator,
     skipParenthesesDownward,
@@ -110,6 +111,7 @@ function computeNeverWritten(analysis: Analysis, workspace: Workspace, symbol: t
     ) {
         return false;
     }
+    if (findArgumentsThatCanChange(analysis.checker, symbol)) return false;
     for (const fileName of workspace.files.keys()) {
         const sourceFile = analysis.program.getSourceFile(fileName);
         if (!sourceFile) continue;
