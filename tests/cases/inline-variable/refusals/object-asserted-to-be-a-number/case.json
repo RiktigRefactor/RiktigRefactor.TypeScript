@@ -1,0 +1,7 @@
+{
+  "refuse": "initializer-not-stable",
+  "spec": [
+    "ECMAScript §7.1.1 ToPrimitive ( input [ , preferredType ] )"
+  ],
+  "notes": "The addition runs `valueOf` each time."
+}

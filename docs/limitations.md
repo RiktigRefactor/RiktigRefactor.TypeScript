@@ -10,3 +10,6 @@ Like C#'s `typeof(T).Name`, these observe names as text and are not detected:
 - the keys of an object, such as through `Object.keys`, `JSON.stringify`, or `for…in`, after renaming a property;
 - the reverse mapping of a numeric `enum`;
 - values that reach a renamed property's type without the compiler seeing it, such as through `as` assertions or `JSON.parse`.
+
+Types are trusted to tell numbers, strings and booleans from objects, except where the workspace asserts that an object is one of them.
+An object that gets such a type in another way, such as through a value of type `any`, is not detected.

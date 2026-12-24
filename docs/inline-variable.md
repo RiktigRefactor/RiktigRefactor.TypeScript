@@ -16,6 +16,7 @@ const shifted = next() + 10;
 An initializer that is stable (a literal, a read of a variable nothing assigns, or primitive arithmetic on such reads) is copied into any number of uses.
 A `var` that its declaration assigns is not stable, because it exists before the declaration runs.
 A parameter is not stable when the function uses `arguments` for more than reading one member, because outside strict mode that can assign it.
+Arithmetic is not stable when the workspace asserts somewhere that an object is a number, string or boolean (`{ valueOf() { … } } as unknown as number`), because it could run the object's code.
 Any other initializer, such as a call, is inlined only when there is exactly one use, in the statement right after the declaration, and nothing evaluated before it in that statement could depend on it, so it still runs once and in the same order.
 
 It refuses when:

@@ -204,10 +204,42 @@ const primitiveFlags =
     ts.TypeFlags.Null |
     ts.TypeFlags.Undefined;
 
-function hasOnlyPrimitiveTypes(analysis: Analysis, expression: ts.Expression): boolean {
-    const type = analysis.checker.getTypeAtLocation(expression);
+function hasOnlyPrimitiveTypes(analysis: Analysis, workspace: Workspace, expression: ts.Expression): boolean {
+    return (
+        isPrimitive(analysis.checker.getTypeAtLocation(expression)) &&
+        !hasObjectAssertedToBePrimitive(analysis.program, workspace)
+    );
+}
+
+function isPrimitive(type: ts.Type): boolean {
     const parts = type.isUnion() ? type.types : [type];
     return parts.every((part) => (part.flags & primitiveFlags) !== 0 && (part.flags & ts.TypeFlags.BigIntLike) === 0);
+}
+
+const objectAssertedToBePrimitiveCache = new WeakMap<ts.Program, boolean>();
+
+/**
+ * True when the workspace asserts somewhere that an object is a number, string or boolean, as in
+ * `{ valueOf() { ... } } as unknown as number`. It can reach any variable of that type, and arithmetic then runs its code.
+ */
+function hasObjectAssertedToBePrimitive(program: ts.Program, workspace: Workspace): boolean {
+    const cached = objectAssertedToBePrimitiveCache.get(program);
+    if (cached !== undefined) return cached;
+    const checker = program.getTypeChecker();
+    let found = false;
+    for (const fileName of workspace.files.keys()) {
+        const sourceFile = program.getSourceFile(fileName);
+        if (!sourceFile) continue;
+        forEachDescendant(sourceFile, (node) => {
+            if (found || !(ts.isAsExpression(node) || ts.isTypeAssertionExpression(node))) return;
+            if (!isPrimitive(checker.getTypeAtLocation(node))) return;
+            const asserted = checker.getTypeAtLocation(skipParenthesesDownward(node));
+            const parts = asserted.isUnion() ? asserted.types : [asserted];
+            found = parts.some((part) => (part.flags & ts.TypeFlags.Object) !== 0);
+        });
+    }
+    objectAssertedToBePrimitiveCache.set(program, found);
+    return found;
 }
 
 /**
@@ -243,7 +275,9 @@ export function isStable(analysis: Analysis, workspace: Workspace, node: ts.Node
             ts.SyntaxKind.TildeToken,
         ];
         return (
-            operators.includes(node.operator) && stable(node.operand) && hasOnlyPrimitiveTypes(analysis, node.operand)
+            operators.includes(node.operator) &&
+            stable(node.operand) &&
+            hasOnlyPrimitiveTypes(analysis, workspace, node.operand)
         );
     }
     if (ts.isBinaryExpression(node)) {
@@ -254,8 +288,8 @@ export function isStable(analysis: Analysis, workspace: Workspace, node: ts.Node
         return (
             stable(node.left) &&
             stable(node.right) &&
-            hasOnlyPrimitiveTypes(analysis, node.left) &&
-            hasOnlyPrimitiveTypes(analysis, node.right)
+            hasOnlyPrimitiveTypes(analysis, workspace, node.left) &&
+            hasOnlyPrimitiveTypes(analysis, workspace, node.right)
         );
     }
     return false;
