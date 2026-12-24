@@ -70,6 +70,7 @@ at the cursor; with one capturing group, the group is what is acted on. Leave ou
 a pattern with a group find the place. --range 12:19-12:30 is the same as --from and --to.
 --keep-selection-pattern does the same for --keep-at.
 Without --apply, prints a unified diff. With --json, prints the protocol result instead.
+--commit-message also prints a commit message for the change, or with --json adds it to the result as \`commit\`.
 Exit codes: 0 success, 1 refused, 2 error.
 
 AI agents: run \`riktig-ts skill\` before using this tool.`;
@@ -87,6 +88,7 @@ const commonOptions = {
     "selection-pattern": { type: "string" },
     apply: { type: "boolean" },
     json: { type: "boolean" },
+    "commit-message": { type: "boolean" },
     experimental: { type: "boolean" },
 } as const;
 
@@ -222,11 +224,11 @@ export function main(
         const tsconfig = required(values, "workspace");
         const refusal = refusalWithoutOptIn(tsconfig, values.experimental, "Add --experimental.");
         if (refusal) {
-            report(refusal, values.json === true, output);
+            report(refusal, values, output);
             return 1;
         }
         const { result, workspace } = runRequest(requestFrom(name, tsconfig, values));
-        report(result, values.json === true, output, workspace);
+        report(result, values, output, workspace);
         if (result.status !== "success") return 1;
         if (values.apply && workspace) writeEdits(workspace, result.edits);
         return 0;
@@ -262,9 +264,13 @@ function isBadCommandLine(error: unknown): error is TypeError {
     return error instanceof TypeError && "code" in error && String(error.code).startsWith("ERR_PARSE_ARGS_");
 }
 
-function report(result: Result, asJson: boolean, output: Output, workspace?: Workspace) {
-    if (asJson) {
-        output.out(JSON.stringify(result, undefined, 2) + "\n");
+function report(result: Result, values: Values, output: Output, workspace?: Workspace) {
+    const withCommitMessage = values["commit-message"] === true;
+    if (values.json === true) {
+        let printed: object = result;
+        // JSON leaves out a property that is undefined.
+        if (!withCommitMessage) printed = { ...result, commit: undefined };
+        output.out(JSON.stringify(printed, undefined, 2) + "\n");
         return;
     }
     if (result.status === "refused") {
@@ -282,6 +288,10 @@ function report(result: Result, asJson: boolean, output: Output, workspace?: Wor
     for (const fileName of new Set(textEdits.map((edit) => edit.fileName))) {
         const fileEdits = textEdits.filter((edit) => edit.fileName === fileName);
         output.out(unifiedDiff(workspace.relativePath(fileName), workspace.files.get(fileName)!, fileEdits));
+    }
+    if (withCommitMessage) {
+        const { subject, body, trailer } = result.commit;
+        output.out(`${subject}\n\n${body}\n\n${trailer}\n`);
     }
     for (const warning of result.warnings) output.err(`warning (${warning.code}): ${warning.message}\n`);
 }

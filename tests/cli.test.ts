@@ -238,6 +238,44 @@ test("a refusal exits with 1 and prints the protocol result with --json", () => 
     assert.equal(parsed.reasons[0].code, "conflicting-declaration");
 });
 
+function renameTotal(...flags: string[]) {
+    const project = createProject();
+    const workspace = path.join(project, "tsconfig.json");
+    const location = ["--file", "src/order.ts", "--at", "2:11", "--new-name", "sum"];
+    return run(["rename", "--experimental", "--workspace", workspace, ...location, ...flags]);
+}
+
+test("--json leaves commit out of the result without --commit-message", () => {
+    const result = renameTotal("--json");
+
+    assert.equal(result.exitCode, 0, result.err);
+    assert.deepEqual(Object.keys(JSON.parse(result.out)), ["status", "workspaceRoot", "edits", "warnings"]);
+});
+
+test("--json with --commit-message has commit in the result", () => {
+    const result = renameTotal("--json", "--commit-message");
+
+    assert.equal(result.exitCode, 0, result.err);
+    assert.equal(JSON.parse(result.out).commit.subject, ". r Rename `invoice.total` -> `invoice.sum`");
+});
+
+test("--commit-message prints the message after the diff", () => {
+    const result = renameTotal("--commit-message");
+
+    assert.equal(result.exitCode, 0, result.err);
+    const message = result.out.slice(result.out.indexOf("\n. r ") + 1);
+    assert.equal(
+        message.replace(/riktig-ts \S+/, "riktig-ts VERSION"),
+        `. r Rename \`invoice.total\` -> \`invoice.sum\`
+
+Behavior-preserving Rename across 1 file (2 references).
+
+Refactor: rename typescript src/order.ts:2:11 {"newName":"sum"}
+Refactor-Tool: riktig-ts VERSION
+`,
+    );
+});
+
 test("a usage error exits with 2", () => {
     const result = run(["rename"]);
     assert.equal(result.exitCode, 2);

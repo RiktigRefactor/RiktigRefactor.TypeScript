@@ -48,6 +48,7 @@ at the cursor; with one capturing group, the group is what is acted on. Leave ou
 a pattern with a group find the place. --range 12:19-12:30 is the same as --from and --to.
 --keep-selection-pattern does the same for --keep-at.
 Without --apply, prints a unified diff. With --json, prints the protocol result instead.
+--commit-message also prints a commit message for the change, or with --json adds it to the result as `commit`.
 Exit codes: 0 success, 1 refused, 2 error.
 
 AI agents: run `riktig-ts skill` before using this tool.
