@@ -11,6 +11,7 @@ import {
     type RangeRequest,
     statementEvaluatingExactlyOnceInOrder,
 } from "./expressionSupport.js";
+import { findNodeAt } from "./extractionAnalysis.js";
 import { analyze, Refusal, refusalResult, successResult, verifyEdits } from "./methodSupport.js";
 import type { Result } from "./protocol.js";
 import { findDirectEval, isAssignmentTarget, skipParenthesesDownward, skipParenthesesUpward } from "./semantics.js";
@@ -58,12 +59,13 @@ export function extractVariable(workspace: Workspace, request: ExtractVariableRe
         const newline = newlineOf(text);
         const statementStart = statement.getStart(sourceFile);
         const indentation = lineIndentation(text, statementStart);
+        const declarationStart = "const ";
         const edits: TextEdit[] = [
             {
                 fileName,
                 start: statementStart,
                 end: statementStart,
-                newText: `const ${request.newName} = ${selectionText(text, selection, sourceFile)};${newline}${indentation}`,
+                newText: `${declarationStart}${request.newName} = ${selectionText(text, selection, sourceFile)};${newline}${indentation}`,
             },
             { fileName, start: selection.getStart(sourceFile), end: selection.end, newText: request.newName },
         ];
@@ -81,7 +83,13 @@ export function extractVariable(workspace: Workspace, request: ExtractVariableRe
             },
         });
         if (refusal) return refusal;
-        const typeRefusal = checkVariableHasSameType(workspace, edits, fileName, request.newName, originalType);
+        const typeRefusal = checkVariableHasSameType(
+            workspace,
+            edits,
+            fileName,
+            { start: statementStart + declarationStart.length, length: request.newName.length },
+            originalType,
+        );
         if (typeRefusal) return typeRefusal;
         return successResult(
             workspace,
@@ -166,7 +174,7 @@ function checkVariableHasSameType(
     workspace: Workspace,
     edits: TextEdit[],
     fileName: string,
-    name: string,
+    nameOfVariable: ts.TextSpan,
     originalType: string,
 ): Result | undefined {
     const text = workspace.files.get(fileName)!;
@@ -178,13 +186,8 @@ function checkVariableHasSameType(
     const program = newWorkspace.createLanguageService().getProgram()!;
     const checker = program.getTypeChecker();
     const sourceFile = program.getSourceFile(fileName)!;
-    let declared: ts.VariableDeclaration | undefined;
-    forEachDescendant(sourceFile, (node) => {
-        if (!declared && ts.isVariableDeclaration(node) && ts.isIdentifier(node.name) && node.name.text === name)
-            declared = node;
-    });
-    if (!declared) return undefined;
-    const newType = checker.typeToString(checker.getTypeAtLocation(declared.name));
+    const name = findNodeAt(sourceFile, nameOfVariable.start, ts.textSpanEnd(nameOfVariable))!;
+    const newType = checker.typeToString(checker.getTypeAtLocation(name));
     if (newType !== originalType) {
         return {
             status: "refused",

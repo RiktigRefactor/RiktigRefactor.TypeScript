@@ -1,0 +1,10 @@
+{
+  "options": {
+    "newName": "pair"
+  },
+  "refuse": "type-would-change",
+  "spec": [
+    "TypeScript feature: contextual typing"
+  ],
+  "notes": "The new variable would be an array, not a tuple; the earlier `pair` is a tuple."
+}
