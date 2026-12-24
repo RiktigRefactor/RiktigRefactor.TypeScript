@@ -6,7 +6,6 @@
 - Refuse cleanly when the repo uses a language version the bundled analyzer cannot parse, and when the repo's build tool is missing but needed.
 - Prerelease versions: change `-main.N` to `-ci.N` right after a version bump, not before (`-ci.9` sorts before `-main.8`).
 - Found by reading the code; reproduce each, then fix it:
-  - Move to Module Level does not call `isUsedByEmittedCode`, so in unchecked JSX with an undeclared factory, the moved function could capture the factory's name.
   - Extract Variable's check that the type stays the same looks at the first variable in the file with the new name, which may be another one.
 - Several locations: Extract Constant and Extract Variable do not take `additionalOccurrences` (`--also`, `--also-selection-pattern`).
 - Batch mode, and with it the MCP `batch` tool.

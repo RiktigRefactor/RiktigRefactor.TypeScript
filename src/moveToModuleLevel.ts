@@ -3,7 +3,16 @@ import { commitMessage, commitTrailer, qualifiedName } from "./commitMessage.js"
 import type { TextEdit } from "./edits.js";
 import { isReservedOrInvalidName, newlineOf } from "./expressionSupport.js";
 import { offsetOfCursor, refusingWith } from "./cursorSupport.js";
-import { analyze, findReferences, movedRange, reindent, Refusal, successResult, verifyEdits } from "./methodSupport.js";
+import {
+    analyze,
+    checkIsNotUsedByEmittedCode,
+    findReferences,
+    movedRange,
+    reindent,
+    Refusal,
+    successResult,
+    verifyEdits,
+} from "./methodSupport.js";
 import type { Position, Result } from "./protocol.js";
 import { findDirectEval } from "./semantics.js";
 import { forEachDescendant, identifierAt } from "./syntax.js";
@@ -86,6 +95,13 @@ export function moveToModuleLevel(workspace: Workspace, request: MoveToModuleLev
                 identifier,
             );
         }
+        checkIsNotUsedByEmittedCode(
+            analysis,
+            sourceFile,
+            declaration.name.text,
+            identifier,
+            "Rename the function first.",
+        );
         const text = sourceFile.text;
         const moved = movedRange(sourceFile, declaration);
         const insertAt = topStatement.getStart(sourceFile, true);
