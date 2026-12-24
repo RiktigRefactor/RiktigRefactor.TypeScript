@@ -40,6 +40,35 @@ const deepestType = 10;
  */
 function declarationsReachableFromOutside(workspace: Workspace, program: ts.Program): ReadonlySet<ts.Declaration> {
     const checker = program.getTypeChecker();
+    const roots: ts.Symbol[] = [];
+    for (const fileName of workspace.files.keys()) {
+        const sourceFile = program.getSourceFile(fileName);
+        if (!sourceFile) continue;
+        const moduleSymbol = checker.getSymbolAtLocation(sourceFile);
+        if (moduleSymbol) {
+            roots.push(...checker.getExportsOfModule(moduleSymbol));
+        } else {
+            roots.push(...globalsDeclaredIn(checker, sourceFile));
+        }
+        // `declare global` in a module.
+        forEachDescendant(sourceFile, (node) => {
+            if (ts.isModuleDeclaration(node) && node.flags & ts.NodeFlags.GlobalAugmentation && node.body) {
+                roots.push(...globalsDeclaredIn(checker, node.body));
+            }
+        });
+    }
+    return declarationsReachableFrom(workspace, checker, roots);
+}
+
+/**
+ * The declarations of what the symbols give access to: members that are not private, and the types of parameters
+ * and results.
+ */
+export function declarationsReachableFrom(
+    workspace: Workspace,
+    checker: ts.TypeChecker,
+    roots: readonly ts.Symbol[],
+): ReadonlySet<ts.Declaration> {
     const reachable = new Set<ts.Declaration>();
     const visitedSymbols = new Set<ts.Symbol>();
     const visitedTypes = new Set<ts.Type>();
@@ -88,22 +117,7 @@ function declarationsReachableFromOutside(workspace: Workspace, program: ts.Prog
         }
     };
 
-    for (const fileName of workspace.files.keys()) {
-        const sourceFile = program.getSourceFile(fileName);
-        if (!sourceFile) continue;
-        const moduleSymbol = checker.getSymbolAtLocation(sourceFile);
-        if (moduleSymbol) {
-            for (const exported of checker.getExportsOfModule(moduleSymbol)) visitSymbol(exported, 0);
-        } else {
-            for (const symbol of globalsDeclaredIn(checker, sourceFile)) visitSymbol(symbol, 0);
-        }
-        // `declare global` in a module.
-        forEachDescendant(sourceFile, (node) => {
-            if (ts.isModuleDeclaration(node) && node.flags & ts.NodeFlags.GlobalAugmentation && node.body) {
-                for (const symbol of globalsDeclaredIn(checker, node.body)) visitSymbol(symbol, 0);
-            }
-        });
-    }
+    for (const root of roots) visitSymbol(root, 0);
     return reachable;
 }
 
