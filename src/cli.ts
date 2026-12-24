@@ -293,13 +293,18 @@ export function main(
         }
         return 0;
     } catch (error) {
-        if (error instanceof UsageError) output.err(`${error.message}\n\n${usage}\n`);
+        if (error instanceof UsageError || isBadCommandLine(error)) output.err(`${error.message}\n\n${usage}\n`);
         else {
             output.err(`${error instanceof Error ? error.message : String(error)}\n`);
             if (!(error instanceof RequestError)) output.err(crashNotice(environment()));
         }
         return 2;
     }
+}
+
+/** What `parseArgs` throws for an unknown option, a missing value, or a stray argument. */
+function isBadCommandLine(error: unknown): error is TypeError {
+    return error instanceof TypeError && "code" in error && String(error.code).startsWith("ERR_PARSE_ARGS_");
 }
 
 function report(result: Result, asJson: boolean, output: Output, workspace?: Workspace) {

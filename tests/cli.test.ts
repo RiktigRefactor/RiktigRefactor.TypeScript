@@ -320,3 +320,17 @@ test("replace-duplicate-method takes the function to keep as --keep-at or as --k
         assert.match(result.out, /half\(2\) \+ half\(4\)/);
     }
 });
+
+for (const [argv, what] of [
+    [["rename", "--no-such-option"], "an unknown option"],
+    [["rename", "--new-name"], "an option without its value"],
+    [["rename", "stray"], "a stray argument"],
+] as const) {
+    test(`${what} is a usage error, not a bug`, () => {
+        let err = "";
+        const exitCode = main(argv, { out: () => undefined, err: (text) => (err += text) }, fakeEnvironment);
+        assert.equal(exitCode, 2);
+        assert.match(err, /Usage:/);
+        assert.doesNotMatch(err, /This is a bug/);
+    });
+}
