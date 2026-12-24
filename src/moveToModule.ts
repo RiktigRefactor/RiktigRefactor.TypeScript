@@ -12,7 +12,7 @@ import {
     successResult,
     verifyEdits,
 } from "./methodSupport.js";
-import { importIsRetained, isUsableBeforeItsModuleRan } from "./moduleGraph.js";
+import { isUsableBeforeItsModuleRan } from "./moduleGraph.js";
 import type { Position, Result } from "./protocol.js";
 import { findDirectEval } from "./semantics.js";
 import { forEachDescendant, identifierAt } from "./syntax.js";
@@ -142,14 +142,8 @@ export function moveToModule(workspace: Workspace, request: MoveToModuleRequest)
                 "The existing import is type-only or has attributes.",
                 existingImport,
             );
-        if (clause && !importIsRetained(analysis, workspace, clause)) {
-            throw new Refusal(
-                "import-would-change-load-order",
-                "The existing import is only used for types, so the compiler drops it; adding a use would make the target load.",
-                existingImport,
-            );
-        }
         const callerWarnings = checkFileRelativeCode(
+            analysis.program,
             workspace,
             func,
             targetFile,

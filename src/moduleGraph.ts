@@ -1,8 +1,6 @@
 import * as path from "node:path";
 import ts from "typescript";
-import { isImportOrExportName } from "./cursorSupport.js";
 import { runsNoCode } from "./inertCode.js";
-import { type Analysis, findReferences } from "./methodSupport.js";
 import { forEachDescendant } from "./syntax.js";
 import type { Workspace } from "./workspace.js";
 
@@ -140,38 +138,4 @@ function packagesOf(workspace: Workspace): string[] {
 
 function isImportOrRequire(callee: ts.Expression): boolean {
     return callee.kind === ts.SyntaxKind.ImportKeyword || (ts.isIdentifier(callee) && callee.text === "require");
-}
-
-/** True when some binding of the import is used as a value, so the compiler keeps the import. */
-export function importIsRetained(analysis: Analysis, workspace: Workspace, clause: ts.ImportClause): boolean {
-    if (workspace.compilerOptions.verbatimModuleSyntax) return true;
-    const names: ts.Identifier[] = [];
-    if (clause.name) names.push(clause.name);
-    if (clause.namedBindings) {
-        if (ts.isNamespaceImport(clause.namedBindings)) names.push(clause.namedBindings.name);
-        else for (const element of clause.namedBindings.elements) names.push(element.name);
-    }
-    for (const name of names) {
-        const symbol = analysis.checker.getSymbolAtLocation(name);
-        const declaration = symbol?.declarations?.[0];
-        if (!declaration) continue;
-        for (const reference of findReferences(analysis, workspace, declaration)) {
-            if (
-                reference === name ||
-                isImportOrExportName(reference) ||
-                reference.getSourceFile() !== clause.getSourceFile()
-            )
-                continue;
-            let inType = false;
-            for (
-                let current: ts.Node | undefined = reference;
-                current && !ts.isStatement(current);
-                current = current.parent
-            ) {
-                if (ts.isTypeNode(current) && !ts.isExpressionWithTypeArguments(current)) inType = true;
-            }
-            if (!inType) return true;
-        }
-    }
-    return false;
 }

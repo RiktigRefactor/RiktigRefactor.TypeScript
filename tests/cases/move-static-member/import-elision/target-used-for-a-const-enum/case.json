@@ -1,0 +1,10 @@
+{
+  "options": {
+    "target": "tools.ts#Tools"
+  },
+  "refuse": "import-would-change-load-order",
+  "naiveShouldFail": true,
+  "spec": [
+    "TypeScript feature: import elision"
+  ]
+}

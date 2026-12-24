@@ -1,0 +1,10 @@
+{
+  "options": {
+    "target": "view.tsx#View"
+  },
+  "refuse": "binding-would-change",
+  "naiveShouldFail": true,
+  "spec": [
+    "TypeScript feature: JSX"
+  ]
+}

@@ -1,4 +1,5 @@
 import type { Workspace } from "./workspace.js";
+import { checkEmittedImports } from "./emittedImports.js";
 import { requiringOptIn } from "./experimental.js";
 import { reportLostComments } from "./lostComments.js";
 import { offsetOf } from "./edits.js";
@@ -29,9 +30,13 @@ import { rename as renameRefactoring } from "./rename.js";
 function library<Request extends object, Options extends unknown[]>(
     refactoring: (workspace: Workspace, request: Request, ...options: Options) => Result,
 ) {
-    return requiringOptIn((workspace: Workspace, request: Request, ...options: Options) =>
-        reportLostComments(workspace, checkEditedFiles(workspace, refactoring(workspace, request, ...options))),
-    );
+    return requiringOptIn((workspace: Workspace, request: Request, ...options: Options) => {
+        const result = checkEditedFiles(workspace, refactoring(workspace, request, ...options));
+        const [testOptions] = options as { naive?: boolean }[];
+        if (testOptions?.naive) return result;
+        const { newName } = request as { newName?: string };
+        return reportLostComments(workspace, checkEmittedImports(workspace, result, newName));
+    });
 }
 
 function checkEditedFiles(workspace: Workspace, result: Result): Result {

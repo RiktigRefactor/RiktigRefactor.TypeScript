@@ -2,11 +2,10 @@ import ts from "typescript";
 import { commitMessage, qualifiedName } from "./commitMessage.js";
 import { offsetOf, type TextEdit } from "./edits.js";
 import { isConstantLiteral, runsNoCode } from "./inertCode.js";
-import { importIsRetained, isUsableBeforeItsModuleRan } from "./moduleGraph.js";
+import { isUsableBeforeItsModuleRan } from "./moduleGraph.js";
 import {
     analyze,
     type Analysis,
-    checkImportsStay,
     checkIsNotMocked,
     checkMemberIsNotOptionalElsewhere,
     insertionInto,
@@ -87,7 +86,13 @@ export function moveStaticMember(
             checkIsNotMocked(analysis, workspace, [member.getSourceFile().fileName, target.getSourceFile().fileName]);
         const callerWarnings = naive
             ? []
-            : checkFileRelativeCode(workspace, member, target.getSourceFile(), request.allowCallerInfoChanges === true);
+            : checkFileRelativeCode(
+                  analysis.program,
+                  workspace,
+                  member,
+                  target.getSourceFile(),
+                  request.allowCallerInfoChanges === true,
+              );
         const references = findReferences(analysis, workspace, member);
         const edits: TextEdit[] = [];
         const rewrittenQualifiers: ts.Identifier[] = [];
@@ -120,7 +125,6 @@ export function moveStaticMember(
             rewrittenQualifiers.push(qualifier);
         }
         if (!naive) {
-            checkImportsStay(analysis, rewrittenQualifiers);
             checkTargetIsReadyWhenUsed(analysis, workspace, references, source, target);
         }
 
@@ -367,24 +371,8 @@ function checkTargetIsReadyWhenUsed(
         if (isUsableBeforeItsModuleRan(analysis.program, workspace, file.fileName)) throw refusal(reference);
         if (file === targetFile) {
             if (!statementsBeforeTarget.every(runsNoCode)) throw refusal(reference);
-            continue;
         }
-        checkTargetIsLoaded(analysis, workspace, reference, target.name!.text);
     }
-}
-
-function checkTargetIsLoaded(analysis: Analysis, workspace: Workspace, reference: ts.Node, targetName: string) {
-    const name = analysis.checker
-        .getSymbolsInScope(reference, ts.SymbolFlags.Alias)
-        .find((candidate) => candidate.name === targetName);
-    const declaration = name?.declarations?.[0];
-    const clause = declaration && ts.findAncestor(declaration, ts.isImportClause);
-    if (!clause || importIsRetained(analysis, workspace, clause)) return;
-    throw new Refusal(
-        "import-would-change-load-order",
-        "This file's import of the target is only used for types, so the compiler drops it; using the target would make its module load.",
-        clause,
-    );
 }
 
 /** The statements from the source to the target, or none when the target comes first. */

@@ -1,5 +1,6 @@
 import ts from "typescript";
 import { locationOf } from "./edits.js";
+import { jsxFactoryNames } from "./emittedNames.js";
 import { Refusal } from "./methodSupport.js";
 import type { Warning } from "./protocol.js";
 import { forEachDescendant } from "./syntax.js";
@@ -11,6 +12,7 @@ import type { Workspace } from "./workspace.js";
  * and then returns a warning for each.
  */
 export function checkFileRelativeCode(
+    program: ts.Program,
     workspace: Workspace,
     moved: ts.Node,
     target: ts.SourceFile,
@@ -19,6 +21,7 @@ export function checkFileRelativeCode(
     const sourceFile = moved.getSourceFile();
     const warnings: Warning[] = [];
     if (sourceFile === target) return warnings;
+    checkJsxMeansTheSame(program, moved, target);
     forEachDescendant(moved, (node) => {
         if (isRelativeLoad(node)) {
             throw new Refusal(
@@ -44,6 +47,36 @@ export function checkFileRelativeCode(
         });
     });
     return warnings;
+}
+
+/** JSX calls a function that it does not name: each file can choose it, by a comment or by what it imports. */
+function checkJsxMeansTheSame(program: ts.Program, moved: ts.Node, target: ts.SourceFile) {
+    let jsx: ts.Node | undefined;
+    forEachDescendant(moved, (node) => {
+        if (ts.isJsxOpeningLikeElement(node) || ts.isJsxFragment(node)) jsx ??= node;
+    });
+    if (!jsx) return;
+    const checker = program.getTypeChecker();
+    const choicesOf = (file: ts.SourceFile) => {
+        const comments = [...file.text.matchAll(/@jsx\w*\s+\S+/g)].map(([comment]) => comment);
+        const names = jsxFactoryNames(program, file);
+        const functions = checker
+            .getSymbolsInScope(file, ts.SymbolFlags.Value | ts.SymbolFlags.Alias)
+            .filter((symbol) => names.has(symbol.name))
+            .map((symbol) => (symbol.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(symbol) : symbol));
+        return { comments: comments.join(), functions: new Set(functions) };
+    };
+    const [from, to] = [choicesOf(moved.getSourceFile()), choicesOf(target)];
+    const isSame =
+        from.comments === to.comments &&
+        from.functions.size === to.functions.size &&
+        [...from.functions].every((symbol) => to.functions.has(symbol));
+    if (isSame) return;
+    throw new Refusal(
+        "binding-would-change",
+        "The moved code has JSX, and the target file could make elements of it with another function.",
+        jsx,
+    );
 }
 
 function isCallerInformation(node: ts.Node): boolean {

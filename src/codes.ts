@@ -465,7 +465,7 @@ export const refusals = {
     },
     "import-would-change-load-order": {
         summary:
-            "Move to Module: the function's file does not already import the target, the file is in an import cycle, or the existing import would be dropped by the compiler as type-only. Move Static Member: a file imports the target only for types.",
+            "Move to Module: the function's file does not already import the target, the file is in an import cycle, or the existing import would be dropped by the compiler as type-only. Every refactoring: a file imports or exports something only for types, and after the change the compiler would keep that import.",
         why: "Modules would run their top-level code in another order.",
         nextSteps: ["Choose a target that the file already imports for a value, and that is in no import cycle."],
     },

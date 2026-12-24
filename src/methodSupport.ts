@@ -454,46 +454,6 @@ export function cursorTrailer(workspace: Workspace, refactoring: string, fileNam
 
 export { bugReportSuggestion };
 
-/** An import whose only remaining value use is rewritten would be elided, and its module would stop running. */
-export function checkImportsStay(analysis: Analysis, rewritten: readonly ts.Identifier[]) {
-    const rewrittenSet = new Set(rewritten);
-    for (const qualifier of rewritten) {
-        const alias = analysis.checker.getSymbolAtLocation(qualifier);
-        if (!alias || !(alias.flags & ts.SymbolFlags.Alias)) continue;
-        const importDeclaration = alias.declarations?.[0] && findAncestorImport(alias.declarations[0]);
-        if (!importDeclaration) continue;
-        const sourceFile = qualifier.getSourceFile();
-        const bindings = new Set<ts.Symbol>();
-        forEachDescendant(importDeclaration, (node) => {
-            if (ts.isIdentifier(node)) {
-                const bound = analysis.checker.getSymbolAtLocation(node);
-                if (bound && bound.flags & ts.SymbolFlags.Alias) bindings.add(bound);
-            }
-        });
-        let stillUsed = false;
-        forEachDescendant(sourceFile, (node) => {
-            if (stillUsed || !ts.isIdentifier(node) || rewrittenSet.has(node) || findAncestorImport(node)) return;
-            if (ts.isPartOfTypeNode(node)) return;
-            const bound = analysis.checker.getSymbolAtLocation(node);
-            if (bound && bindings.has(bound)) stillUsed = true;
-        });
-        if (!stillUsed) {
-            throw new Refusal(
-                "import-would-be-removed",
-                "After the move, this file would no longer use its import of the source module, so the compiler would drop the import and the module would stop running here.",
-                importDeclaration,
-            );
-        }
-    }
-}
-
-export function findAncestorImport(node: ts.Node): ts.ImportDeclaration | undefined {
-    for (let current: ts.Node | undefined = node; current; current = current.parent) {
-        if (ts.isImportDeclaration(current)) return current;
-    }
-    return undefined;
-}
-
 export function lineStart(text: string, position: number): number {
     return text.lastIndexOf("\n", position - 1) + 1;
 }

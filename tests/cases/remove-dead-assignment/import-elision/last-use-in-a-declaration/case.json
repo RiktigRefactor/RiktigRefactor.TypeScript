@@ -1,0 +1,7 @@
+{
+  "options": {},
+  "refuse": "import-would-be-removed",
+  "spec": [
+    "TypeScript feature: import elision"
+  ]
+}

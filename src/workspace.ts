@@ -25,6 +25,8 @@ export class Workspace {
     private readonly disk?: FilesOnDisk;
     private readonly host: WorkspaceHost;
     private service?: ts.LanguageService;
+    /** Several checks look at the same change, and each would type-check it again. */
+    private lastChanged?: { changed: ReadonlyMap<string, string>; workspace: Workspace };
 
     constructor(
         root: string,
@@ -137,9 +139,16 @@ export class Workspace {
     }
 
     withChangedFiles(changed: ReadonlyMap<string, string>): Workspace {
+        const last = this.lastChanged;
+        const isSameAsLast =
+            last?.changed.size === changed.size &&
+            [...changed].every(([fileName, text]) => last.changed.get(fileName) === text);
+        if (last && isSameAsLast) return last.workspace;
         const files = new Map(this.files);
         for (const [fileName, text] of changed) files.set(fileName, text);
-        return new Workspace(this.root, files, this.compilerOptions, this.disk);
+        const workspace = new Workspace(this.root, files, this.compilerOptions, this.disk);
+        this.lastChanged = { changed: new Map(changed), workspace };
+        return workspace;
     }
 
     /** The one service of this workspace, whose files never change. */
@@ -185,6 +194,7 @@ const sharedDocumentRegistry = ts.createDocumentRegistry(ts.sys.useCaseSensitive
 class WorkspaceHost implements ts.LanguageServiceHost {
     private readonly workspace: Workspace;
     private readonly disk: FilesOnDisk | undefined;
+    private settings?: ts.CompilerOptions;
     private readonly versions = new Map<string, string>();
     /** Without it the compiler takes a package that a workspace links into node_modules for an installed one. */
     readonly realpath?: (fileName: string) => string;
@@ -195,8 +205,16 @@ class WorkspaceHost implements ts.LanguageServiceHost {
         if (disk) this.realpath = (fileName) => disk.realPath(fileName);
     }
 
-    getCompilationSettings() {
-        return this.workspace.compilerOptions;
+    /** As the workspace has them, but able to emit, which shows what the compiler keeps; nothing is written. */
+    getCompilationSettings(): ts.CompilerOptions {
+        const { compilerOptions, root } = this.workspace;
+        return (this.settings ??= {
+            ...compilerOptions,
+            noEmit: false,
+            noEmitOnError: false,
+            emitDeclarationOnly: false,
+            outDir: compilerOptions.outDir ?? `${root}/riktig-output-that-is-never-written`,
+        });
     }
     getScriptFileNames() {
         return [...this.workspace.files.keys()];

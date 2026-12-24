@@ -1,0 +1,10 @@
+{
+  "options": {
+    "newName": "User"
+  },
+  "refuse": "import-would-change-load-order",
+  "naiveShouldFail": true,
+  "spec": [
+    "TypeScript feature: import elision"
+  ]
+}
