@@ -350,6 +350,51 @@ for (const [what, location] of [
     });
 }
 
+/** Makes `shared` in the project a link to the directory, with a file `lib.ts` that the project uses. */
+function linkShared(project: string, sharedDirectory: string) {
+    fs.mkdirSync(sharedDirectory, { recursive: true });
+    fs.writeFileSync(path.join(sharedDirectory, "lib.ts"), "export const total = 1;\n");
+    // A junction, unlike a symbolic link, needs no special rights on Windows.
+    fs.symlinkSync(sharedDirectory, path.join(project, "shared"), "junction");
+    const main = 'import { total } from "../shared/lib.js";\nif (total !== 1) throw new Error();\n';
+    fs.writeFileSync(path.join(project, "src", "z.ts"), main);
+    const include = JSON.stringify({ include: ["src"] });
+    fs.writeFileSync(path.join(project, "tsconfig.json"), include);
+    const argv = ["rename", "--experimental", "--workspace", path.join(project, "tsconfig.json")];
+    return run([...argv, "--file", "shared/lib.ts", "--at", "1:14", "--new-name", "sum", "--apply"]);
+}
+
+test("--apply writes nothing through a link that leads out of the workspace", () => {
+    const project = createProject();
+    const elsewhere = path.join(createProject(), "elsewhere");
+    const result = linkShared(project, elsewhere);
+    assert.equal(result.exitCode, 2, result.out + result.err);
+    assert.match(result.err, /shared\/lib\.ts is outside the workspace, through a symbolic link/);
+    assert.doesNotMatch(result.err, /This is a bug/);
+    assert.match(fs.readFileSync(path.join(elsewhere, "lib.ts"), "utf8"), /const total/);
+    assert.match(fs.readFileSync(path.join(project, "src", "z.ts"), "utf8"), /\{ total \}/);
+});
+
+test("--apply writes through a link that stays in the workspace", () => {
+    const project = createProject();
+    const result = linkShared(project, path.join(project, "packages", "lib"));
+    assert.equal(result.exitCode, 0, result.out + result.err);
+    assert.match(fs.readFileSync(path.join(project, "packages", "lib", "lib.ts"), "utf8"), /const sum/);
+});
+
+test("a file that the workspace has twice, through a link, is not changed", () => {
+    const project = createProject();
+    fs.mkdirSync(path.join(project, "real"));
+    fs.writeFileSync(path.join(project, "real", "a.ts"), "export const total = 1;\n");
+    fs.symlinkSync(path.join(project, "real"), path.join(project, "linked"), "junction");
+    fs.writeFileSync(path.join(project, "tsconfig.json"), JSON.stringify({ include: ["src/z.ts", "linked"] }));
+    fs.writeFileSync(path.join(project, "src", "z.ts"), 'export { total } from "../real/a.js";\n');
+    const argv = ["rename", "--experimental", "--workspace", path.join(project, "tsconfig.json")];
+    const result = run([...argv, "--file", "linked/a.ts", "--at", "1:14", "--new-name", "sum"]);
+    assert.equal(result.exitCode, 1, result.out + result.err);
+    assert.match(result.err, /are the same file, through a symbolic link/);
+});
+
 test("--apply leaves a file that is not UTF-8 as it is, and writes no other file", () => {
     const directory = createProject();
     const orderFile = path.join(directory, "src", "order.ts");

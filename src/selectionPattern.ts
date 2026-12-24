@@ -22,7 +22,7 @@ function textToMatch(original: string) {
     const byteOrderMarkLength = Number(original.startsWith("\uFEFF"));
     const carriageReturns: number[] = [];
     for (let i = original.indexOf("\r\n"); i >= 0; i = original.indexOf("\r\n", i + 1)) carriageReturns.push(i);
-    const text = original.slice(byteOrderMarkLength).replaceAll("\r\n", "\n");
+    const text = original.slice(byteOrderMarkLength).replace(/\r\n?/g, "\n");
     return {
         text,
         toOriginal(offset: number) {

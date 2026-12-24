@@ -80,6 +80,12 @@ test("line breaks match as \\n, and a byte order mark is not part of the text", 
     assert.deepEqual(found, { file: "a.ts", start: at(1, 2), end: at(2, 13) });
 });
 
+test("a lone carriage return matches as \\n", () => {
+    const text = "const a = 1;\rconst b = 2;\r\n";
+    const found = resolve({ selectionPattern: "1;\\n(const b = 2;)$" }, "range", text);
+    assert.deepEqual(found, { file: "a.ts", start: at(1, 14), end: at(1, 26) });
+});
+
 test("the command line takes a pattern, to check a position or to give the location", () => {
     const directory = fs.mkdtempSync(path.join(os.tmpdir(), "riktig-ts-pattern-"));
     fs.writeFileSync(path.join(directory, "tsconfig.json"), JSON.stringify({ files: ["a.ts"] }));
