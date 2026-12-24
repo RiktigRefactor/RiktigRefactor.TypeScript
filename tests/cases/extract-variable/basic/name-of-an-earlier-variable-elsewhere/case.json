@@ -1,0 +1,9 @@
+{
+  "options": {
+    "newName": "total"
+  },
+  "spec": [
+    "ECMAScript §8.2 Scopes"
+  ],
+  "notes": "Another function's `total`, earlier in the file, has another type."
+}

@@ -1,0 +1,10 @@
+{
+  "options": {
+    "newName": "extracted"
+  },
+  "spec": [
+    "TypeScript feature: typeof type queries",
+    "ECMAScript §12.7 Names and Keywords"
+  ],
+  "notes": "`typeof Shape$` does not name the parameter `Shape`."
+}

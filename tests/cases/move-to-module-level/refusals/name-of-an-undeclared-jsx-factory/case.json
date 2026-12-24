@@ -1,0 +1,8 @@
+{
+  "refuse": "runtime-protocol-name",
+  "options": {},
+  "spec": [
+    "TypeScript feature: JSX"
+  ],
+  "notes": "The code emitted for `<b />` calls `React.createElement`, which would find the moved function instead of the global."
+}

@@ -482,11 +482,12 @@ export class ExtractionAnalysis {
         return parameters;
     }
 
-    /** Inside the parameter list, `typeof name` would refer to the parameter, not the original variable. */
+    /** Inside the parameter list, a value that a type names would be the parameter, not what the name meant before. */
     private checkTypesDoNotNameParameters(parameters: Parameter[]) {
         for (const parameter of parameters) {
+            const names = valuesNamedInType(parameter.typeText);
             for (const other of parameters) {
-                if (new RegExp(`\\btypeof\\s+${other.name}\\b`).test(parameter.typeText)) {
+                if (names.has(other.name)) {
                     throw new Refusal(
                         "type-not-nameable",
                         `The type of \`${parameter.name}\` can only be written as \`${parameter.typeText}\`, which inside the parameter list would refer to the parameter \`${other.name}\`.`,
@@ -857,6 +858,33 @@ export function findNodeAt(sourceFile: ts.SourceFile, start: number, end: number
         if (!found && node.getStart(sourceFile) === start && node.end === end) found = node;
     });
     return found;
+}
+
+/** The names that a type looks up as values where it is written: `a` in `typeof a.b` and in `{ [a.b]: string }`. */
+function valuesNamedInType(typeText: string): Set<string> {
+    const parsed = ts.createSourceFile("type.ts", `type _ = ${typeText};`, ts.ScriptTarget.Latest, true);
+    const names = new Set<string>();
+    forEachDescendant(parsed, (node) => {
+        let name: ts.Node | undefined;
+        if (ts.isTypeQueryNode(node)) name = node.exprName;
+        else if (ts.isComputedPropertyName(node)) name = node.expression;
+        while (name && (ts.isQualifiedName(name) || ts.isPropertyAccessExpression(name))) {
+            name = ts.isQualifiedName(name) ? name.left : name.expression;
+        }
+        if (name && ts.isIdentifier(name) && !isParameterOfFunctionType(name)) names.add(name.text);
+    });
+    return names;
+}
+
+/** True for a name in a type that means a parameter of a function type around it: `a` in `(a: object, b: typeof a) => void`. */
+export function isParameterOfFunctionType(name: ts.Identifier): boolean {
+    const declaring = findAncestor(
+        name,
+        (node) =>
+            ts.isFunctionLike(node) &&
+            node.parameters.some((parameter) => ts.isIdentifier(parameter.name) && parameter.name.text === name.text),
+    );
+    return declaring !== undefined;
 }
 
 export function checkIdentifierBindsTo(

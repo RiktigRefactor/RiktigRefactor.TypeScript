@@ -1,0 +1,6 @@
+{
+  "spec": [
+    "TypeScript feature: typeof type queries"
+  ],
+  "notes": "In the type of `same`, `value` is a parameter of that function type."
+}

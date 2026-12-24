@@ -1,4 +1,5 @@
 import ts from "typescript";
+import { isUsedByEmittedCode } from "./emittedNames.js";
 import { EditMap, positionOf, type TextEdit, toProtocolEdits } from "./edits.js";
 import { findMockOf, findNameInManualMock, findNameInMocks } from "./moduleMocks.js";
 import { findUseAsTypeWithOptionalMember } from "./structuralReaders.js";
@@ -65,6 +66,23 @@ export function checkMemberIsNotOptionalElsewhere(
     throw new Refusal(
         "structurally-related-type",
         `At ${workspace.relativePath(use.site.fileName)}:${line}, an object that gets or loses \`${memberName}\` is used as a type where that member is optional or is read through an index signature, so it could get lost or appear without a compile error.`,
+    );
+}
+
+/** Refuses a name that a new declaration in the file would hide from the module system or the compiler's emitted code. */
+export function checkIsNotUsedByEmittedCode(
+    { program }: Analysis,
+    sourceFile: ts.SourceFile,
+    name: string,
+    node?: ts.Node,
+    suggestion?: string,
+) {
+    if (!isUsedByEmittedCode(program, sourceFile, name)) return;
+    throw new Refusal(
+        "runtime-protocol-name",
+        `\`${name}\` is a name that the module system or the compiler's emitted code uses in ${sourceFile.fileName.split("/").at(-1)}.`,
+        node,
+        suggestion,
     );
 }
 

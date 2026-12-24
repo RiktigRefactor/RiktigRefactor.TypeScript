@@ -10,6 +10,7 @@ It refuses when:
   A null receiver fails at a different point after the change, and an object of another class with the same shape has other methods.
   Not proof: `this` in a method that is also used without calling it on an object, and `new` of a class with a constructor that returns a value, a decorator, or a base class that is not known;
 - the name is one the runtime or a library looks up on objects, such as `toString`, `toJSON` or `then` (`runtime-protocol-name`);
+- the receiver's name is one that the module system or the compiler's emitted code uses, such as `module` or an undeclared JSX factory (`runtime-protocol-name`); another `--receiver-name` avoids it;
 - the body uses `super`, `this` as a type, or `arguments`;
 - the class is generic, or the method has decorators or overload signatures;
 - the class name doesn't name the class at a call site;

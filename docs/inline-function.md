@@ -42,6 +42,7 @@ It refuses when:
 - the body creates a function or class, uses `this`, `super`, `new.target` or `arguments`, or calls the function itself (`not-inlinable`);
 - the body starts with a directive such as `"use strict"` (`not-inlinable`);
 - a parameter or local of the body is already declared where the call is, including when the argument is the caller's own variable of that name (`conflicting-declaration`);
+- a parameter or local of the function has a name that is one that the module system or the compiler's emitted code uses, such as `module` or an undeclared JSX factory (`runtime-protocol-name`);
 - a name the body uses from outside would mean something else at the call (`binding-would-change`);
 - the call might run zero or several times, such as after `&&`, `||` or `??`, in a conditional's branch, a loop condition, an `else if`, an arrow function's expression body, or an optional chain (`not-evaluated-once`);
 - something evaluated before the call in its statement is not provably independent of it (`evaluation-order`);

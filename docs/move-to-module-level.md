@@ -34,6 +34,7 @@ It refuses when:
 - the function uses a variable, parameter, type parameter, local type, sibling function, or `super` declared in an enclosing scope (`captures-variable`);
 - the function is used other than by a plain call, such as returned or passed as a value: each run of the enclosing code creates another function object, and after the move there is only one (`method-used-as-value`);
 - the module already declares, imports or can see the same name (`conflicting-declaration`);
+- the function's name is one that the module system or the compiler's emitted code uses, such as `module` or an undeclared JSX factory (`runtime-protocol-name`);
 - the file is not a module (`not-a-module`);
 - the file calls `eval` directly (`direct-eval`);
 - after the move a reference, in the moved function or elsewhere, would bind to a different declaration, such as a global of the same name used elsewhere in the module (`binding-would-change`).
