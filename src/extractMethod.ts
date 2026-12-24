@@ -8,6 +8,7 @@ import {
     ExtractionAnalysis,
     findAncestor,
     findNodeAt,
+    isParameterOfFunctionType,
     memberSymbolFlags,
     type Parameter,
     Refusal,
@@ -759,6 +760,7 @@ class MethodPlanner {
             }
             const name = entityName.text;
             if (declaredInTheType.has(name)) return;
+            if (meaning === ts.SymbolFlags.Value && isParameterOfFunctionType(entityName)) return;
             const atSelection = this.lookup(this.first, name, meaning);
             if (atSelection && atSelection.flags & ts.SymbolFlags.TypeParameter) {
                 typeParametersUsed.add(atSelection);

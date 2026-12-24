@@ -1,0 +1,7 @@
+{
+  "refuse": "type-not-nameable",
+  "spec": [
+    "TypeScript feature: unique symbols"
+  ],
+  "notes": "In the parameter list, `{ [key]: string }` would name the parameter `key`, not the symbol."
+}

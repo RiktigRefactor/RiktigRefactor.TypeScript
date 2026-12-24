@@ -1,0 +1,8 @@
+{
+  "refuse": "type-not-nameable",
+  "spec": [
+    "TypeScript feature: typeof type queries",
+    "ECMAScript §12.7 Names and Keywords"
+  ],
+  "notes": "In the parameter list, `typeof Café` would name the parameter, so `kind` would be `any`."
+}

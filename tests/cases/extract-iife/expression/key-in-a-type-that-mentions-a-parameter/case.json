@@ -1,0 +1,6 @@
+{
+  "spec": [
+    "TypeScript feature: typeof type queries"
+  ],
+  "notes": "The key `typeof value` does not name the parameter `value`."
+}
