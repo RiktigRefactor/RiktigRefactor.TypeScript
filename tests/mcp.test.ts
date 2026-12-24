@@ -219,6 +219,21 @@ describe("riktig-ts mcp", () => {
         assert.match(unknown.content[0].text, /no-symbol/);
     });
 
+    test("a further location, `keep`, is given by its pattern", async () => {
+        const project = createProject();
+        const file = path.join(path.dirname(project.workspace), "a.ts");
+        const body = (name: string) => `function ${name}(value: number) {\n    return value * 2;\n}\n`;
+        fs.writeFileSync(file, `${body("twice")}${body("double")}export const four = double(2);\n`);
+        const result = await call("replace_duplicate_method", {
+            workspace: project.workspace,
+            location: { file: "a.ts", selectionPattern: "function (double)" },
+            options: { keep: { selectionPattern: "function (twice)" }, experimental: true },
+            apply: true,
+        });
+        assert.equal(result.isError, false, result.content[0].text);
+        assert.equal(project.read(), `${body("twice")}export const four = twice(2);\n`);
+    });
+
     test("list_refactorings lists every one as experimental", async () => {
         const result = await call("list_refactorings");
         const listed = result.structuredContent!.refactorings as { name: string; experimental: boolean }[];
