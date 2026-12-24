@@ -1,8 +1,8 @@
 import ts from "typescript";
-import { commitMessage, qualifiedName } from "./commitMessage.js";
+import { commitMessage, commitTrailer, qualifiedName } from "./commitMessage.js";
 import type { TextEdit } from "./edits.js";
 import { lineIndentation, newlineOf } from "./expressionSupport.js";
-import { offsetOfCursor, refusingWith, trailerFor } from "./cursorSupport.js";
+import { offsetOfCursor, refusingWith } from "./cursorSupport.js";
 import {
     analyze,
     checkMemberIsNotOptionalElsewhere,
@@ -274,7 +274,7 @@ export function convertToInstanceMethod(workspace: Workspace, request: ConvertTo
             commitMessage(
                 `Make Instance \`${qualifiedName(func)}\` on \`${qualifiedName(classDeclaration)}\``,
                 "Convert to Instance Method",
-                trailerFor(workspace, "convert-to-instance-method", fileName, request.position),
+                commitTrailer(workspace, "convert-to-instance-method", request),
             ),
             visibleOutsideWarnings(workspace, analysis.program, [func], "a method in place of the function"),
         );

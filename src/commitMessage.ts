@@ -1,12 +1,49 @@
 import ts from "typescript";
-import type { CommitMessage } from "./protocol.js";
+import type { CommitMessage, Position } from "./protocol.js";
+import { currentToolEnvironment } from "./reportIssue.js";
 import { isParenthesesOrTypeAssertion } from "./semantics.js";
 import { isValidIdentifierText } from "./syntax.js";
+import type { Workspace } from "./workspace.js";
 
 /** How many places a refactoring changed, for the commit body. */
 export interface ChangeCount {
     files: number;
     references: number;
+}
+
+/** The location of a request, and beside it the request's options under their protocol names. */
+export interface TrailerRequest {
+    file: string;
+    /** A cursor. */
+    position?: Position;
+    /** A selection, with `end`. */
+    start?: Position;
+    end?: Position;
+    experimental?: boolean;
+}
+
+/** Every trailer line of the commit message: what was done, so it can be replayed, and by which tool. */
+export function commitTrailer(workspace: Workspace, refactoring: string, request: TrailerRequest): string {
+    // The opt-in changes no edit, so it is left out; so is, by JSON, whatever is undefined.
+    const { file, position, start, end, ...options } = { ...request, experimental: undefined };
+    const relativeFile = workspace.relativePath(workspace.absolutePath(file));
+    let location = `${relativeFile}:${lineAndColumn((position ?? start)!)}`;
+    if (end) location += `-${lineAndColumn(end)}`;
+    let refactorLine = `Refactor: ${refactoring} typescript ${location}`;
+    const json = JSON.stringify(withSortedKeys(options));
+    if (json !== "{}") refactorLine += ` ${json}`;
+    return `${refactorLine}\nRefactor-Tool: riktig-ts ${currentToolEnvironment().version}`;
+}
+
+function lineAndColumn({ line, column }: Position): string {
+    return `${line}:${column}`;
+}
+
+function withSortedKeys(value: unknown): unknown {
+    if (Array.isArray(value)) return value.map(withSortedKeys);
+    if (typeof value !== "object" || value === null) return value;
+    const sorted = Object.entries(value).sort(([a], [b]) => (a < b ? -1 : 1));
+    return Object.fromEntries(sorted.map(([key, item]) => [key, withSortedKeys(item)]));
 }
 
 /** A commit message in Arlo's Commit Notation; a refactoring by a trusted tool is `. r`. */

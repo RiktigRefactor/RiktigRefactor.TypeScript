@@ -1,8 +1,8 @@
 import ts from "typescript";
-import { commitMessage, qualifiedName } from "./commitMessage.js";
+import { commitMessage, commitTrailer, qualifiedName } from "./commitMessage.js";
 import type { TextEdit } from "./edits.js";
 import { lineIndentation, newlineOf, statementEvaluatingExactlyOnceInOrder } from "./expressionSupport.js";
-import { offsetOfCursor, refusingWith, trailerFor } from "./cursorSupport.js";
+import { offsetOfCursor, refusingWith } from "./cursorSupport.js";
 import { analyze, Refusal, successResult, verifyEdits } from "./methodSupport.js";
 import type { Position, Result } from "./protocol.js";
 import { findDirectEval, isRuntimeFunction } from "./semantics.js";
@@ -235,7 +235,7 @@ export function inlineFunction(workspace: Workspace, request: InlineFunctionRequ
             commitMessage(
                 `Inline Function \`${qualifiedName(func)}\``,
                 "Inline Function",
-                trailerFor(workspace, "inline-function", fileName, request.position),
+                commitTrailer(workspace, "inline-function", request),
             ),
         );
     });

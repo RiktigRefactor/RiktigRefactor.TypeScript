@@ -1,14 +1,8 @@
 import ts from "typescript";
-import { commitMessage, qualifiedName } from "./commitMessage.js";
+import { commitMessage, commitTrailer, qualifiedName } from "./commitMessage.js";
 import type { TextEdit } from "./edits.js";
 import { lineIndentation, newlineOf } from "./expressionSupport.js";
-import {
-    isImportOrExportName,
-    isReadOfParameterCount,
-    offsetOfCursor,
-    refusingWith,
-    trailerFor,
-} from "./cursorSupport.js";
+import { isImportOrExportName, isReadOfParameterCount, offsetOfCursor, refusingWith } from "./cursorSupport.js";
 import { analyze, findReferences, Refusal, successResult, verifyEdits } from "./methodSupport.js";
 import type { Position, Result } from "./protocol.js";
 import { identifierAt, forEachDescendant } from "./syntax.js";
@@ -153,7 +147,7 @@ export function replaceParameterWithValue(workspace: Workspace, request: Replace
             commitMessage(
                 `Replace Parameter \`${parameter.name.text}\` of \`${qualifiedName(func)}\` with Value`,
                 "Replace Parameter with Value",
-                trailerFor(workspace, "replace-parameter-with-value", fileName, request.position),
+                commitTrailer(workspace, "replace-parameter-with-value", request),
             ),
             visibleOutsideWarnings(workspace, analysis.program, [func], "one parameter fewer"),
         );

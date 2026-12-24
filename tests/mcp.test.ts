@@ -133,6 +133,17 @@ describe("riktig-ts mcp", () => {
         assert.equal(project.read(), source);
     });
 
+    test("a result always has the commit message", async () => {
+        const project = createProject();
+        const result = await call("rename", renameArguments(project.workspace));
+        const commit = result.structuredContent!.commit as { subject: string; trailer: string };
+        assert.equal(commit.subject, ". r Rename `total` -> `sum`");
+        assert.match(
+            commit.trailer,
+            /^Refactor: rename typescript a\.ts:1:7 \{"newName":"sum"\}\nRefactor-Tool: riktig-ts \S+$/,
+        );
+    });
+
     test("apply writes the files, and the next call sees them", async () => {
         const project = createProject();
         const result = await call("rename", renameArguments(project.workspace, { apply: true }));

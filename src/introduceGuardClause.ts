@@ -1,8 +1,8 @@
 import ts from "typescript";
-import { commitMessage, enclosingPhrase } from "./commitMessage.js";
+import { commitMessage, commitTrailer, enclosingPhrase } from "./commitMessage.js";
 import type { TextEdit } from "./edits.js";
 import { lineIndentation } from "./expressionSupport.js";
-import { enclosingNode, offsetOfCursor, refusingWith, removeIndentationEdits, trailerFor } from "./cursorSupport.js";
+import { enclosingNode, offsetOfCursor, refusingWith, removeIndentationEdits } from "./cursorSupport.js";
 import { analyze, Refusal, successResult, verifyEdits } from "./methodSupport.js";
 import type { Position, Result } from "./protocol.js";
 import { isRuntimeFunction } from "./semantics.js";
@@ -125,7 +125,7 @@ export function introduceGuardClause(workspace: Workspace, request: IntroduceGua
             commitMessage(
                 `Introduce Guard Clause${enclosingPhrase("in", ifStatement)}`,
                 "Introduce Guard Clause",
-                trailerFor(workspace, "introduce-guard-clause", fileName, request.position),
+                commitTrailer(workspace, "introduce-guard-clause", request),
             ),
         );
     });

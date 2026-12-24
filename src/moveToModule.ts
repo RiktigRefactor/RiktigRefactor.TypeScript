@@ -1,7 +1,7 @@
 import ts from "typescript";
-import { commitMessage, qualifiedName } from "./commitMessage.js";
+import { commitMessage, commitTrailer, qualifiedName } from "./commitMessage.js";
 import type { TextEdit } from "./edits.js";
-import { offsetOfCursor, refusingWith, trailerFor } from "./cursorSupport.js";
+import { offsetOfCursor, refusingWith } from "./cursorSupport.js";
 import { newlineOf } from "./expressionSupport.js";
 import {
     analyze,
@@ -229,7 +229,7 @@ export function moveToModule(workspace: Workspace, request: MoveToModuleRequest)
             commitMessage(
                 `Move \`${qualifiedName(func)}\` to Module \`${request.target}\``,
                 "Move to Module",
-                trailerFor(workspace, "move-to-module", fileName, request.position),
+                commitTrailer(workspace, "move-to-module", request),
             ),
             visibleOutsideWarnings(workspace, analysis.program, [func], "it in another module").concat(callerWarnings),
         );

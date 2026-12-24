@@ -1,5 +1,5 @@
 import ts from "typescript";
-import { commitMessage } from "./commitMessage.js";
+import { commitMessage, commitTrailer } from "./commitMessage.js";
 import { offsetOf, type TextEdit } from "./edits.js";
 import {
     analyze,
@@ -135,7 +135,7 @@ export function removeUnusedImport(workspace: Workspace, request: RemoveUnusedIm
             commitMessage(
                 `Remove Unused Import \`${identifier.text}\``,
                 "Remove Unused Import",
-                `Refactor: remove-unused-import typescript ${workspace.relativePath(fileName)}:${request.position.line}:${request.position.column}`,
+                commitTrailer(workspace, "remove-unused-import", request),
             ),
         );
     } catch (error) {

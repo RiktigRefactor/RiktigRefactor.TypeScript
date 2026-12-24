@@ -1,4 +1,5 @@
 import * as path from "node:path";
+import { commitTrailer } from "./commitMessage.js";
 import { refuseAsExperimental } from "./experimental.js";
 import type { RefusedResult, Result } from "./protocol.js";
 import { refactoringNamed, type OptionSpecification, type Refactoring } from "./refactorings.js";
@@ -42,6 +43,7 @@ export function runRequest(request: Request, howToOptIn = "Set `experimental: tr
     const place = resolveLocation(workspace, request.location, refactoring.location);
     if ("status" in place) return { result: place, workspace };
     const values = { ...options };
+    let resolvedAnOption = false;
     for (const { name, type } of refactoring.options) {
         // A further location may also be given by the older form, a name.
         if (type !== "location" || typeof values[name] !== "object") continue;
@@ -49,8 +51,15 @@ export function runRequest(request: Request, howToOptIn = "Set `experimental: tr
         const resolved = resolveLocation(workspace, { ...further, file: further.file ?? place.file }, "cursor");
         if ("status" in resolved) return { result: resolved, workspace };
         values[name] = resolved;
+        resolvedAnOption = true;
     }
-    return { result: refactoring.run(workspace, place, values), workspace };
+    const result = refactoring.run(workspace, place, values);
+    if (resolvedAnOption && result.status === "success") {
+        // The trailer has the options as the request gave them.
+        const asRequested = { ...options, file: place.file, position: place.start };
+        result.commit.trailer = commitTrailer(workspace, request.refactoring, asRequested);
+    }
+    return { result, workspace };
 }
 
 function checkOptions(refactoring: Refactoring, options: Record<string, unknown>) {
