@@ -12,7 +12,7 @@ import {
     symbolKey,
     symbolsBoundBy,
 } from "./verification.js";
-import type { Workspace } from "./workspace.js";
+import { RequestError, type Workspace } from "./workspace.js";
 
 /** Thrown while analyzing a refactoring when it must refuse. */
 export class Refusal {
@@ -49,7 +49,7 @@ export function analyze(workspace: Workspace): Analysis {
 export function symbolAtCursor(analysis: Analysis, workspace: Workspace, fileName: string, offset: number) {
     const sourceFile = analysis.program.getSourceFile(fileName);
     if (!sourceFile || !workspace.files.has(fileName))
-        throw new Error(`The file ${fileName} is not part of the workspace.`);
+        throw new RequestError(`The file ${fileName} is not part of the workspace.`);
     const identifier = identifierAt(sourceFile, offset);
     if (!identifier) throw new Refusal("no-symbol", "There is no identifier at the cursor.");
     let symbol = analysis.checker.getSymbolAtLocation(identifier);

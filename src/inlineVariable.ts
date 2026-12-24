@@ -18,7 +18,7 @@ import { forEachDescendant } from "./syntax.js";
 import { visibleOutsideWarnings } from "./visibility.js";
 import { findDirectEval } from "./semantics.js";
 import { isUsingDeclaration } from "./movedStatements.js";
-import type { Workspace } from "./workspace.js";
+import { RequestError, type Workspace } from "./workspace.js";
 
 export interface InlineVariableRequest {
     file: string;
@@ -28,9 +28,9 @@ export interface InlineVariableRequest {
 export function inlineVariable(workspace: Workspace, request: InlineVariableRequest): Result {
     const fileName = workspace.absolutePath(request.file);
     const text = workspace.files.get(fileName);
-    if (text === undefined) throw new Error(`The file ${request.file} is not part of the workspace.`);
+    if (text === undefined) throw new RequestError(`The file ${request.file} is not part of the workspace.`);
     const offset = offsetOf(text, request.position);
-    if (offset === undefined) throw new Error(`The position is outside ${request.file}.`);
+    if (offset === undefined) throw new RequestError(`The position is outside ${request.file}.`);
     const analysis = analyze(workspace);
     try {
         const { symbol, identifier } = symbolAtCursor(analysis, workspace, fileName, offset);

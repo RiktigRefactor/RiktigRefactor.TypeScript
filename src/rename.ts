@@ -16,7 +16,7 @@ import { findUseAsTypeWithOptionalMember } from "./structuralReaders.js";
 import { forEachDescendant, identifierAt, isReservedWord, isValidIdentifierText } from "./syntax.js";
 import { collectBoundOccurrences, describeDiagnostic, findBindingChanges, findNewDiagnostics } from "./verification.js";
 import { visibleOutsideWarnings } from "./visibility.js";
-import type { Workspace } from "./workspace.js";
+import { RequestError, type Workspace } from "./workspace.js";
 
 export interface RenameRequest {
     /** Relative to the workspace root, or absolute. */
@@ -33,10 +33,12 @@ const memberFlags =
 export function rename(workspace: Workspace, request: RenameRequest): Result {
     const fileName = workspace.absolutePath(request.file);
     const text = workspace.files.get(fileName);
-    if (text === undefined) throw new Error(`The file ${request.file} is not part of the workspace.`);
+    if (text === undefined) throw new RequestError(`The file ${request.file} is not part of the workspace.`);
     const offset = offsetOf(text, request.position);
     if (offset === undefined)
-        throw new Error(`The position ${request.position.line}:${request.position.column} is outside ${request.file}.`);
+        throw new RequestError(
+            `The position ${request.position.line}:${request.position.column} is outside ${request.file}.`,
+        );
 
     const service = workspace.createLanguageService();
     const program = service.getProgram()!;

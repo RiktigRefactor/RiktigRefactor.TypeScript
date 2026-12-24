@@ -34,7 +34,7 @@ import {
 } from "./semantics.js";
 import { visibleOutsideWarnings } from "./visibility.js";
 import { checkFileRelativeCode } from "./callerInformation.js";
-import type { Workspace } from "./workspace.js";
+import { RequestError, type Workspace } from "./workspace.js";
 
 export interface MoveStaticMemberRequest {
     file: string;
@@ -53,9 +53,9 @@ export function moveStaticMember(
 ): Result {
     const fileName = workspace.absolutePath(request.file);
     const text = workspace.files.get(fileName);
-    if (text === undefined) throw new Error(`The file ${request.file} is not part of the workspace.`);
+    if (text === undefined) throw new RequestError(`The file ${request.file} is not part of the workspace.`);
     const offset = offsetOf(text, request.position);
-    if (offset === undefined) throw new Error(`The position is outside ${request.file}.`);
+    if (offset === undefined) throw new RequestError(`The position is outside ${request.file}.`);
     const analysis = analyze(workspace);
     const naive = options.naive === true;
     try {

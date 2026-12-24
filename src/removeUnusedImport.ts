@@ -13,7 +13,7 @@ import {
 import type { Position, Result } from "./protocol.js";
 import { identifierAt } from "./syntax.js";
 import { findDirectEval } from "./semantics.js";
-import type { Workspace } from "./workspace.js";
+import { RequestError, type Workspace } from "./workspace.js";
 
 export interface RemoveUnusedImportRequest {
     file: string;
@@ -23,9 +23,9 @@ export interface RemoveUnusedImportRequest {
 export function removeUnusedImport(workspace: Workspace, request: RemoveUnusedImportRequest): Result {
     const fileName = workspace.absolutePath(request.file);
     const text = workspace.files.get(fileName);
-    if (text === undefined) throw new Error(`The file ${request.file} is not part of the workspace.`);
+    if (text === undefined) throw new RequestError(`The file ${request.file} is not part of the workspace.`);
     const offset = offsetOf(text, request.position);
-    if (offset === undefined) throw new Error(`The position is outside ${request.file}.`);
+    if (offset === undefined) throw new RequestError(`The position is outside ${request.file}.`);
     const analysis = analyze(workspace);
     try {
         const sourceFile = analysis.program.getSourceFile(fileName)!;

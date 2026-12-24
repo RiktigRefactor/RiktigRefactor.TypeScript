@@ -17,7 +17,7 @@ import {
 import { forEachDescendant } from "./syntax.js";
 import { findTailReturn, type TailReturn } from "./tailReturn.js";
 import { symbolKey, symbolsBoundBy } from "./verification.js";
-import type { Workspace } from "./workspace.js";
+import { RequestError, type Workspace } from "./workspace.js";
 
 /** Thrown while analyzing the selection when the refactoring must refuse. */
 export class Refusal {
@@ -60,11 +60,11 @@ export interface SelectionRequest {
 export function selectedRange(workspace: Workspace, request: SelectionRequest) {
     const fileName = workspace.absolutePath(request.file);
     const text = workspace.files.get(fileName);
-    if (text === undefined) throw new Error(`The file ${request.file} is not part of the workspace.`);
+    if (text === undefined) throw new RequestError(`The file ${request.file} is not part of the workspace.`);
     const rawStart = offsetOf(text, request.start);
     const rawEnd = offsetOf(text, request.end);
     if (rawStart === undefined || rawEnd === undefined || rawEnd < rawStart) {
-        throw new Error(`The range is outside ${request.file}.`);
+        throw new RequestError(`The range is outside ${request.file}.`);
     }
     return { fileName, text, ...trimWhitespace(text, rawStart, rawEnd) };
 }

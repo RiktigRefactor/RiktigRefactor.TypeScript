@@ -26,7 +26,7 @@ import {
 } from "./semantics.js";
 import { forEachDescendant, isReservedWord, isValidIdentifierText } from "./syntax.js";
 import { visibleOutsideWarnings } from "./visibility.js";
-import type { Workspace } from "./workspace.js";
+import { RequestError, type Workspace } from "./workspace.js";
 
 export interface MakeMethodStaticRequest {
     file: string;
@@ -49,9 +49,9 @@ export function makeMethodStatic(
 ): Result {
     const fileName = workspace.absolutePath(request.file);
     const text = workspace.files.get(fileName);
-    if (text === undefined) throw new Error(`The file ${request.file} is not part of the workspace.`);
+    if (text === undefined) throw new RequestError(`The file ${request.file} is not part of the workspace.`);
     const offset = offsetOf(text, request.position);
-    if (offset === undefined) throw new Error(`The position is outside ${request.file}.`);
+    if (offset === undefined) throw new RequestError(`The position is outside ${request.file}.`);
     const analysis = analyze(workspace);
     const naive = options.naive === true;
     try {

@@ -334,3 +334,18 @@ for (const [argv, what] of [
         assert.doesNotMatch(err, /This is a bug/);
     });
 }
+
+for (const [what, location] of [
+    ["a file outside the workspace", ["--file", "../elsewhere.ts", "--at", "1:1"]],
+    ["a position outside the file", ["--file", "src/order.ts", "--at", "99:1"]],
+] as const) {
+    test(`${what} is an error in the request, not a bug`, () => {
+        const directory = createProject();
+        const tsconfig = path.join(directory, "tsconfig.json");
+        for (const command of [["rename", "--new-name", "x"], ["inline-variable"], ["make-method-static"]]) {
+            const result = run([...command, ...location, "--experimental", "--workspace", tsconfig]);
+            assert.equal(result.exitCode, 2, result.err);
+            assert.doesNotMatch(result.err, /This is a bug/);
+        }
+    });
+}

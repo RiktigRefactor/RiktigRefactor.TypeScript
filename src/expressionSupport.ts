@@ -40,7 +40,7 @@ export function expressionSpanning(
     end: number,
 ): ts.Expression | undefined {
     const sourceFile = analysis.program.getSourceFile(fileName);
-    if (!sourceFile) throw new Error(`The file ${fileName} is not part of the workspace.`);
+    if (!sourceFile) throw new RequestError(`The file ${fileName} is not part of the workspace.`);
     while (start < end && /\s/.test(text[start])) start++;
     while (end > start && /\s/.test(text[end - 1])) end--;
     let found: ts.Expression | undefined;
