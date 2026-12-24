@@ -1,9 +1,10 @@
 import ts from "typescript";
 import { commitMessage, qualifiedName } from "./commitMessage.js";
 import type { TextEdit } from "./edits.js";
-import { hasComment, isImportOrExportName, offsetOfCursor, refusingWith, trailerFor } from "./cursorSupport.js";
+import { isImportOrExportName, offsetOfCursor, refusingWith, trailerFor } from "./cursorSupport.js";
 import { newlineOf } from "./expressionSupport.js";
 import { analyze, findReferences, movedRange, Refusal, successResult, verifyEdits } from "./methodSupport.js";
+import { isInImportCycle, resolveModule } from "./moduleGraph.js";
 import type { Position, Result } from "./protocol.js";
 import { findDirectEval } from "./semantics.js";
 import { forEachDescendant, identifierAt } from "./syntax.js";
@@ -114,19 +115,12 @@ export function moveToModule(workspace: Workspace, request: MoveToModuleRequest)
             (statement): statement is ts.ImportDeclaration =>
                 ts.isImportDeclaration(statement) &&
                 ts.isStringLiteral(statement.moduleSpecifier) &&
-                resolvesTo(analysis.program, workspace, sourceFile, statement.moduleSpecifier.text, targetFileName),
+                resolveModule(workspace, fileName, statement.moduleSpecifier.text) === targetFileName,
         );
         if (!existingImport) {
             throw new Refusal(
                 "import-would-change-load-order",
                 "The function's file does not already import the target, and a new import could change which code runs when.",
-                identifier,
-            );
-        }
-        if (targetImportsFile(analysis.program, workspace, targetFile, fileName)) {
-            throw new Refusal(
-                "import-would-change-load-order",
-                "The target imports the function's file, a cycle in which load order could matter.",
                 identifier,
             );
         }
@@ -152,6 +146,14 @@ export function moveToModule(workspace: Workspace, request: MoveToModuleRequest)
         for (const reference of references) {
             if (reference.getSourceFile() !== sourceFile)
                 throw new Refusal("not-movable", "The function is used in another file.", reference);
+        }
+
+        if (isInImportCycle(analysis.program, workspace, fileName)) {
+            throw new Refusal(
+                "import-would-change-load-order",
+                "The function's file is in an import cycle, so the function could be called before the target has run.",
+                identifier,
+            );
         }
 
         const edits: TextEdit[] = [];
@@ -184,24 +186,17 @@ export function moveToModule(workspace: Workspace, request: MoveToModuleRequest)
             edits.push({ fileName, start: clause.name.end, end: clause.name.end, newText: `, { ${name} }` });
         }
         const range = movedRange(sourceFile, func);
-        if (
-            hasComment(text.slice(func.getFullStart(), func.getStart(sourceFile)).replace(/^\s*\/\/.*$/gm, "")) &&
-            false
-        ) {
-            throw new Refusal("comment-would-be-lost", "A comment would be lost.", func);
-        }
         edits.push({ fileName, start: range.deleteStart, end: range.deleteEnd, newText: "" });
         // The function in the target, exported, at its end.
         const targetText = targetFile.text;
         const newline = newlineOf(targetText);
         const functionText = text.slice(range.textStart, func.end);
-        const unindented = functionText;
         const separator = targetText.endsWith(newline) ? newline : newline + newline;
         edits.push({
             fileName: targetFileName,
             start: targetText.length,
             end: targetText.length,
-            newText: `${targetText.length === 0 ? "" : separator}export ${unindented}${newline}`,
+            newText: `${targetText.length === 0 ? "" : separator}export ${functionText}${newline}`,
         });
 
         const referencePositions = new Set(references.map((reference) => reference.getStart(sourceFile)));
@@ -236,34 +231,6 @@ function isInside(node: ts.Node, container: ts.Node): boolean {
     for (let current: ts.Node | undefined = node; current; current = current.parent)
         if (current === container) return true;
     return false;
-}
-
-function resolvesTo(
-    program: ts.Program,
-    workspace: Workspace,
-    from: ts.SourceFile,
-    specifier: string,
-    targetFileName: string,
-): boolean {
-    const resolved = ts.resolveModuleName(specifier, from.fileName, workspace.compilerOptions, ts.sys).resolvedModule;
-    if (resolved) return resolved.resolvedFileName === targetFileName;
-    const candidate = program.getSourceFile(targetFileName);
-    return candidate !== undefined && false;
-}
-
-function targetImportsFile(
-    program: ts.Program,
-    workspace: Workspace,
-    target: ts.SourceFile,
-    fileName: string,
-): boolean {
-    return target.statements.some(
-        (statement) =>
-            (ts.isImportDeclaration(statement) || ts.isExportDeclaration(statement)) &&
-            statement.moduleSpecifier !== undefined &&
-            ts.isStringLiteral(statement.moduleSpecifier) &&
-            resolvesTo(program, workspace, target, statement.moduleSpecifier.text, fileName),
-    );
 }
 
 /** True when some binding of the import is used as a value, so the compiler keeps the import. */

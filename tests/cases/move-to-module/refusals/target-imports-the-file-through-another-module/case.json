@@ -1,0 +1,10 @@
+{
+  "options": {
+    "target": "target.ts"
+  },
+  "refuse": "import-would-change-load-order",
+  "spec": [
+    "ECMAScript §16.2.1.6 Source Text Module Records"
+  ],
+  "notes": "`caller.ts` calls `price` while it loads, before the target has run."
+}
