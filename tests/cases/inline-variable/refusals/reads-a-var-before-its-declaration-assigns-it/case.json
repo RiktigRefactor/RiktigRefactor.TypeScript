@@ -1,0 +1,7 @@
+{
+  "refuse": "evaluation-order",
+  "spec": [
+    "ECMAScript §14.3.2 Variable Statement"
+  ],
+  "notes": "The `var` keeps its value from the previous iteration until its declaration assigns it again."
+}

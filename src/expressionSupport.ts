@@ -111,6 +111,7 @@ function computeNeverWritten(analysis: Analysis, workspace: Workspace, symbol: t
     ) {
         return false;
     }
+    if (declarations.some(isVarThatItsDeclarationAssigns)) return false;
     if (findArgumentsThatCanChange(analysis.checker, symbol)) return false;
     for (const fileName of workspace.files.keys()) {
         const sourceFile = analysis.program.getSourceFile(fileName);
@@ -130,6 +131,15 @@ function computeNeverWritten(analysis: Analysis, workspace: Workspace, symbol: t
         if (written) return false;
     }
     return true;
+}
+
+/** A `var` exists before its declaration runs, and in a loop it keeps its value until the declaration assigns it again. */
+function isVarThatItsDeclarationAssigns(declaration: ts.Declaration): boolean {
+    const variable = ts.findAncestor(declaration, ts.isVariableDeclaration);
+    if (!variable || (ts.getCombinedNodeFlags(variable) & ts.NodeFlags.BlockScoped) !== 0) return false;
+    if (ts.findAncestor(declaration, ts.isFunctionLike) !== ts.findAncestor(variable, ts.isFunctionLike)) return false;
+    const holder = variable.parent.parent;
+    return variable.initializer !== undefined || ts.isForInStatement(holder) || ts.isForOfStatement(holder);
 }
 
 /** A let, const, or class read throws before it is initialized, so the read must come after it in the same function. */

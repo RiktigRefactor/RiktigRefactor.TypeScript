@@ -1,0 +1,7 @@
+{
+  "refuse": "not-evaluated-once",
+  "spec": [
+    "ECMAScript §14.3.2 Variable Statement"
+  ],
+  "notes": "The head of the loop assigns the `var` once per iteration."
+}
