@@ -25,7 +25,6 @@ It refuses when:
 - a use can't be replaced by a value: a shorthand property, an export specifier, or `typeof x` in a type;
 - a use is the callee of a call, also in parentheses or a type assertion, where an inlined member would supply a `this` that the variable did not (`selection-is-reference`);
 - the variable is never used;
-- the declaration has a comment that deleting it would lose;
 - a name in the initializer would mean something else at a use (for example, shadowed by a local);
 - the initializer is not stable and has several uses, or its one use is not in the next statement (`initializer-not-stable`);
 - the use might run zero or several times, such as in a conditional branch, after `&&`, `||` or `??`, in a loop condition, an optional chain, or a nested function (`not-evaluated-once`);

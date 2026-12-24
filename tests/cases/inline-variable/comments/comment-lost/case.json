@@ -1,0 +1,10 @@
+{
+  "options": {},
+  "spec": [
+    "ECMAScript §12.4 Comments"
+  ],
+  "notes": "Deleting the declaration deletes its comment.",
+  "warnings": [
+    "comment-lost"
+  ]
+}

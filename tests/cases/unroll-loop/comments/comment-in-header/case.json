@@ -1,0 +1,10 @@
+{
+  "options": {},
+  "spec": [
+    "ECMAScript §14.7.4 The for Statement"
+  ],
+  "notes": "The header is deleted along with its comment.",
+  "warnings": [
+    "comment-lost"
+  ]
+}

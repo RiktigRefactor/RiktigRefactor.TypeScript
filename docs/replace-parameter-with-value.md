@@ -33,7 +33,6 @@ It refuses when:
 - a call passes a different literal, a spread, no argument, or anything that is not an immutable literal such as a variable, call or object literal (`argument-not-same-literal`);
 - the function is used other than by a plain call, such as passed as a callback or stored in a variable (`method-used-as-value`);
 - the body uses `arguments` (`arguments-in-body`);
-- a comment inside the parameter, or between the parameter and its neighbor in the declaration or at a call, would be deleted (`comment-would-be-lost`);
 - the result would not type-check, for example because the body already declares `var` with the parameter's name (`would-introduce-errors`).
 
 After the change it type-checks the result and re-binds every identifier.

@@ -409,6 +409,10 @@ export function movedRange(sourceFile: ts.SourceFile, member: ts.Node) {
         member.end,
         !text.includes("\n", member.end) ? text.length : text.indexOf("\n", member.end),
     );
+    if (indentation.trim() === "" && restOfLine.trim().startsWith("//")) {
+        // The comment stays on the line, without the space that separated it from the code.
+        deleteEnd += restOfLine.indexOf("//");
+    }
     if (indentation.trim() === "" && restOfLine.trim() === "") {
         deleteStart = start;
         const newline = text.indexOf("\n", member.end);

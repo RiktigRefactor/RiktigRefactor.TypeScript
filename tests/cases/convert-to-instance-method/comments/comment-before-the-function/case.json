@@ -1,0 +1,12 @@
+{
+  "options": {
+    "receiver": "order"
+  },
+  "spec": [
+    "ECMAScript §15.7 Class Definitions"
+  ],
+  "notes": "A comment above the function is deleted with it.",
+  "warnings": [
+    "comment-lost"
+  ]
+}

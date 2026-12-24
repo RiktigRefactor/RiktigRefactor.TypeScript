@@ -144,7 +144,6 @@ export function inlineVariable(workspace: Workspace, request: InlineVariableRequ
             );
             checkRunsRightAfterTheDeclaration(first, "Reading the initializer might throw");
         }
-        checkComments(text, statement, sourceFile);
 
         const initializerText = text.slice(initializer.getStart(sourceFile), initializer.end);
         const edits: TextEdit[] = references.map((reference) => ({
@@ -232,15 +231,6 @@ function checkNamesMeanTheSameAtUses(
                 );
             }
         }
-    }
-}
-
-function checkComments(text: string, statement: ts.Statement, sourceFile: ts.SourceFile) {
-    const leading = text.slice(statement.getFullStart(), statement.getStart(sourceFile));
-    const lineEnd = text.indexOf("\n", statement.end);
-    const trailing = text.slice(statement.end, lineEnd === -1 ? text.length : lineEnd);
-    if (/\/\/|\/\*/.test(leading) || /\/\/|\/\*/.test(trailing)) {
-        throw new Refusal("comment-would-be-lost", "The declaration has a comment that would be deleted.", statement);
     }
 }
 

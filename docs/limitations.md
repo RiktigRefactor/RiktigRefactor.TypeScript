@@ -2,6 +2,9 @@
 
 Each refusal has a code, listed in [refusal-codes.md](../refusal-codes.md).
 
+A refactoring that drops a comment succeeds with the warning `comment-lost`, at the comment.
+Only a comment that the compiler or a bundler acts on, such as `// @ts-ignore`, `/// <reference …>`, or `/* @__PURE__ */`, is refused (`comment-would-be-lost`).
+
 See [limitations](https://github.com/RiktigRefactor/riktigrefactor.spec/blob/main/limitations.md) for what is out of scope, such as reflection, serialization by name, and updating comments and strings.
 Rename warns when a string literal equals the old name.
 

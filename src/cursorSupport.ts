@@ -50,10 +50,6 @@ export function isReadOfParameterCount(reference: ts.Node): boolean {
     );
 }
 
-export function hasComment(text: string): boolean {
-    return /\/\/|\/\*/.test(text);
-}
-
 /** The innermost node that starts at or before the offset and ends at or after it and satisfies the test. */
 export function enclosingNode<T extends ts.Node>(
     sourceFile: ts.SourceFile,

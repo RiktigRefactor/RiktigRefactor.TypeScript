@@ -2,7 +2,7 @@ import ts from "typescript";
 import { commitMessage, qualifiedName } from "./commitMessage.js";
 import type { TextEdit } from "./edits.js";
 import { lineIndentation, newlineOf } from "./expressionSupport.js";
-import { hasComment, offsetOfCursor, refusingWith, trailerFor } from "./cursorSupport.js";
+import { offsetOfCursor, refusingWith, trailerFor } from "./cursorSupport.js";
 import {
     analyze,
     findReferences,
@@ -137,13 +137,6 @@ export function convertToInstanceMethod(workspace: Workspace, request: ConvertTo
         };
         bodyVisit(func.body, false);
         if (bodyProblem) throw bodyProblem;
-        if (hasComment(text.slice(receiver.getFullStart(), receiver.end))) {
-            throw new Refusal(
-                "comment-would-be-lost",
-                "The receiver parameter has a comment that would be deleted.",
-                receiver,
-            );
-        }
 
         const references = findReferences(analysis, workspace, func);
         const edits: TextEdit[] = [];
@@ -182,9 +175,6 @@ export function convertToInstanceMethod(workspace: Workspace, request: ConvertTo
                 (ts.isNewExpression(receiverArgument) && receiverArgument.arguments !== undefined)
             );
             const receiverStart = receiverArgument.getStart(sourceFile);
-            if (hasComment(text.slice(call.getStart(sourceFile), receiverStart))) {
-                throw new Refusal("comment-would-be-lost", "A comment before the receiver would be deleted.", call);
-            }
             edits.push({
                 fileName,
                 start: call.getStart(sourceFile),
@@ -193,9 +183,6 @@ export function convertToInstanceMethod(workspace: Workspace, request: ConvertTo
             });
             const afterReceiver =
                 call.arguments.length > 1 ? call.arguments[1].getStart(sourceFile) : call.arguments.end;
-            if (hasComment(text.slice(receiverArgument.end, afterReceiver))) {
-                throw new Refusal("comment-would-be-lost", "A comment after the receiver would be deleted.", call);
-            }
             edits.push({
                 fileName,
                 start: receiverArgument.end,
@@ -234,15 +221,6 @@ export function convertToInstanceMethod(workspace: Workspace, request: ConvertTo
             ? "async "
             : "";
         const returnType = func.type ? `: ${func.type.getText(sourceFile)}` : "";
-        for (const parameter of func.parameters.slice(1)) {
-            if (hasComment(text.slice(parameter.getFullStart(), parameter.end))) {
-                throw new Refusal(
-                    "comment-would-be-lost",
-                    "A parameter has a comment that would be rewritten.",
-                    parameter,
-                );
-            }
-        }
         const methodText = `${asyncPrefix}${methodName}(${remainingParameters})${returnType} ${bodyText}`;
         const members = classDeclaration.members;
         if (members.length > 0) {
@@ -263,9 +241,6 @@ export function convertToInstanceMethod(workspace: Workspace, request: ConvertTo
             });
         }
         const range = movedRange(sourceFile, func);
-        if (hasComment(text.slice(func.getFullStart(), func.getStart(sourceFile)))) {
-            throw new Refusal("comment-would-be-lost", "A comment before the function would be deleted.", func);
-        }
         edits.push({ fileName, start: range.deleteStart, end: range.deleteEnd, newText: "" });
 
         const callPositions = new Set(references.map((reference) => reference.getStart(sourceFile)));

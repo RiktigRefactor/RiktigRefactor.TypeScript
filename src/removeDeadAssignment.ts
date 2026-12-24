@@ -2,7 +2,7 @@ import ts from "typescript";
 import { commitMessage, enclosingPhrase } from "./commitMessage.js";
 import type { TextEdit } from "./edits.js";
 import { isStable } from "./expressionSupport.js";
-import { hasComment, offsetOfCursor, refusingWith, trailerFor } from "./cursorSupport.js";
+import { offsetOfCursor, refusingWith, trailerFor } from "./cursorSupport.js";
 import { analyze, findReferences, movedRange, Refusal, successResult, verifyEdits } from "./methodSupport.js";
 import type { Position, Result } from "./protocol.js";
 import { enclosingRuntimeFunction, findDirectEval } from "./semantics.js";
@@ -15,7 +15,7 @@ export interface RemoveDeadAssignmentRequest {
 }
 
 export function removeDeadAssignment(workspace: Workspace, request: RemoveDeadAssignmentRequest): Result {
-    const { fileName, text, offset } = offsetOfCursor(workspace, request.file, request.position);
+    const { fileName, offset } = offsetOfCursor(workspace, request.file, request.position);
     const analysis = analyze(workspace);
     return refusingWith(workspace, () => {
         const sourceFile = analysis.program.getSourceFile(fileName)!;
@@ -107,19 +107,6 @@ export function removeDeadAssignment(workspace: Workspace, request: RemoveDeadAs
         }
         if (findDirectEval(analysis.program, workspace, new Set([fileName]))) {
             throw new Refusal("direct-eval", "The file calls eval directly, which can read variables by name.");
-        }
-        const leading = text.slice(statement.getFullStart(), statement.getStart(sourceFile));
-        const lineEnd = text.indexOf("\n", statement.end);
-        const trailing = text.slice(statement.end, lineEnd === -1 ? text.length : lineEnd);
-        if (
-            hasComment(leading) ||
-            hasComment(trailing) ||
-            hasComment(text.slice(statement.getStart(sourceFile), statement.end).replace(value.getText(sourceFile), ""))
-        ) {
-            throw new Refusal("comment-would-be-lost", "The statement has a comment that would be deleted.", statement);
-        }
-        if (hasComment(value.getText(sourceFile))) {
-            throw new Refusal("comment-would-be-lost", "The value has a comment that would be deleted.", value);
         }
         const range = movedRange(sourceFile, statement);
         const edits: TextEdit[] = [{ fileName, start: range.deleteStart, end: range.deleteEnd, newText: "" }];

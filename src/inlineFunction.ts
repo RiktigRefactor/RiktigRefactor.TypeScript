@@ -2,7 +2,7 @@ import ts from "typescript";
 import { commitMessage, qualifiedName } from "./commitMessage.js";
 import type { TextEdit } from "./edits.js";
 import { lineIndentation, newlineOf, statementEvaluatingExactlyOnceInOrder } from "./expressionSupport.js";
-import { hasComment, offsetOfCursor, refusingWith, trailerFor } from "./cursorSupport.js";
+import { offsetOfCursor, refusingWith, trailerFor } from "./cursorSupport.js";
 import { analyze, Refusal, successResult, verifyEdits } from "./methodSupport.js";
 import type { Position, Result } from "./protocol.js";
 import { findDirectEval, isRuntimeFunction } from "./semantics.js";
@@ -177,16 +177,6 @@ export function inlineFunction(workspace: Workspace, request: InlineFunctionRequ
             const first = bodyStatements[0];
             const bodyIndentation = lineIndentation(text, first.getStart(sourceFile));
             const bodyText = text.slice(first.getStart(sourceFile), bodyStatements.at(-1)!.end);
-            if (
-                hasComment(bodyText) ||
-                hasComment(text.slice(func.body.getStart(sourceFile) + 1, first.getStart(sourceFile)))
-            ) {
-                throw new Refusal(
-                    "comment-would-be-lost",
-                    "The body has a comment that inlining would misplace.",
-                    func.body,
-                );
-            }
             const shifted = bodyText
                 .split("\n")
                 .map((line, index) =>
@@ -199,9 +189,6 @@ export function inlineFunction(workspace: Workspace, request: InlineFunctionRequ
             lines.push(shifted.join("\n"));
         }
         const returned = returnStatement.expression;
-        if (hasComment(text.slice(returnStatement.getStart(sourceFile), returned.getStart(sourceFile)))) {
-            throw new Refusal("comment-would-be-lost", "A comment in the return would be deleted.", returnStatement);
-        }
         const needsParentheses = !(
             ts.isIdentifier(returned) ||
             ts.isStringLiteral(returned) ||

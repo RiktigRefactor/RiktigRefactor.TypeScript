@@ -56,7 +56,7 @@ A new code is listed in the release notes.
 | `not-a-module` | Extract Constant, Extract Method: the file is a script, so the constant or the new function would become a global. |
 | `not-inlinable` | Inline Variable: the symbol is not a `const` with one declarator, an initializer and no type annotation, or a use can't be replaced by the value, or the variable has no use. |
 | `initializer-not-stable` | Inline Variable: the initializer has effects or might change, and is not used exactly once in the statement right after its declaration. |
-| `comment-would-be-lost` | Inline Variable, Remove Unused Import: deleting the declaration or import would delete a comment. |
+| `comment-would-be-lost` | The change would delete a comment that is a directive to the compiler or a bundler, such as `// @ts-ignore` or `/// <reference>`. Other comments are dropped with the warning `comment-lost`. |
 | `binding-is-used` | Remove Unused Import: the name the import binds is used. |
 | `not-an-import` | Remove Unused Import: the cursor is not on a name that an import declaration binds, or the import has attributes. |
 | `import-has-side-effects` | Remove Unused Import: the import may be kept at run time (JavaScript, compiler options that keep imports as written, or a file that Node.js can run itself), so removing one would stop its module from running. |

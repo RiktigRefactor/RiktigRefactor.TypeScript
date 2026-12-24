@@ -3,7 +3,6 @@ import { commitMessage, qualifiedName } from "./commitMessage.js";
 import type { TextEdit } from "./edits.js";
 import { lineIndentation, newlineOf } from "./expressionSupport.js";
 import {
-    hasComment,
     isImportOrExportName,
     isReadOfParameterCount,
     offsetOfCursor,
@@ -100,9 +99,6 @@ export function replaceParameterWithValue(workspace: Workspace, request: Replace
 
         const literalText = value!.getText(value!.getSourceFile());
         const annotation = parameter.type ? `: ${parameter.type.getText(sourceFile)}` : "";
-        if (hasComment(text.slice(parameter.getStart(sourceFile), parameter.end))) {
-            throw new Refusal("comment-would-be-lost", "The parameter has a comment that would be deleted.", parameter);
-        }
         const body = func.body;
         const newline = newlineOf(text);
         let insertAt = body.getStart(sourceFile) + 1;
@@ -188,13 +184,10 @@ function sameLiteral(a: ts.Expression, b: ts.Expression): boolean {
 
 function removeListItem(sourceFile: ts.SourceFile, items: ts.NodeArray<ts.Node>, index: number): TextEdit {
     const item = items[index];
-    const text = sourceFile.text;
     if (items.length === 1)
         return { fileName: sourceFile.fileName, start: item.getStart(sourceFile), end: item.end, newText: "" };
     if (index < items.length - 1) {
         const next = items[index + 1];
-        if (hasComment(text.slice(item.end, next.getStart(sourceFile))))
-            throw new Refusal("comment-would-be-lost", "A comment between items would be deleted.", item);
         return {
             fileName: sourceFile.fileName,
             start: item.getStart(sourceFile),
@@ -203,7 +196,5 @@ function removeListItem(sourceFile: ts.SourceFile, items: ts.NodeArray<ts.Node>,
         };
     }
     const previous = items[index - 1];
-    if (hasComment(text.slice(previous.end, item.getStart(sourceFile))))
-        throw new Refusal("comment-would-be-lost", "A comment between items would be deleted.", item);
     return { fileName: sourceFile.fileName, start: previous.end, end: item.end, newText: "" };
 }

@@ -14,7 +14,6 @@ It refuses when:
   Not proof: `this` in a method that is also used without calling it on an object, and `new` of a class with a constructor that returns a value, a decorator, or a base class that is not known;
 - the name is one the runtime or a library looks up on objects, such as `toString`, `toJSON` or `then` (`runtime-protocol-name`);
 - the file calls `eval` directly;
-- a comment on the receiver parameter, the function, or inside a call's receiver and first arguments would be deleted.
 
 After the change it type-checks the result and re-binds every identifier.
 

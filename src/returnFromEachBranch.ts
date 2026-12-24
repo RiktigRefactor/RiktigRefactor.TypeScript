@@ -1,7 +1,7 @@
 import ts from "typescript";
 import { commitMessage, enclosingPhrase } from "./commitMessage.js";
 import type { TextEdit } from "./edits.js";
-import { hasComment, offsetOfCursor, refusingWith, trailerFor } from "./cursorSupport.js";
+import { offsetOfCursor, refusingWith, trailerFor } from "./cursorSupport.js";
 import { analyze, findReferences, movedRange, Refusal, successResult, verifyEdits } from "./methodSupport.js";
 import type { Position, Result } from "./protocol.js";
 import { enclosingRuntimeFunction, findArgumentsThatCanSee } from "./semantics.js";
@@ -14,7 +14,7 @@ export interface ReturnFromEachBranchRequest {
 }
 
 export function returnFromEachBranch(workspace: Workspace, request: ReturnFromEachBranchRequest): Result {
-    const { fileName, text, offset } = offsetOfCursor(workspace, request.file, request.position);
+    const { fileName, offset } = offsetOfCursor(workspace, request.file, request.position);
     const analysis = analyze(workspace);
     return refusingWith(workspace, () => {
         const sourceFile = analysis.program.getSourceFile(fileName)!;
@@ -117,9 +117,6 @@ export function returnFromEachBranch(workspace: Workspace, request: ReturnFromEa
                 newText: isYield ? "return (" : "return ",
             });
             if (isYield) edits.push({ fileName, start: assignment.right.end, end: assignment.right.end, newText: ")" });
-            if (hasComment(text.slice(last.getStart(sourceFile), prefixEnd))) {
-                throw new Refusal("comment-would-be-lost", "A comment before the value would be deleted.", last);
-            }
         }
 
         if (
@@ -127,16 +124,6 @@ export function returnFromEachBranch(workspace: Workspace, request: ReturnFromEa
             returnStatement.getText(sourceFile).replace(/\s+/g, "") !== `return${name}`
         ) {
             throw shape("The statement after the if is not exactly return of the variable.", returnStatement);
-        }
-        if (
-            hasComment(text.slice(returnStatement.getFullStart(), returnStatement.getStart(sourceFile))) ||
-            hasComment(returnStatement.getText(sourceFile))
-        ) {
-            throw new Refusal(
-                "comment-would-be-lost",
-                "The return statement has a comment that would be deleted.",
-                returnStatement,
-            );
         }
         const range = movedRange(sourceFile, returnStatement);
         edits.push({ fileName, start: range.deleteStart, end: range.deleteEnd, newText: "" });

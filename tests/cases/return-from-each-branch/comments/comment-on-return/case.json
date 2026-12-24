@@ -1,0 +1,10 @@
+{
+  "options": {},
+  "spec": [
+    "ECMAScript §12.4 Comments"
+  ],
+  "notes": "The return statement to delete has a leading comment.",
+  "warnings": [
+    "comment-lost"
+  ]
+}

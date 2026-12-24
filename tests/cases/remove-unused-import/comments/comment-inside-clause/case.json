@@ -1,0 +1,10 @@
+{
+  "options": {},
+  "spec": [
+    "ECMAScript §12.4 Comments"
+  ],
+  "notes": "Rewriting the clause deletes a comment within it.",
+  "warnings": [
+    "comment-lost"
+  ]
+}

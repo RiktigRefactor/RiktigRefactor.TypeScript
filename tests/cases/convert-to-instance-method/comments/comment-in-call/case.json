@@ -1,0 +1,12 @@
+{
+  "options": {
+    "receiver": "order"
+  },
+  "spec": [
+    "ECMAScript §13.3.6 Function Calls"
+  ],
+  "notes": "A comment between the receiver and the next argument is deleted.",
+  "warnings": [
+    "comment-lost"
+  ]
+}

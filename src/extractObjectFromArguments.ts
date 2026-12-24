@@ -3,7 +3,6 @@ import { commitMessage, qualifiedName } from "./commitMessage.js";
 import { type TextEdit } from "./edits.js";
 import { lineIndentation, newlineOf, isReservedOrInvalidName } from "./expressionSupport.js";
 import {
-    hasComment,
     isImportOrExportName,
     isReadOfParameterCount,
     offsetOfCursor,
@@ -27,7 +26,7 @@ export interface ExtractObjectFromArgumentsRequest {
 }
 
 export function extractObjectFromArguments(workspace: Workspace, request: ExtractObjectFromArgumentsRequest): Result {
-    const { fileName, text, offset } = offsetOfCursor(workspace, request.file, request.position);
+    const { fileName, offset } = offsetOfCursor(workspace, request.file, request.position);
     const analysis = analyze(workspace);
     return refusingWith(workspace, () => {
         const sourceFile = analysis.program.getSourceFile(fileName)!;
@@ -76,19 +75,6 @@ export function extractObjectFromArguments(workspace: Workspace, request: Extrac
         for (const parameter of grouped) {
             if (parameter.dotDotDotToken)
                 throw new Refusal("not-a-parameter", "A rest parameter is not grouped.", parameter);
-            if (
-                hasComment(
-                    text === funcFile.text
-                        ? text.slice(parameter.getFullStart(), parameter.end)
-                        : parameter.getFullText(),
-                )
-            ) {
-                throw new Refusal(
-                    "comment-would-be-lost",
-                    "A parameter has a comment that would be deleted.",
-                    parameter,
-                );
-            }
         }
         let usesArguments = false;
         forEachDescendant(func.body, (node) => {
@@ -180,13 +166,6 @@ export function extractObjectFromArguments(workspace: Workspace, request: Extrac
                     });
                 } else {
                     const previous = pieces[position - 1].argument;
-                    const separator = callFile.text.slice(previous.end, startOfArgument);
-                    if (hasComment(separator))
-                        throw new Refusal(
-                            "comment-would-be-lost",
-                            "A comment between arguments would be deleted.",
-                            call,
-                        );
                     edits.push({
                         fileName: callFile.fileName,
                         start: previous.end,
@@ -199,13 +178,6 @@ export function extractObjectFromArguments(workspace: Workspace, request: Extrac
             edits.push({ fileName: callFile.fileName, start: lastArgument.end, end: lastArgument.end, newText: " }" });
         }
         const parameterRange = { start: func.parameters[first].getStart(funcFile), end: func.parameters[last].end };
-        if (hasComment(funcFile.text.slice(parameterRange.start, parameterRange.end))) {
-            throw new Refusal(
-                "comment-would-be-lost",
-                "A comment among the grouped parameters would be deleted.",
-                func.parameters[first],
-            );
-        }
         edits.push({
             fileName: funcFile.fileName,
             start: parameterRange.start,

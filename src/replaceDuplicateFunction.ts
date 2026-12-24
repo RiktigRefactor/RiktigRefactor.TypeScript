@@ -1,7 +1,7 @@
 import ts from "typescript";
 import { commitMessage, qualifiedName } from "./commitMessage.js";
 import type { TextEdit } from "./edits.js";
-import { offsetOfCursor, refusingWith, trailerFor, hasComment } from "./cursorSupport.js";
+import { offsetOfCursor, refusingWith, trailerFor } from "./cursorSupport.js";
 import {
     analyze,
     type Analysis,
@@ -36,7 +36,7 @@ export interface KeepLocation {
 }
 
 export function replaceDuplicateFunction(workspace: Workspace, request: ReplaceDuplicateFunctionRequest): Result {
-    const { fileName, text, offset } = offsetOfCursor(workspace, request.file, request.position);
+    const { fileName, offset } = offsetOfCursor(workspace, request.file, request.position);
     const analysis = analyze(workspace);
     return refusingWith(workspace, () => {
         const sourceFile = analysis.program.getSourceFile(fileName)!;
@@ -134,18 +134,6 @@ export function replaceDuplicateFunction(workspace: Workspace, request: ReplaceD
             });
         }
         const range = movedRange(sourceFile, duplicate);
-        const leading = text.slice(duplicate.getFullStart(), duplicate.getStart(sourceFile));
-        if (
-            hasComment(leading) ||
-            hasComment(
-                text.slice(
-                    duplicate.end,
-                    !text.includes("\n", duplicate.end) ? text.length : text.indexOf("\n", duplicate.end),
-                ),
-            )
-        ) {
-            throw new Refusal("comment-would-be-lost", "A comment next to the duplicate would be deleted.", duplicate);
-        }
         edits.push({ fileName, start: range.deleteStart, end: range.deleteEnd, newText: "" });
         const referencePositions = new Set(references.map((reference) => reference.getStart(sourceFile)));
         const refusal = verifyEdits(workspace, analysis, edits, {

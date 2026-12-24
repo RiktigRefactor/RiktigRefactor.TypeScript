@@ -2,14 +2,7 @@ import ts from "typescript";
 import { commitMessage, enclosingPhrase } from "./commitMessage.js";
 import type { TextEdit } from "./edits.js";
 import { lineIndentation } from "./expressionSupport.js";
-import {
-    enclosingNode,
-    hasComment,
-    offsetOfCursor,
-    refusingWith,
-    removeIndentationEdits,
-    trailerFor,
-} from "./cursorSupport.js";
+import { enclosingNode, offsetOfCursor, refusingWith, removeIndentationEdits, trailerFor } from "./cursorSupport.js";
 import { analyze, Refusal, successResult, verifyEdits } from "./methodSupport.js";
 import type { Position, Result } from "./protocol.js";
 import { isRuntimeFunction } from "./semantics.js";
@@ -47,13 +40,6 @@ export function introduceGuardClause(workspace: Workspace, request: IntroduceGua
         const edits: TextEdit[] = [];
         const ind = lineIndentation(text, ifStatement.getStart(sourceFile));
         const condition = ifStatement.expression;
-        if (hasComment(text.slice(ifStatement.getStart(sourceFile), ifStatement.thenStatement.getStart(sourceFile)))) {
-            throw new Refusal(
-                "comment-would-be-lost",
-                "The condition has a comment that a rewrite could misplace.",
-                ifStatement,
-            );
-        }
 
         if (!ifStatement.elseStatement) {
             // The if is the last statement of a function or loop body: invert it and leave early.
@@ -66,16 +52,6 @@ export function introduceGuardClause(workspace: Workspace, request: IntroduceGua
             }
             const first = thenStatement.statements[0];
             const last = thenStatement.statements.at(-1)!;
-            if (
-                hasComment(text.slice(thenStatement.getStart(sourceFile) + 1, first.getStart(sourceFile))) ||
-                hasComment(text.slice(last.end, thenStatement.end))
-            ) {
-                throw new Refusal(
-                    "comment-would-be-lost",
-                    "A comment next to the braces would be deleted.",
-                    thenStatement,
-                );
-            }
             const contentIndentation = lineIndentation(text, first.getStart(sourceFile));
             if (!contentIndentation.startsWith(ind) || contentIndentation === ind)
                 throw noForm("The block is not indented one level.");
@@ -98,12 +74,6 @@ export function introduceGuardClause(workspace: Workspace, request: IntroduceGua
                     "The if branch does not end with return, throw, break, or continue, and the if is not the last statement.",
                 );
             }
-            const elseKeyword = ifStatement
-                .getChildren(sourceFile)
-                .find((child) => child.kind === ts.SyntaxKind.ElseKeyword)!;
-            const between = text.slice(thenStatement.end, elseKeyword.getStart(sourceFile));
-            if (hasComment(between))
-                throw new Refusal("comment-would-be-lost", "A comment before else would be deleted.", ifStatement);
             if (ts.isIfStatement(elseStatement)) {
                 edits.push({
                     fileName,
@@ -114,16 +84,6 @@ export function introduceGuardClause(workspace: Workspace, request: IntroduceGua
             } else if (ts.isBlock(elseStatement) && elseStatement.statements.length > 0) {
                 const first = elseStatement.statements[0];
                 const last = elseStatement.statements.at(-1)!;
-                if (
-                    hasComment(text.slice(elseStatement.getStart(sourceFile) + 1, first.getStart(sourceFile))) ||
-                    hasComment(text.slice(last.end, elseStatement.end))
-                ) {
-                    throw new Refusal(
-                        "comment-would-be-lost",
-                        "A comment next to the else braces would be deleted.",
-                        elseStatement,
-                    );
-                }
                 const contentIndentation = lineIndentation(text, first.getStart(sourceFile));
                 if (!contentIndentation.startsWith(ind) || contentIndentation === ind)
                     throw noForm("The else block is not indented one level.");

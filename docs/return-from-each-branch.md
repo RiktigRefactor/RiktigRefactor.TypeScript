@@ -34,7 +34,6 @@ It refuses when:
 
 - the cursor is not on a variable of a `return`, or of an assignment ending a branch, or the shape is wrong (`not-a-branch-assignment`): the `if` has no `else`, a branch does not end with a plain `name = value;` (a compound assignment, another statement, a parenthesized target), an `else` holds a nested `if`, or the statement right after the `if` is not exactly `return name;`;
 - the variable is not a local variable or parameter of the function containing the `if`, a nested function uses it, the function uses `arguments` other than for its length, or the `if` is inside a `try` with a `finally` or a `with` statement (`variable-may-be-observed`);
-- a comment before an assigned value, or on the `return` that would be deleted, would be lost (`comment-would-be-lost`).
 
 After the change it type-checks the result and re-binds every identifier.
 

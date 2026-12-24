@@ -45,7 +45,6 @@ It refuses when:
 - a name the body uses from outside would mean something else at the call (`binding-would-change`);
 - the call might run zero or several times, such as after `&&`, `||` or `??`, in a conditional's branch, a loop condition, an `else if`, an arrow function's expression body, or an optional chain (`not-evaluated-once`);
 - something evaluated before the call in its statement is not provably independent of it (`evaluation-order`);
-- a comment in the body, or between `return` and its value, would be misplaced or lost (`comment-would-be-lost`);
 - the body, or the file, calls `eval` directly (`direct-eval`).
 
 The options `inlineAll` and `newLocalNames` of the specification are not supported: only the call at the cursor is inlined, and a name that is taken is a refusal.

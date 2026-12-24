@@ -2,7 +2,7 @@ import ts from "typescript";
 import { commitMessage, enclosingPhrase } from "./commitMessage.js";
 import type { TextEdit } from "./edits.js";
 import { lineIndentation, newlineOf } from "./expressionSupport.js";
-import { enclosingNode, hasComment, offsetOfCursor, refusingWith, trailerFor } from "./cursorSupport.js";
+import { enclosingNode, offsetOfCursor, refusingWith, trailerFor } from "./cursorSupport.js";
 import { analyze, Refusal, successResult, verifyEdits } from "./methodSupport.js";
 import type { Position, Result } from "./protocol.js";
 import { isAssignmentTarget, isRuntimeFunction } from "./semantics.js";
@@ -40,9 +40,6 @@ export function unrollLoop(workspace: Workspace, request: UnrollLoopRequest): Re
         }
         if (ts.isForOfStatement(loop) && loop.awaitModifier) throw notUnrollable("A for await loop is not unrolled.");
         const body = loop.statement;
-        const header = text.slice(loop.getStart(sourceFile), body.getStart(sourceFile));
-        if (hasComment(header))
-            throw new Refusal("comment-would-be-lost", "The loop header has a comment that would be deleted.", loop);
 
         let variable: ts.VariableDeclaration;
         let keyword: string;
@@ -100,12 +97,6 @@ export function unrollLoop(workspace: Workspace, request: UnrollLoopRequest): Re
         const first = statements[0];
         const bodyStart = lineStartOf(text, first.getStart(sourceFile));
         const bodyText = text.slice(bodyStart, statements.at(-1)!.end);
-        if (
-            hasComment(text.slice(body.getStart(sourceFile) + 1, bodyStart)) ||
-            hasComment(text.slice(statements.at(-1)!.end, body.end))
-        ) {
-            throw new Refusal("comment-would-be-lost", "A comment next to the loop braces would be deleted.", body);
-        }
         const bodyIndentation = lineIndentation(text, first.getStart(sourceFile));
         for (const value of values) {
             copies += `${ind}{${newline}${bodyIndentation}${keyword} ${name}: ${type} = ${value};${newline}${bodyText}${newline}${ind}}${newline}`;
@@ -113,7 +104,10 @@ export function unrollLoop(workspace: Workspace, request: UnrollLoopRequest): Re
         const start = lineStartOf(text, loop.getStart(sourceFile));
         const afterEnd = text.indexOf("\n", loop.end);
         const trailing = text.slice(loop.end, afterEnd === -1 ? text.length : afterEnd);
-        if (trailing.trim() !== "" || text.slice(start, loop.getStart(sourceFile)).trim() !== "") {
+        if (
+            trailing.replace(/^\s*(\/\/.*|\/\*.*?\*\/)\s*$/, "").trim() !== "" ||
+            text.slice(start, loop.getStart(sourceFile)).trim() !== ""
+        ) {
             throw notUnrollable("The loop shares its line with other code.");
         }
         const edits: TextEdit[] = [

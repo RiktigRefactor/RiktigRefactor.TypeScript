@@ -1,0 +1,10 @@
+{
+  "options": {},
+  "spec": [
+    "ECMAScript §12.4 Comments"
+  ],
+  "notes": "A comment inside the value is deleted.",
+  "warnings": [
+    "comment-lost"
+  ]
+}

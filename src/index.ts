@@ -1,4 +1,7 @@
+import type { Workspace } from "./workspace.js";
 import { requiringOptIn } from "./experimental.js";
+import { reportLostComments } from "./lostComments.js";
+import type { Result } from "./protocol.js";
 import { extractIife as extractIifeRefactoring } from "./extractIife.js";
 import { extractMethod as extractMethodRefactoring } from "./extractMethod.js";
 import { extractConstant as extractConstantRefactoring } from "./extractConstant.js";
@@ -21,6 +24,15 @@ import { moveStaticMember as moveStaticMemberRefactoring } from "./moveStaticMem
 import { rename as renameRefactoring } from "./rename.js";
 
 export const version = "0.0.0";
+
+/** The refactoring as the library offers it: opted in to, and telling which comments it drops. */
+function library<Request extends object, Options extends unknown[]>(
+    refactoring: (workspace: Workspace, request: Request, ...options: Options) => Result,
+) {
+    return requiringOptIn((workspace: Workspace, request: Request, ...options: Options) =>
+        reportLostComments(workspace, refactoring(workspace, request, ...options)),
+    );
+}
 export type { ExtractIifeRequest } from "./extractIife.js";
 export type { ExtractMethodRequest } from "./extractMethod.js";
 export type { ExtractConstantRequest } from "./extractConstant.js";
@@ -45,23 +57,23 @@ export { Workspace, defaultCompilerOptions } from "./workspace.js";
 export type { ExperimentalRequest } from "./experimental.js";
 export * from "./protocol.js";
 
-export const extractIife = requiringOptIn(extractIifeRefactoring);
-export const extractMethod = requiringOptIn(extractMethodRefactoring);
-export const extractConstant = requiringOptIn(extractConstantRefactoring);
-export const extractVariable = requiringOptIn(extractVariableRefactoring);
-export const inlineVariable = requiringOptIn(inlineVariableRefactoring);
-export const removeUnusedImport = requiringOptIn(removeUnusedImportRefactoring);
-export const introduceGuardClause = requiringOptIn(introduceGuardClauseRefactoring);
-export const moveToModuleLevel = requiringOptIn(moveToModuleLevelRefactoring);
-export const removeDeadAssignment = requiringOptIn(removeDeadAssignmentRefactoring);
-export const replaceParameterWithValue = requiringOptIn(replaceParameterWithValueRefactoring);
-export const returnFromEachBranch = requiringOptIn(returnFromEachBranchRefactoring);
-export const unrollLoop = requiringOptIn(unrollLoopRefactoring);
-export const extractObjectFromArguments = requiringOptIn(extractObjectFromArgumentsRefactoring);
-export const inlineFunction = requiringOptIn(inlineFunctionRefactoring);
-export const replaceDuplicateFunction = requiringOptIn(replaceDuplicateFunctionRefactoring);
-export const convertToInstanceMethod = requiringOptIn(convertToInstanceMethodRefactoring);
-export const moveToModule = requiringOptIn(moveToModuleRefactoring);
-export const makeMethodStatic = requiringOptIn(makeMethodStaticRefactoring);
-export const moveStaticMember = requiringOptIn(moveStaticMemberRefactoring);
-export const rename = requiringOptIn(renameRefactoring);
+export const extractIife = library(extractIifeRefactoring);
+export const extractMethod = library(extractMethodRefactoring);
+export const extractConstant = library(extractConstantRefactoring);
+export const extractVariable = library(extractVariableRefactoring);
+export const inlineVariable = library(inlineVariableRefactoring);
+export const removeUnusedImport = library(removeUnusedImportRefactoring);
+export const introduceGuardClause = library(introduceGuardClauseRefactoring);
+export const moveToModuleLevel = library(moveToModuleLevelRefactoring);
+export const removeDeadAssignment = library(removeDeadAssignmentRefactoring);
+export const replaceParameterWithValue = library(replaceParameterWithValueRefactoring);
+export const returnFromEachBranch = library(returnFromEachBranchRefactoring);
+export const unrollLoop = library(unrollLoopRefactoring);
+export const extractObjectFromArguments = library(extractObjectFromArgumentsRefactoring);
+export const inlineFunction = library(inlineFunctionRefactoring);
+export const replaceDuplicateFunction = library(replaceDuplicateFunctionRefactoring);
+export const convertToInstanceMethod = library(convertToInstanceMethodRefactoring);
+export const moveToModule = library(moveToModuleRefactoring);
+export const makeMethodStatic = library(makeMethodStaticRefactoring);
+export const moveStaticMember = library(moveStaticMemberRefactoring);
+export const rename = library(renameRefactoring);

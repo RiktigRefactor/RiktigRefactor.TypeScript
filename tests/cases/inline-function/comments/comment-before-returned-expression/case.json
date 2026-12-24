@@ -1,0 +1,8 @@
+{
+  "options": {},
+  "spec": [
+    "ECMAScript §12.4 Comments"
+  ],
+  "warnings": [],
+  "notes": "Nothing is lost: the comment stays where it is."
+}

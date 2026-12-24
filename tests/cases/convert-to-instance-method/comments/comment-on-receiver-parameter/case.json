@@ -1,0 +1,12 @@
+{
+  "options": {
+    "receiver": "order"
+  },
+  "spec": [
+    "ECMAScript §15.7 Class Definitions"
+  ],
+  "notes": "A comment on the receiver parameter is deleted.",
+  "warnings": [
+    "comment-lost"
+  ]
+}

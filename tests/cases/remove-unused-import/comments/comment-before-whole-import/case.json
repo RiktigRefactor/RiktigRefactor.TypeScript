@@ -1,0 +1,10 @@
+{
+  "options": {},
+  "spec": [
+    "ECMAScript §12.4 Comments"
+  ],
+  "notes": "Deleting the import deletes its leading comment.",
+  "warnings": [
+    "comment-lost"
+  ]
+}

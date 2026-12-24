@@ -38,7 +38,6 @@ It refuses when:
 - the type name is already declared where the interface would go (`conflicting-declaration`);
 - the type name is not a valid identifier (`invalid-identifier`);
 - a parameter's type cannot be written at module level, such as one using the function's type parameter (`type-not-nameable`);
-- a comment in a grouped parameter or between grouped arguments would be deleted (`comment-would-be-lost`).
 
 After the change it type-checks the result and re-binds every identifier.
 

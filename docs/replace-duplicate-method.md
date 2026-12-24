@@ -22,7 +22,6 @@ It refuses when:
 
 - the cursor is not on the name of a function declaration with a body, `keep` is not a function next to it, either function is exported, ambient or has overloads, or the two differ in parameters, types, default values, modifiers or body (`not-a-duplicate`);
 - the duplicate is used other than as the callee of a plain call, such as passed as a callback, compared, or used with `new`, or used in another file, because that would observe which function it is (`method-used-as-value`);
-- the duplicate has a comment above it or after it on its line, which deleting it would lose (`comment-would-be-lost`);
 - a name would mean something else after the change (`binding-would-change`).
 
 After the change it type-checks the result and re-binds every identifier.

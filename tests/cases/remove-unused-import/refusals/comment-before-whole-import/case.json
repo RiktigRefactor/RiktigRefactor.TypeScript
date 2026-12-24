@@ -1,8 +1,0 @@
-{
-  "options": {},
-  "spec": [
-    "ECMAScript §12.4 Comments"
-  ],
-  "refuse": "comment-would-be-lost",
-  "notes": "Deleting the import would delete its leading comment."
-}

@@ -93,13 +93,6 @@ export function removeUnusedImport(workspace: Workspace, request: RemoveUnusedIm
         }
         if (isOnlyBinding) {
             const range = movedRange(sourceFile, declaration);
-            const comments = text.slice(declaration.getFullStart(), declaration.getStart(sourceFile));
-            if (/\/\/|\/\*/.test(comments))
-                throw new Refusal(
-                    "comment-would-be-lost",
-                    "The import has a comment that would be deleted.",
-                    declaration,
-                );
             deleteFrom = range.deleteStart;
             deleteTo = range.deleteEnd;
         } else if (ts.isImportClause(binding)) {
@@ -121,9 +114,6 @@ export function removeUnusedImport(workspace: Workspace, request: RemoveUnusedIm
                 deleteFrom = elements[index - 1].end;
                 deleteTo = binding.end;
             }
-        }
-        if (!isOnlyBinding && /\/\/|\/\*/.test(text.slice(deleteFrom, deleteTo))) {
-            throw new Refusal("comment-would-be-lost", "Removing the binding would delete a comment.", binding);
         }
         edits.push({ fileName, start: deleteFrom, end: deleteTo, newText: "" });
         const refusal = verifyEdits(workspace, analysis, edits, {
