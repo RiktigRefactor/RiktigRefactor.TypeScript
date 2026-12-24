@@ -1,0 +1,7 @@
+{
+  "spec": [
+    "ECMAScript §14.10 The return Statement",
+    "ECMAScript §15.4 Method Definitions"
+  ],
+  "notes": "A setter can not return a value, so the call is bare."
+}

@@ -1,0 +1,6 @@
+{
+  "spec": [
+    "ECMAScript §14.10 The return Statement"
+  ],
+  "notes": "The `return` belongs to the nested function, so the call takes the form without `return`."
+}

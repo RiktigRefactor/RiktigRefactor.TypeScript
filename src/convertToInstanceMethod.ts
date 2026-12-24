@@ -1,4 +1,5 @@
 import ts from "typescript";
+import { commitMessage, qualifiedName } from "./commitMessage.js";
 import type { TextEdit } from "./edits.js";
 import { lineIndentation, newlineOf } from "./expressionSupport.js";
 import { hasComment, offsetOfCursor, refusingWith, trailerFor } from "./cursorSupport.js";
@@ -287,9 +288,11 @@ export function convertToInstanceMethod(workspace: Workspace, request: ConvertTo
         return successResult(
             workspace,
             edits,
-            `. r Convert ${methodName} to an instance method of ${classDeclaration.name.text}`,
-            "",
-            trailerFor(workspace, "convert-to-instance-method", fileName, request.position),
+            commitMessage(
+                `Make Instance \`${qualifiedName(func)}\` on \`${qualifiedName(classDeclaration)}\``,
+                "Convert to Instance Method",
+                trailerFor(workspace, "convert-to-instance-method", fileName, request.position),
+            ),
         );
     });
 }

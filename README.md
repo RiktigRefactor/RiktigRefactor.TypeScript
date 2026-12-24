@@ -11,7 +11,7 @@
 RiktigRefactor is a family of refactoring tools that always preserve behavior, including in weird edge cases, in untested code, and in very large and complicated code.<!-- include: https://raw.githubusercontent.com/RiktigRefactor/.github/main/profile/about.include.md -->
 The bar: select an arbitrary chunk in the middle of a 10,000-line method, extract a new method, and ship to production without worry.
 
-When a tool cannot prove a transformation is safe, it refuses with a clear reason instead of guessing.<!-- endInclude -->
+When Riktig cannot prove a transformation is safe, it refuses with a clear reason instead of guessing.<!-- endInclude -->
 
 This is the TypeScript implementation of the [RiktigRefactor specification](https://github.com/RiktigRefactor/riktigrefactor.spec).
 
@@ -22,8 +22,8 @@ This is the TypeScript implementation of the [RiktigRefactor specification](http
 * [What it can do](#what-it-can-do)
   * [Rename](#rename)
   * [Extract Non-capturing Lambda / IIFE](#extract-non-capturing-lambda--iife)
-  * [Make method static](#make-method-static)
-  * [Move static member](#move-static-member)
+  * [Make Method Static](#make-method-static)
+  * [Move Static Member](#move-static-member)
 * [Using it](#using-it)
 * [Reporting issues](#reporting-issues)
 * [Building and testing](#building-and-testing)<!-- endToc -->
@@ -54,24 +54,24 @@ The tool has these refactorings:
 | Rename | 🟡 |
 | Extract Non-capturing Lambda / IIFE | 🟡 |
 | [Extract Method](docs/extract-method.md) | 🟡 |
-| Make method static | 🟡 |
-| Move static member | 🟡 |
-| [Extract variable](docs/extract-variable.md) | 🟡 |
-| [Extract constant](docs/extract-constant.md) | 🟡 |
-| [Inline variable](docs/inline-variable.md) | 🟡 |
-| [Remove unused import](docs/remove-unused-import.md) | 🟡 |
-| [Convert to instance method](docs/convert-to-instance-method.md) | 🟡 |
-| [Extract object from arguments](docs/extract-object-from-arguments.md) | 🟡 |
-| [Replace duplicate method](docs/replace-duplicate-method.md) | 🟡 |
-| [Replace parameter with value](docs/replace-parameter-with-value.md) | 🟡 |
-| [Return from each branch](docs/return-from-each-branch.md) | 🟡 |
-| [Unroll loop](docs/unroll-loop.md) | 🟡 |
-| [Inline function](docs/inline-function.md) | 🟡 |
-| [Move to module level](docs/move-to-module-level.md) | 🟡 |
-| [Remove dead assignment](docs/remove-dead-assignment.md) | 🟡 |
-| [Introduce guard clause](docs/introduce-guard-clause.md) | 🟡 |
-| Extract generator | N/A: TypeScript generators can't be split by delegating with `yield*` without changing `return` values and `next(value)` flow |
-| [Move to module](docs/move-to-module.md) | 🟡 |
+| Make Method Static | 🟡 |
+| Move Static Member | 🟡 |
+| [Extract Variable](docs/extract-variable.md) | 🟡 |
+| [Extract Constant](docs/extract-constant.md) | 🟡 |
+| [Inline Variable](docs/inline-variable.md) | 🟡 |
+| [Remove Unused Import](docs/remove-unused-import.md) | 🟡 |
+| [Convert to Instance Method](docs/convert-to-instance-method.md) | 🟡 |
+| [Extract Object from Arguments](docs/extract-object-from-arguments.md) | 🟡 |
+| [Replace Duplicate Method](docs/replace-duplicate-method.md) | 🟡 |
+| [Replace Parameter with Value](docs/replace-parameter-with-value.md) | 🟡 |
+| [Return from Each Branch](docs/return-from-each-branch.md) | 🟡 |
+| [Unroll Loop](docs/unroll-loop.md) | 🟡 |
+| [Inline Function](docs/inline-function.md) | 🟡 |
+| [Move to Module Level](docs/move-to-module-level.md) | 🟡 |
+| [Remove Dead Assignment](docs/remove-dead-assignment.md) | 🟡 |
+| [Introduce Guard Clause](docs/introduce-guard-clause.md) | 🟡 |
+| Extract Generator | N/A: TypeScript generators can't be split by delegating with `yield*` without changing `return` values and `next(value)` flow |
+| [Move to Module](docs/move-to-module.md) | 🟡 |
 
 ✅ available · 🚧 in development · 🟡 prototype: may change behavior of your program · ❌ not yet · N/A not applicable to TypeScript
 
@@ -117,9 +117,9 @@ const total = ((price: number, qty: number): number => price * qty)(price, qty);
 
 See more details in [docs/extract-iife.md](docs/extract-iife.md).
 
-### Make method static
+### Make Method Static
 
-Make method static turns an instance method into a static method of its class, with the receiver as its first parameter.
+Make Method Static turns an instance method into a static method of its class, with the receiver as its first parameter.
 
 #### Before
 
@@ -137,9 +137,9 @@ const t = Order.total(order, 3);
 
 See more details in [docs/make-method-static.md](docs/make-method-static.md).
 
-### Move static member
+### Move Static Member
 
-Move static member moves a static method or field of a class to another class, and rewrites every reference.
+Move Static Member moves a static method or field of a class to another class, and rewrites every reference.
 
 #### Before
 

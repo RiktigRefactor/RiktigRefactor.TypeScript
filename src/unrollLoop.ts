@@ -1,4 +1,5 @@
 import ts from "typescript";
+import { commitMessage, enclosingPhrase } from "./commitMessage.js";
 import type { TextEdit } from "./edits.js";
 import { lineIndentation, newlineOf } from "./expressionSupport.js";
 import { enclosingNode, hasComment, offsetOfCursor, refusingWith, trailerFor } from "./cursorSupport.js";
@@ -135,9 +136,11 @@ export function unrollLoop(workspace: Workspace, request: UnrollLoopRequest): Re
         return successResult(
             workspace,
             edits,
-            `. r Unroll loop over ${name}`,
-            "",
-            trailerFor(workspace, "unroll-loop", fileName, request.position),
+            commitMessage(
+                `Unroll Loop${enclosingPhrase("in", loop)}`,
+                "Unroll Loop",
+                trailerFor(workspace, "unroll-loop", fileName, request.position),
+            ),
         );
     });
 }

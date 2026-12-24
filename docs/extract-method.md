@@ -25,6 +25,8 @@ Local variables of enclosing functions become parameters, in the order the selec
 Statements that assign variables declared before them return them: one variable directly (`a = next(a);`), several in an object that is assigned back (`({ a, b } = next(a, b));`).
 Type parameters of enclosing functions and classes that the selection or the signature mentions become the new function's own, with the same constraints, and the call names them (`pick<T, K>(item, key)`).
 
+A selection that returns is accepted, called and refused as in [Extract IIFE](extract-iife.md#a-selection-that-returns): the call is `return computeTotal(…)`, or a bare call in a constructor, a setter and an async generator.
+
 ## Where the function goes
 
 The new function is a function declaration at the top level of the module, after the top-level statement that holds the selection.

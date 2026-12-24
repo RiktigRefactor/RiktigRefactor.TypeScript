@@ -1,0 +1,8 @@
+{
+  "refuse": "contains-await",
+  "spec": [
+    "ECMAScript §14.10 The return Statement",
+    "ECMAScript §27.7 AsyncFunction Objects"
+  ],
+  "notes": "`await` can not move into the new function, which is not `async`."
+}

@@ -1,4 +1,5 @@
 import ts from "typescript";
+import { commitMessage } from "./commitMessage.js";
 import type { TextEdit } from "./edits.js";
 import {
     expressionSpanning,
@@ -81,9 +82,11 @@ export function extractConstant(workspace: Workspace, request: ExtractConstantRe
         return successResult(
             workspace,
             edits,
-            `. r Extract constant ${request.name}`,
-            "",
-            `Refactor: extract-constant typescript ${workspace.relativePath(fileName)}:${request.start.line}:${request.start.column}`,
+            commitMessage(
+                `Extract Constant \`${request.name}\``,
+                "Extract Constant",
+                `Refactor: extract-constant typescript ${workspace.relativePath(fileName)}:${request.start.line}:${request.start.column}`,
+            ),
         );
     } catch (error) {
         if (error instanceof Refusal) return refusalResult(workspace, error);

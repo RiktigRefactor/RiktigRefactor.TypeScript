@@ -1,6 +1,6 @@
-# Extract constant
+# Extract Constant
 
-Extract constant moves one literal to a new module-level `const` and writes the constant's name in its place.
+Extract Constant moves one literal to a new module-level `const` and writes the constant's name in its place.
 The selection is a range covering exactly one number (optionally with a minus sign), string, template literal without substitutions, boolean, or `null`.
 The constant goes after the directive prologue and the imports, before the first other statement, so it is initialized before any code of the module can read it.
 

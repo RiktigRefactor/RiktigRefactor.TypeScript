@@ -1,0 +1,8 @@
+{
+  "refuse": "non-local-control-flow",
+  "spec": [
+    "ECMAScript §14.10 The return Statement",
+    "ECMAScript §14.8 The continue Statement"
+  ],
+  "notes": "The `continue` leaves the selection."
+}

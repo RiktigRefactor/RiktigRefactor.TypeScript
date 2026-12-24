@@ -1,0 +1,8 @@
+{
+  "refuse": "captured-variable",
+  "spec": [
+    "ECMAScript §14.10 The return Statement",
+    "ECMAScript §10.4.4 Arguments Exotic Objects"
+  ],
+  "notes": "Outside strict mode `arguments` aliases the parameter, and it outlives the call. The tests emit strict code, so the program can not show the alias."
+}

@@ -1,0 +1,10 @@
+{
+  "options": {
+    "newName": "extracted"
+  },
+  "spec": [
+    "ECMAScript §14.10 The return Statement",
+    "ECMAScript §15.7 Class Definitions"
+  ],
+  "notes": "A constructor takes a bare call: `return` with a value is not the same there."
+}

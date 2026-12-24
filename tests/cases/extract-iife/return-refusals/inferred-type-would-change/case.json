@@ -1,0 +1,8 @@
+{
+  "refuse": "type-would-change",
+  "spec": [
+    "ECMAScript §14.10 The return Statement",
+    "TypeScript feature: type inference"
+  ],
+  "notes": "The return type that the compiler infers from the call would be written differently."
+}

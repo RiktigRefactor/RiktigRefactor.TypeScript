@@ -1,7 +1,7 @@
-# Convert to instance method
+# Convert to Instance Method
 
-Convert to instance method turns a top-level function into a method at the end of the class its first parameter is typed as: the receiver parameter is removed, it is written as `this` in the body (including in arrow functions), and every call `total(order, 3)` becomes `order.total(3)`.
-It is the inverse of [make method static](make-method-static.md).
+Convert to Instance Method turns a top-level function into a method at the end of the class its first parameter is typed as: the receiver parameter is removed, it is written as `this` in the body (including in arrow functions), and every call `total(order, 3)` becomes `order.total(3)`.
+It is the inverse of [Make Method Static](make-method-static.md).
 It refuses when:
 
 - the function is not a top-level, non-exported function declaration with a body, or the receiver is not the first parameter, or its type is not a top-level class declared in the same file;

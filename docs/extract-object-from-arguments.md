@@ -1,6 +1,6 @@
-# Extract object from arguments
+# Extract Object from Arguments
 
-Extract object from arguments groups some adjacent parameters of a function declaration into a new interface, and replaces them with one destructured parameter.
+Extract Object from Arguments groups some adjacent parameters of a function declaration into a new interface, and replaces them with one destructured parameter.
 The cursor goes on the function's name, in its declaration or at a call.
 The body is unchanged, because the parameter destructures the object into the same names.
 

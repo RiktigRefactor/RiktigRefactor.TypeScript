@@ -1,0 +1,10 @@
+{
+  "options": {
+    "newName": "extracted"
+  },
+  "refuse": "invalid-selection",
+  "spec": [
+    "ECMAScript §11.2.1 Directive Prologues and the Use Strict Directive"
+  ],
+  "notes": "Moving the directive would leave the enclosing function outside strict mode, where `this` is not undefined. The tests emit strict code, so the program can not show the difference."
+}

@@ -1,0 +1,9 @@
+{
+  "options": {
+    "newName": "extracted"
+  },
+  "spec": [
+    "ECMAScript §14.14 The throw Statement"
+  ],
+  "notes": "A selection that only throws keeps the form without `return`."
+}
