@@ -22,3 +22,9 @@ export function refuse(
 }
 
 export const bugReportSuggestion = "This is a bug in RiktigRefactor.TypeScript; please report it.";
+
+/**
+ * Why the check of a changed program failed: a conflict that the change can cause, such as capture,
+ * or else something that no precondition explains, which is a bug.
+ */
+export type VerificationProblem = string | { conflict: string };

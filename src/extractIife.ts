@@ -17,7 +17,7 @@ import {
 } from "./extractionAnalysis.js";
 import { findMovedExpressionTypeChange, withSortedUnions } from "./movedCodeTypes.js";
 import type { Result } from "./protocol.js";
-import { bugReportSuggestion, refuse } from "./results.js";
+import { bugReportSuggestion, refuse, type VerificationProblem } from "./results.js";
 import { findSignatureChange, tailReturnTypeText } from "./tailReturn.js";
 import {
     collectBoundOccurrences,
@@ -92,6 +92,8 @@ export function extractIife(
 
     const verificationProblem = plan.verify(program, extractedProgram, workspace, extractedWorkspace, editMap);
     if (verificationProblem) {
+        if (typeof verificationProblem !== "string")
+            return refuse(workspace, "binding-would-change", verificationProblem.conflict, site());
         return refuse(workspace, "internal-verification-failed", verificationProblem, site(), bugReportSuggestion);
     }
     return successResult(workspace, fileName, start, end, plan);
@@ -141,7 +143,7 @@ interface ExtractionPlan {
         oldWorkspace: Workspace,
         newWorkspace: Workspace,
         editMap: EditMap,
-    ): string | undefined;
+    ): VerificationProblem | undefined;
 }
 
 function buildPlan(analysis: ExtractionAnalysis, extraction: Extraction): ExtractionPlan {
@@ -298,7 +300,9 @@ function buildPlan(analysis: ExtractionAnalysis, extraction: Extraction): Extrac
             );
             if (changes.length > 0) {
                 const change = changes[0];
-                return `After extracting, \`${change.name}\` would bind to a different declaration (expected ${change.expected}, found ${change.actual.join(", ") || "nothing"}).`;
+                return {
+                    conflict: `After extracting, \`${change.name}\` would bind to a different declaration (expected ${change.expected}, found ${change.actual.join(", ") || "nothing"}).`,
+                };
             }
             const newChecker = newProgram.getTypeChecker();
             const newSourceFile = newProgram.getSourceFile(fileName)!;
@@ -306,7 +310,7 @@ function buildPlan(analysis: ExtractionAnalysis, extraction: Extraction): Extrac
             let offset = argumentsStart;
             for (const parameter of parameters) {
                 const problem = checkIdentifierBindsTo(newChecker, newSourceFile, offset, parameter, editMap);
-                if (problem) return problem;
+                if (problem) return { conflict: problem };
                 offset += `${parameter.name}, `.length;
             }
             return undefined;

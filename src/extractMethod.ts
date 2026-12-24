@@ -18,7 +18,7 @@ import {
 } from "./extractionAnalysis.js";
 import { describeType, findMovedExpressionTypeChange, withSortedUnions } from "./movedCodeTypes.js";
 import type { RefusalCode, Result } from "./protocol.js";
-import { bugReportSuggestion, refuse } from "./results.js";
+import { bugReportSuggestion, refuse, type VerificationProblem } from "./results.js";
 import { isUsedByEmittedCode, jsxFactoryNames, namesTheEmittedModuleUses } from "./emittedNames.js";
 import { isClassFieldInitializerBoundary, isRuntimeFunction, runtimeProtocolNames } from "./semantics.js";
 import { forEachDescendant, isValidIdentifierText } from "./syntax.js";
@@ -101,6 +101,8 @@ export function extractMethod(
 
     const verificationProblem = plan.verify(program, changedProgram, workspace, changedWorkspace);
     if (verificationProblem) {
+        if (typeof verificationProblem !== "string")
+            return refuse(workspace, "binding-would-change", verificationProblem.conflict, site());
         return refuse(workspace, "internal-verification-failed", verificationProblem, site(), bugReportSuggestion);
     }
     return successResult(workspace, fileName, start, end, request.newName, plan);
@@ -151,7 +153,7 @@ interface MethodPlan {
         newProgram: ts.Program,
         oldWorkspace: Workspace,
         newWorkspace: Workspace,
-    ): string | undefined;
+    ): VerificationProblem | undefined;
 }
 
 /** A part of the changed file: text copied from the original, or new text, which may replace original text. */
@@ -1099,7 +1101,9 @@ class MethodPlanner {
                 );
                 if (changes.length > 0) {
                     const change = changes[0];
-                    return `After extracting, \`${change.name}\` would bind to a different declaration (expected ${change.expected}, found ${change.actual.join(", ") || "nothing"}).`;
+                    return {
+                        conflict: `After extracting, \`${change.name}\` would bind to a different declaration (expected ${change.expected}, found ${change.actual.join(", ") || "nothing"}).`,
+                    };
                 }
 
                 const callee = nameAt(callPosition("callee"));
@@ -1116,19 +1120,19 @@ class MethodPlanner {
                         (occurrence.position === callPosition("callee") ||
                             occurrence.position === functionPosition("name"));
                     if (!isTheCallOrTheDeclaration)
-                        return `An existing \`${occurrence.name}\` would bind to the new function.`;
+                        return { conflict: `An existing \`${occurrence.name}\` would bind to the new function.` };
                 }
                 if (classSymbol) {
                     const className = nameAt(callPosition("className"));
                     const found = className && newChecker.getSymbolAtLocation(className);
                     if (!found || newKeyOf(found) !== mappedKeyOf(classSymbol)) {
-                        return "The class name in the call would not refer to the class.";
+                        return { conflict: "The class name in the call would not refer to the class." };
                     }
                 }
                 for (const [index, parameter] of parameters.entries()) {
                     const position = callPosition(`argument:${index + selfCount}`);
                     const problem = checkIdentifierBindsTo(newChecker, newSourceFile, position, parameter, positions);
-                    if (problem) return problem;
+                    if (problem) return { conflict: problem };
                 }
                 for (const [index, output] of outputs.entries()) {
                     const target = nameAt(callPosition(`output:${index}`));
@@ -1141,7 +1145,7 @@ class MethodPlanner {
                     const self = nameAt(position);
                     const declaration = self && newChecker.getSymbolAtLocation(self)?.valueDeclaration;
                     if (declaration?.getStart(newSourceFile) !== functionPosition("parameter:0")) {
-                        return "A `self` in the new function would not refer to its first parameter.";
+                        return { conflict: "A `self` in the new function would not refer to its first parameter." };
                     }
                 }
                 return undefined;
