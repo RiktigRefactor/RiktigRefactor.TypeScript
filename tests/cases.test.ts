@@ -30,13 +30,14 @@ import { Workspace } from "../src/workspace.js";
 import { naiveExtractIife } from "./naive/naiveExtractIife.js";
 import { naiveExtractMethod } from "./naive/naiveExtractMethod.js";
 import { naiveRename } from "./naive/naiveRename.js";
-import { compileAndRun } from "./programRunner.js";
+import { compileAndRun, compileAndRunOnDisk, type ProgramOnDisk, writeProgram } from "./programRunner.js";
 
 const repositoryRoot = path.resolve(__dirname, "../..");
 const casesRoot = path.join(repositoryRoot, "tests", "cases");
 const writeExpected = process.env.RIKTIG_WRITE_EXPECTED === "1";
 
-interface CaseMetadata {
+/** With a tsconfig in `input/`, the other fields of `ProgramOnDisk` say how to load and run the case. */
+interface CaseMetadata extends Omit<ProgramOnDisk, "files"> {
     options?: { newName?: string; [option: string]: unknown };
     refuse?: string;
     naiveShouldFail?: boolean;
@@ -233,6 +234,48 @@ function applyNaive(workspace: Workspace, result: Result): Map<string, string> {
     return applyProtocolEdits(workspace, result.edits);
 }
 
+/** The program of a case, before or after a change. */
+interface CaseProgram {
+    workspace: Workspace;
+    run(changed?: ReadonlyMap<string, string>): { passed: boolean; failure?: string };
+    /** The text of the files after the change, by their path relative to the case's input. */
+    filesAfter(changed: ReadonlyMap<string, string>): Map<string, string>;
+    dispose(): void;
+}
+
+function programInMemory(inputDirectory: string, files: ReadonlyMap<string, string>): CaseProgram {
+    const workspace = Workspace.fromRelativeFiles(inputDirectory, files);
+    return {
+        workspace,
+        run: (changed = new Map()) => compileAndRun(workspace.withChangedFiles(changed)),
+        filesAfter: (changed) =>
+            new Map(
+                [...workspace.withChangedFiles(changed).files].map(([name, text]) => [
+                    workspace.relativePath(name),
+                    text,
+                ]),
+            ),
+        dispose: () => {},
+    };
+}
+
+function programOnDisk(files: ReadonlyMap<string, string>, metadata: CaseMetadata): CaseProgram {
+    const directory = writeProgram({ ...metadata, files });
+    const filesAfter = (changed: ReadonlyMap<string, string>) => {
+        const after = new Map(files);
+        for (const [name, text] of changed) after.set(path.relative(directory, name).replace(/\\/g, "/"), text);
+        return after;
+    };
+    return {
+        workspace: Workspace.fromTsconfig(path.join(directory, metadata.workspace ?? "tsconfig.json")),
+        run: (changed = new Map()) => compileAndRunOnDisk({ ...metadata, files: filesAfter(changed) }),
+        filesAfter,
+        dispose: () => {
+            fs.rmSync(directory, { recursive: true, force: true });
+        },
+    };
+}
+
 function describeResult(result: Result) {
     return JSON.stringify(result, undefined, 2);
 }
@@ -252,59 +295,65 @@ for (const refactoring of fs.readdirSync(casesRoot).sort()) {
                 const inputDirectory = path.join(caseDirectory, "input");
                 const { files, selection, keep } = removeMarkers(readFilesRecursively(inputDirectory));
                 if (keep) metadata.options = { ...metadata.options, keep };
-                assert.ok(files.has("main.ts"), "The input needs a main.ts entry point");
-                const workspace = Workspace.fromRelativeFiles(inputDirectory, files);
-
-                const inputOutcome = compileAndRun(workspace);
-                assert.ok(inputOutcome.passed, `The input program must compile and pass:\n${inputOutcome.failure}`);
-
-                const result = runRefactoring(refactoring, workspace, selection, metadata);
-                const expectedDirectory = path.join(caseDirectory, "expected");
-                if (metadata.refuse) {
-                    assert.equal(result.status, "refused", describeResult(result));
-                    if (result.status === "refused")
-                        assert.equal(result.reasons[0].code, metadata.refuse, describeResult(result));
-                    assert.ok(!fs.existsSync(expectedDirectory), "A refusal case has no expected/ directory");
-                } else {
-                    assert.equal(result.status, "success", describeResult(result));
-                    if (result.status !== "success") return;
-                    const changed = applyProtocolEdits(workspace, result.edits);
-                    const output = workspace.withChangedFiles(changed);
-                    if (writeExpected) {
-                        for (const [fileName, text] of output.files) {
-                            const target = path.join(expectedDirectory, workspace.relativePath(fileName));
-                            fs.mkdirSync(path.dirname(target), { recursive: true });
-                            fs.writeFileSync(target, text);
-                        }
-                    }
-                    const expected = readFilesRecursively(expectedDirectory);
-                    const actual = new Map(
-                        [...output.files].map(([fileName, text]) => [workspace.relativePath(fileName), text]),
-                    );
-                    assert.deepEqual(actual, expected, "The output must match expected/");
-                    if (metadata.warnings)
-                        assert.deepEqual(
-                            result.warnings.map((warning) => warning.code),
-                            metadata.warnings,
-                        );
-                    const outputOutcome = compileAndRun(output);
-                    assert.ok(
-                        outputOutcome.passed,
-                        `The output program must compile and pass:\n${outputOutcome.failure}`,
-                    );
-                }
-
-                if (metadata.naiveShouldFail) {
-                    const naiveOutput = workspace.withChangedFiles(
-                        runNaive(refactoring, workspace, selection, metadata),
-                    );
-                    const naiveOutcome = compileAndRun(naiveOutput);
-                    assert.ok(
-                        !naiveOutcome.passed,
-                        "The naive implementation passes this edge case, so its assertion can't detect the problem",
-                    );
+                const isOnDisk = files.has(metadata.workspace ?? "tsconfig.json");
+                assert.ok(isOnDisk || files.has("main.ts"), "The input needs a main.ts entry point");
+                const program = isOnDisk ? programOnDisk(files, metadata) : programInMemory(inputDirectory, files);
+                try {
+                    checkCase(caseDirectory, metadata, program, selection);
+                } finally {
+                    program.dispose();
                 }
             });
         }
     });
+
+    function checkCase(
+        caseDirectory: string,
+        metadata: CaseMetadata,
+        program: CaseProgram,
+        { file, ...range }: Selection,
+    ) {
+        const { workspace } = program;
+        // The selection's file is relative to the input, and a request's to the tsconfig.
+        const selection = { ...range, file: path.posix.relative(path.posix.dirname(metadata.workspace ?? "."), file) };
+        const inputOutcome = program.run();
+        assert.ok(inputOutcome.passed, `The input program must compile and pass:\n${inputOutcome.failure}`);
+
+        const result = runRefactoring(refactoring, workspace, selection, metadata);
+        const expectedDirectory = path.join(caseDirectory, "expected");
+        if (metadata.refuse) {
+            assert.equal(result.status, "refused", describeResult(result));
+            if (result.status === "refused")
+                assert.equal(result.reasons[0].code, metadata.refuse, describeResult(result));
+            assert.ok(!fs.existsSync(expectedDirectory), "A refusal case has no expected/ directory");
+        } else {
+            assert.equal(result.status, "success", describeResult(result));
+            if (result.status !== "success") return;
+            const changed = applyProtocolEdits(workspace, result.edits);
+            const actual = program.filesAfter(changed);
+            if (writeExpected) {
+                for (const [file, text] of actual) {
+                    const target = path.join(expectedDirectory, file);
+                    fs.mkdirSync(path.dirname(target), { recursive: true });
+                    fs.writeFileSync(target, text);
+                }
+            }
+            assert.deepEqual(actual, readFilesRecursively(expectedDirectory), "The output must match expected/");
+            if (metadata.warnings)
+                assert.deepEqual(
+                    result.warnings.map((warning) => warning.code),
+                    metadata.warnings,
+                );
+            const outputOutcome = program.run(changed);
+            assert.ok(outputOutcome.passed, `The output program must compile and pass:\n${outputOutcome.failure}`);
+        }
+
+        if (metadata.naiveShouldFail) {
+            const naiveOutcome = program.run(runNaive(refactoring, workspace, selection, metadata));
+            assert.ok(
+                !naiveOutcome.passed,
+                "The naive implementation passes this edge case, so its assertion can't detect the problem",
+            );
+        }
+    }
 }

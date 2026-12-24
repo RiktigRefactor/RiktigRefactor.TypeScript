@@ -15,6 +15,18 @@ The tool uses the compiler API of TypeScript 6; see [UPDATING_DEPENDENCIES.md](.
 Test cases live in `tests/cases`, in the [format defined by the specification](https://github.com/RiktigRefactor/riktigrefactor.spec/blob/main/test-case-format.md).
 Every input and expected program is type-checked with `strict` on, compiled, and run with Node.js, and edge cases must fail under a deliberately naive implementation (in `tests/naive`).
 
+### Cases on disk
+
+A case normally is a program in memory, with one set of compiler options for all.
+A case that needs its own options, packages, links, or files that the tsconfig doesn't list has a `tsconfig.json` in `input/`, and is loaded and compiled from a directory on disk.
+These fields of `case.json`, which the shared format doesn't have, are for such a case:
+
+- `workspace`: the tsconfig, when it is not `tsconfig.json`.
+- `links`: symbolic links to make before the case runs, from the path of the link to the directory it leads to, such as `{ "node_modules/orders": "packages/orders" }`.
+- `run`: the file that Node.js runs, when it is not `dist/main.js`.
+- `nodeArguments`: arguments for Node.js before that file.
+- `hasErrors`: `true` for a program with compile errors.
+
 ### Citing the language specifications
 
 TypeScript has no current language specification, and its run-time behavior is JavaScript's.
