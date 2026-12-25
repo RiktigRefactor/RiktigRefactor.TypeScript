@@ -53,6 +53,8 @@ jobs:
           echo "DIST_TAG=$dist_tag" >> "$GITHUB_ENV"
       - run: ./build-and-test
         shell: bash
+      # npm publish reads the readme for the package page after postpack has put the main one back.
+      - run: cp npm/README.md README.md
       - run: mkdir -p artifacts && npm pack --pack-destination artifacts
       - uses: actions/upload-artifact@v7
         with:

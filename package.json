@@ -23,6 +23,8 @@
     "node": ">=22"
   },
   "scripts": {
+    "prepack": "node npm/pack-readme.js swap",
+    "postpack": "node npm/pack-readme.js restore",
     "build": "node -e \"require('fs').rmSync('dist',{recursive:true,force:true})\" && tsc -p .",
     "test": "node --test --test-concurrency=4 \"dist/tests/**/*.test.js\"",
     "format": "prettier --write \"src/**/*.ts\" \"tests/**/*.ts\"",
