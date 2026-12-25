@@ -32,7 +32,16 @@ const { workerData } = require("node:worker_threads");
         // Renamed into place, so that a reader never sees a half-written cache.
         const unfinishedCacheFile = workerData.cacheFile + "." + process.pid;
         fs.writeFileSync(unfinishedCacheFile, JSON.stringify({ checkedAt: Date.now(), distTags }));
-        fs.renameSync(unfinishedCacheFile, workerData.cacheFile);
+        // Retried because Windows refuses to replace a file while another process has it open.
+        for (let attempt = 1; ; attempt++) {
+            try {
+                fs.renameSync(unfinishedCacheFile, workerData.cacheFile);
+                break;
+            } catch (error) {
+                if (attempt === 10) throw error;
+                await new Promise((resolve) => setTimeout(resolve, 7 * attempt));
+            }
+        }
     } catch {
         // Silent on any network or registry error.
     }
