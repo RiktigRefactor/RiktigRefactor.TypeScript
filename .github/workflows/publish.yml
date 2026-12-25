@@ -28,6 +28,7 @@ concurrency:
 jobs:
   package:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     env:
       PUBLISH: ${{ github.event_name == 'workflow_dispatch' }}
     permissions:
