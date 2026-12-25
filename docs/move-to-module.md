@@ -2,7 +2,12 @@
 
 Move to Module moves a top-level function (`--target src/pricing.ts`) to the end of another module, which exports it, and adds it to the function's file's existing import of that module.
 It is a narrow version of the specification's [Move Static Member](https://github.com/RiktigRefactor/riktigrefactor.spec/blob/main/refactorings/move-static-member.md).
-Creating the target, and updating other files that use the function, are not supported yet.
+Creating the target is not supported yet.
+
+## Exported functions
+
+The function's file goes on exporting an exported function, with `export { name };` (or `export { name as default };`) after the import, so no other file has to change.
+Code outside the workspace could be relying on where it is declared, so the result has the warning `visible-outside-workspace`.
 
 ## Imports
 
@@ -20,7 +25,7 @@ A side-effect import (`import "./pricing.js"`) becomes `import { name } from "./
 
 See [refusal-codes.md](../refusal-codes.md) for the codes.
 
-- The cursor is not on the name of a top-level function declaration, or it is exported, ambient, overloaded, or used in another file (`not-movable`).
+- The cursor is not on the name of a top-level function declaration, or it is ambient, overloaded, or used in another file without being exported (`not-movable`).
 - The target does not exist in the workspace or is the function's own file (`target-not-found`), or is not a module (`not-a-module`).
 - The target already declares or can see the function's name (`conflicting-declaration`).
 - The function's name is one that the module system or the compiler's emitted code uses in the target, such as `module` or an undeclared JSX factory (`runtime-protocol-name`).

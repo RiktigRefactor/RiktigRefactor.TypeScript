@@ -1,0 +1,11 @@
+{
+  "options": {
+    "target": "pricing.ts"
+  },
+  "warnings": [
+    "visible-outside-workspace"
+  ],
+  "spec": [
+    "ECMAScript \u00a716.2.3 Exports"
+  ]
+}

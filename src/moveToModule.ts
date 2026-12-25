@@ -13,6 +13,7 @@ import {
     successResult,
     verifyEdits,
 } from "./methodSupport.js";
+import { isExportedFromItsModule } from "./moduleExports.js";
 import { isUsableBeforeItsModuleRan } from "./moduleGraph.js";
 import type { Position, Result } from "./protocol.js";
 import { findDirectEval } from "./semantics.js";
@@ -48,16 +49,8 @@ export function moveToModule(workspace: Workspace, request: MoveToModuleRequest)
         ) {
             throw notMovable("The cursor is not on the name of a top-level function declaration with a body.");
         }
-        if (
-            func.modifiers?.some(
-                (modifier) =>
-                    modifier.kind === ts.SyntaxKind.ExportKeyword ||
-                    modifier.kind === ts.SyntaxKind.DeclareKeyword ||
-                    modifier.kind === ts.SyntaxKind.DefaultKeyword,
-            )
-        ) {
-            throw notMovable("An exported or ambient function may be imported where the tool can't update it.");
-        }
+        if (func.modifiers?.some((modifier) => modifier.kind === ts.SyntaxKind.DeclareKeyword))
+            throw notMovable("An ambient function only declares one that exists elsewhere.");
         const symbol = analysis.checker.getSymbolAtLocation(identifier)!;
         if ((symbol.declarations ?? []).length !== 1)
             throw notMovable("The function has overloads or merged declarations.");
@@ -153,8 +146,10 @@ export function moveToModule(workspace: Workspace, request: MoveToModuleRequest)
         );
         checkIsNotMocked(analysis, workspace, [fileName, targetFileName]);
         const references = findReferences(analysis, workspace, func);
+        // The function's file goes on exporting an exported function, so other files can use it as before.
+        const isExported = isExportedFromItsModule(analysis, func);
         for (const reference of references) {
-            if (reference.getSourceFile() !== sourceFile)
+            if (reference.getSourceFile() !== sourceFile && !isExported)
                 throw new Refusal("not-movable", "The function is used in another file.", reference);
         }
 
@@ -195,12 +190,22 @@ export function moveToModule(workspace: Workspace, request: MoveToModuleRequest)
         } else if (clause.name) {
             edits.push({ fileName, start: clause.name.end, end: clause.name.end, newText: `, { ${name} }` });
         }
+        const flags = ts.getCombinedModifierFlags(func);
+        if (flags & ts.ModifierFlags.Export) {
+            const exported = flags & ts.ModifierFlags.Default ? `${name} as default` : name;
+            edits.push({
+                fileName,
+                start: existingImport.end,
+                end: existingImport.end,
+                newText: `${newlineOf(text)}export { ${exported} };`,
+            });
+        }
         const range = movedRange(sourceFile, func);
         edits.push({ fileName, start: range.deleteStart, end: range.deleteEnd, newText: "" });
         // The function in the target, exported, at its end.
         const targetText = targetFile.text;
         const newline = newlineOf(targetText);
-        const functionText = text.slice(range.textStart, func.end);
+        const functionText = withoutExportModifiers(text, range.textStart, func);
         const separator = targetText.endsWith(newline) ? newline : newline + newline;
         edits.push({
             fileName: targetFileName,
@@ -233,9 +238,26 @@ export function moveToModule(workspace: Workspace, request: MoveToModuleRequest)
                 "Move to Module",
                 commitTrailer(workspace, "move-to-module", request),
             ),
-            visibleOutsideWarnings(workspace, analysis.program, [func], "it in another module").concat(callerWarnings),
+            visibleOutsideWarnings(workspace, analysis.program, [func], "it declared in another module").concat(
+                callerWarnings,
+            ),
         );
     });
+}
+
+/** The function's text from `start`, with its comments but without `export` and `default`. */
+function withoutExportModifiers(text: string, start: number, func: ts.FunctionDeclaration): string {
+    const modifiers = func.modifiers ?? [];
+    const isOfExport = (modifier: ts.ModifierLike) =>
+        modifier.kind === ts.SyntaxKind.ExportKeyword || modifier.kind === ts.SyntaxKind.DefaultKeyword;
+    let result = "";
+    let copiedTo = start;
+    for (const modifier of modifiers.filter(isOfExport)) {
+        result += text.slice(copiedTo, modifier.getStart());
+        copiedTo = modifier.end;
+        while (/\s/.test(text[copiedTo])) copiedTo++;
+    }
+    return result + text.slice(copiedTo, func.end);
 }
 
 function isInside(node: ts.Node, container: ts.Node): boolean {

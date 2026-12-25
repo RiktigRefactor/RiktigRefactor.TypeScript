@@ -2,9 +2,9 @@
   "options": {
     "target": "pricing.ts"
   },
-  "refuse": "not-movable",
+  "refuse": "import-would-change-load-order",
   "spec": [
     "ECMAScript §16.2.2 Imports"
   ],
-  "notes": "An export list makes the function importable from another file."
+  "notes": "The other file that imports the function is in a cycle with the function's file, so it could call it before the target has run."
 }
