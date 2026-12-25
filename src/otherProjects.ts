@@ -302,6 +302,11 @@ function loadsChanged(
 /** Whether an import looks for an ES module depends on more than its file, so each way counts. */
 const modes: readonly ts.ResolutionMode[] = [undefined, ts.ModuleKind.ESNext, ts.ModuleKind.CommonJS];
 
+/** `path.posix.resolve` would take a path that starts with a drive letter for a relative one. */
+function fromDirectoryOf(fileName: string, relative: string): string {
+    return path.isAbsolute(relative) ? relative : path.posix.join(path.posix.dirname(fileName), relative);
+}
+
 /** Follows the imports of the project without type-checking it. */
 function follow(
     { fileNames, options }: Project,
@@ -317,8 +322,7 @@ function follow(
     for (const fileName of files) {
         if (files.size > mostFiles) break;
         const { importedFiles, referencedFiles } = ts.preProcessFile(ts.sys.readFile(fileName) ?? "", true, true);
-        for (const { fileName: referenced } of referencedFiles)
-            files.add(path.posix.resolve(path.posix.dirname(fileName), referenced));
+        for (const { fileName: referenced } of referencedFiles) files.add(fromDirectoryOf(fileName, referenced));
         for (const { fileName: specifier } of importedFiles) {
             const resolved = modes
                 .map((mode) => ts.resolveModuleName(specifier, fileName, options, ts.sys, cache, undefined, mode))
@@ -326,7 +330,7 @@ function follow(
             const isOfChangedPackage =
                 specifier.startsWith("#") || packages.some((name) => `${specifier}/`.startsWith(`${name}/`));
             const isRelative = /^\.{0,2}\//.test(specifier);
-            const target = resolved ?? (isRelative ? path.posix.resolve(path.posix.dirname(fileName), specifier) : "");
+            const target = resolved ?? (isRelative ? fromDirectoryOf(fileName, specifier) : "");
             const isSource = resolved !== undefined && /(?<!\.d)\.[cm]?tsx?$/.test(resolved);
             if (isOutput(target, outputs) || (isOfChangedPackage && !isSource)) unfollowed.push(fileName);
             if (resolved && !resolved.includes("/node_modules/")) files.add(resolved);
