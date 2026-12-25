@@ -1,0 +1,7 @@
+{
+  "refuse": "dynamic-access-possible",
+  "spec": [
+    "ECMAScript §10.4.6 Module Namespace Exotic Objects"
+  ],
+  "notes": "The type names the export, but does not lead to it."
+}

@@ -1,0 +1,17 @@
+{
+    "compilerOptions": {
+        "target": "es2022",
+        "module": "nodenext",
+        "lib": [
+            "es2023"
+        ],
+        "strict": true,
+        "types": [],
+        "skipLibCheck": true,
+        "rootDir": ".",
+        "outDir": "dist"
+    },
+    "include": [
+        "*.ts"
+    ]
+}

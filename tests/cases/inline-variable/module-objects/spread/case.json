@@ -1,0 +1,7 @@
+{
+  "refuse": "dynamic-access-possible",
+  "spec": [
+    "ECMAScript §10.4.6 Module Namespace Exotic Objects"
+  ],
+  "notes": "A spread copies all exports."
+}

@@ -1,0 +1,7 @@
+{
+  "refuse": "dynamic-access-possible",
+  "spec": [
+    "TypeScript feature: CommonJS output"
+  ],
+  "notes": "`module.exports` is the object that holds the exports."
+}

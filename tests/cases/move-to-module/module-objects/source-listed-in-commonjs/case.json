@@ -1,0 +1,10 @@
+{
+  "options": {
+    "target": "pricing.ts"
+  },
+  "refuse": "method-used-as-value",
+  "spec": [
+    "TypeScript feature: CommonJS output"
+  ],
+  "notes": "The export of what is imported can come at another place than that of a declaration."
+}

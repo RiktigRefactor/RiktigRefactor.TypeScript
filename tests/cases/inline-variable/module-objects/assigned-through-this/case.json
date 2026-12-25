@@ -1,0 +1,7 @@
+{
+  "refuse": "dynamic-access-possible",
+  "spec": [
+    "TypeScript feature: CommonJS output"
+  ],
+  "notes": "At the top level of a CommonJS module, `this` is `module.exports`."
+}

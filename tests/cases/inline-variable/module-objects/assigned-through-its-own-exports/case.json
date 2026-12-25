@@ -1,0 +1,7 @@
+{
+  "refuse": "dynamic-access-possible",
+  "spec": [
+    "TypeScript feature: CommonJS output"
+  ],
+  "notes": "The assignment gives the export another value, before it is read."
+}

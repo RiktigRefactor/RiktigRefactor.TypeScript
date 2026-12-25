@@ -1,0 +1,6 @@
+{
+  "spec": [
+    "TypeScript feature: CommonJS output"
+  ],
+  "notes": "Comparing `module`, or assigning a fixed name, leaves the export alone."
+}

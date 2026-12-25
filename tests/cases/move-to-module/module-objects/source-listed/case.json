@@ -1,0 +1,9 @@
+{
+  "options": {
+    "target": "pricing.ts"
+  },
+  "spec": [
+    "ECMAScript §10.4.6 Module Namespace Exotic Objects"
+  ],
+  "notes": "An ES module lists its exports by the alphabet, wherever they come from."
+}

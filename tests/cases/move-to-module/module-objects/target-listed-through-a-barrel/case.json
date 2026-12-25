@@ -1,0 +1,10 @@
+{
+  "options": {
+    "target": "pricing.ts"
+  },
+  "refuse": "method-used-as-value",
+  "spec": [
+    "ECMAScript §10.4.6 Module Namespace Exotic Objects"
+  ],
+  "notes": "`export *` passes the new export on."
+}

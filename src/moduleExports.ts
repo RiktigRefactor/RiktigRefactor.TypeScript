@@ -1,6 +1,7 @@
 import ts from "typescript";
 import type { TextEdit } from "./edits.js";
 import { type ExportedNames, exportedNamesOf, withoutAliases } from "./exportedNames.js";
+import { findModuleObjectUsedAsWhole, isEsModuleOfNode, type ModuleObjects } from "./loadedModules.js";
 import { type Analysis, Refusal } from "./methodSupport.js";
 import {
     findDynamicMemberAccesses,
@@ -34,7 +35,8 @@ export function checkExportIsOnlyUsedByName(
 ) {
     const { program, checker } = analysis;
     const exported = exportedNamesOf(program, workspace, declaration);
-    checkModuleIsNotUsedAsValue(analysis, workspace, exported);
+    const givesExport = exportTaker(analysis, exported);
+    checkModuleIsNotUsedAsValue(analysis, workspace, exported.files, givesExport);
     const [access] = findDynamicMemberAccesses(program, workspace, checker, exported.names);
     if (access) {
         throw new Refusal(
@@ -58,22 +60,41 @@ export function checkExportIsOnlyUsedByName(
             given,
         );
     }
+    checkNoModuleObjectIsUsedAsWhole(analysis, workspace, exported.files, givesExport, (name) =>
+        exported.names.includes(name),
+    );
 }
 
 /**
- * Refuses when code could give the module another value for the export, as a test does that replaces a function.
- * CommonJS lets it when the module declares the function, but not when it passes on what it imports.
+ * Refuses when code could see that the target of a move has one more export, or that the module that the function
+ * leaves passes it on instead of declaring it. In CommonJS output that puts the export in another place among the
+ * others, and makes it a getter without a setter, which a test can no longer replace.
  */
-export function checkExportIsNotAssigned(
+export function checkMovedExportIsNotObserved(
     analysis: Analysis,
     workspace: Workspace,
-    declaration: ts.NamedDeclaration,
+    func: ts.FunctionDeclaration,
+    targetFile: ts.SourceFile,
     references: readonly ts.Node[],
 ) {
-    if (isEsModuleOfNode(workspace, declaration.getSourceFile())) return;
     const { program, checker } = analysis;
-    const exported = exportedNamesOf(program, workspace, declaration);
-    checkModuleIsNotUsedAsValue(analysis, workspace, exported, isListed);
+    const targetFiles = filesPassingOn(analysis, workspace, targetFile.fileName);
+    const isTarget = typeOfModuleIn(analysis, targetFiles);
+    checkModuleIsNotUsedAsValue(analysis, workspace, targetFiles, isTarget);
+    const exported = exportedNamesOf(program, workspace, func);
+    const isReplaceable = exported.names.length > 0 && !isEsModuleOfNode(workspace, func.getSourceFile());
+    const isAddedName = (name: string, onlyFrom: readonly string[] | undefined) =>
+        name === func.name!.text &&
+        onlyFrom !== undefined &&
+        onlyFrom.every((fileName) => targetFiles.has(fileName) && !exported.files.has(fileName));
+    if (!isReplaceable) {
+        checkNoModuleObjectIsUsedAsWhole(analysis, workspace, targetFiles, isTarget, (name, _, onlyFrom) =>
+            isAddedName(name, onlyFrom),
+        );
+        return;
+    }
+    const givesExport = exportTaker(analysis, exported);
+    checkModuleIsNotUsedAsValue(analysis, workspace, exported.files, givesExport);
     const checkIsNotAssigned = (name: ts.Node | undefined) => {
         if (!name) return;
         throw new Refusal(
@@ -87,6 +108,92 @@ export function checkExportIsNotAssigned(
         findDynamicMemberAccesses(program, workspace, checker, exported.names, isAssignedMember)[0]?.nameNode,
     );
     checkIsNotAssigned(findNameGivenWithUntypedObject(analysis, workspace, exported.names));
+    checkNoModuleObjectIsUsedAsWhole(
+        analysis,
+        workspace,
+        new Set([...targetFiles, ...exported.files]),
+        (type) => isTarget(type) || givesExport(type),
+        (name, nameNode, onlyFrom) =>
+            isAddedName(name, onlyFrom) || (exported.names.includes(name) && isAssignedMember(nameNode)),
+    );
+}
+
+/** The file, and those that pass on whatever it exports by `export * from`, also through others. */
+function filesPassingOn({ program }: Analysis, workspace: Workspace, fileName: string): Set<string> {
+    const files = new Set([fileName]);
+    for (const passedOn of files) {
+        for (const other of workspace.files.keys()) {
+            const passesOn = program
+                .getSourceFile(other)
+                ?.statements.some(
+                    (statement) =>
+                        ts.isExportDeclaration(statement) &&
+                        !statement.exportClause &&
+                        statement.moduleSpecifier !== undefined &&
+                        ts.isStringLiteral(statement.moduleSpecifier) &&
+                        workspace.resolveModule(statement.moduleSpecifier)?.resolvedFileName === passedOn,
+                );
+            if (passesOn) files.add(other);
+        }
+    }
+    return files;
+}
+
+type TypeTest = (type: ts.Type) => boolean;
+
+/** Tells whether a value of the type has the export as a member. */
+function exportTaker({ checker }: Analysis, { names, symbol }: ExportedNames): TypeTest {
+    const givesExport = (type: ts.Type): boolean => {
+        if (type.isUnionOrIntersection()) return type.types.some(givesExport);
+        return names.some((name) => {
+            const property = type.getProperty(name);
+            return property !== undefined && withoutAliases(checker, property) === symbol;
+        });
+    };
+    return givesExport;
+}
+
+/** Tells whether a type is that of the module of one of the files, also in the form that `import()` gives it. */
+function typeOfModuleIn({ program, checker }: Analysis, files: ReadonlySet<string>): TypeTest {
+    const modules = [...files]
+        .map((fileName) => checker.getSymbolAtLocation(program.getSourceFile(fileName)!))
+        .filter((module) => module !== undefined)
+        .map((module) =>
+            checker
+                .getExportsOfModule(module)
+                .filter((exported) => withoutAliases(checker, exported).flags & ts.SymbolFlags.Value),
+        );
+    const isModule = (type: ts.Type): boolean => {
+        if (type.isUnionOrIntersection()) return type.types.some(isModule);
+        const declaration = (type.getSymbol() as ts.Symbol | undefined)?.valueDeclaration;
+        if (declaration && ts.isSourceFile(declaration)) return files.has(declaration.fileName);
+        return modules.some(
+            (exports) =>
+                exports.length > 0 &&
+                exports.every((exported) => {
+                    const property = type.getProperty(exported.name);
+                    return property && withoutAliases(checker, property) === withoutAliases(checker, exported);
+                }),
+        );
+    };
+    return isModule;
+}
+
+function checkNoModuleObjectIsUsedAsWhole(
+    analysis: Analysis,
+    workspace: Workspace,
+    files: ReadonlySet<string>,
+    isModule: TypeTest,
+    isNameChanged: ModuleObjects["isNameChanged"],
+) {
+    const isKnownModule = (node: ts.Node) => isModule(analysis.checker.getTypeAtLocation(node));
+    const use = findModuleObjectUsedAsWhole(analysis, workspace, { files, isKnownModule, isNameChanged });
+    if (!use) return;
+    throw new Refusal(
+        "dynamic-access-possible",
+        "This may be an object with the exports of a module that the refactoring changes, used other than to take exports from it by fixed names, so the change could be seen.",
+        use,
+    );
 }
 
 /** Finds `module[name]` on a value of type `any`, when a string of the workspace has one of the names. */
@@ -126,13 +233,6 @@ function findNameGivenWithUntypedObject(
         });
     }
     return found;
-}
-
-/** True when Node.js runs the file as an ES module, whose exports only the module itself can change. */
-function isEsModuleOfNode({ compilerOptions }: Workspace, sourceFile: ts.SourceFile): boolean {
-    const module = compilerOptions.module ?? ts.ModuleKind.None;
-    const isForNode = module >= ts.ModuleKind.Node16 && module <= ts.ModuleKind.NodeNext;
-    return isForNode && sourceFile.impliedNodeFormat === ts.ModuleKind.ESNext;
 }
 
 function isAssignedMember(name: ts.Node): boolean {
@@ -180,17 +280,17 @@ export function findModuleWithoutNames(
     return found;
 }
 
-/** Refuses when a module that has the export is used other than to take exports from it by name. */
+/** Refuses when one of the modules is used other than to take exports from it by name. */
 function checkModuleIsNotUsedAsValue(
     { program, checker }: Analysis,
     workspace: Workspace,
-    { names, files, symbol }: ExportedNames,
-    isAlsoAllowed: (use: ts.Expression) => boolean = () => false,
+    files: ReadonlySet<string>,
+    isModuleType: TypeTest,
 ) {
     const refusal = (node: ts.Node) =>
         new Refusal(
             "method-used-as-value",
-            `The module that exports \`${names.join("`, `")}\` is used here as a whole value, or loaded in a way the tool can't follow, so the function could be reached without its name.`,
+            "A module whose exports the refactoring changes is used here as a whole value, or loaded in a way the tool can't follow, so the change could be seen.",
             node,
         );
     const isExposing = (specifier: ts.Node | undefined) =>
@@ -198,24 +298,12 @@ function checkModuleIsNotUsedAsValue(
         ts.isStringLiteralLike(specifier) &&
         files.has(workspace.resolveModule(specifier)?.resolvedFileName ?? "");
     /** Whatever the value came from, such as `import * as`, `await import()`, and `as typeof import("…")`. */
-    const isModule = (node: ts.Node) => hasExport(checker.getTypeAtLocation(node));
-    const hasExport = (type: ts.Type): boolean => {
-        if (type.isUnionOrIntersection()) return type.types.some(hasExport);
-        return names.some((name) => {
-            const property = type.getProperty(name);
-            return property !== undefined && withoutAliases(checker, property) === symbol;
-        });
-    };
+    const isModule = (node: ts.Node) => isModuleType(checker.getTypeAtLocation(node));
     for (const fileName of workspace.files.keys()) {
         forEachDescendant(program.getSourceFile(fileName)!, (node) => {
             if (ts.isNamespaceExport(node) && isExposing(node.parent.moduleSpecifier)) throw refusal(node);
-            if (ts.isCallExpression(node) && loadsAtRunTime(node) && isExposing(node.arguments[0])) {
-                const isImport = node.expression.kind === ts.SyntaxKind.ImportKeyword;
-                const isFollowed = isImport ? isAwaited(node) : isModule(node) || takesMembersByName(node);
-                if (!isFollowed) throw refusal(node);
-            }
             if (!ts.isExpression(node) || ts.isLiteralExpression(node) || !isModule(node)) return;
-            if (!isFollowedModule(node, isModule) && !isAlsoAllowed(node)) throw refusal(node);
+            if (!isFollowedModule(node, isModule)) throw refusal(node);
         });
     }
 }
@@ -245,40 +333,6 @@ function isFollowedModule(node: ts.Expression, isModule: (node: ts.Node) => bool
 
 function takesFromPattern(name: ts.BindingName): boolean {
     return ts.isObjectBindingPattern(name) && name.elements.every((element) => !element.dotDotDotToken);
-}
-
-function loadsAtRunTime({ expression }: ts.CallExpression): boolean {
-    return (
-        expression.kind === ts.SyntaxKind.ImportKeyword ||
-        (ts.isIdentifier(expression) && expression.text === "require")
-    );
-}
-
-/** `await import(…)`, `import(…).then((module) => …)`, and a load whose result is not used. */
-function isAwaited(load: ts.CallExpression): boolean {
-    let value: ts.Node = load;
-    while (ts.isParenthesizedExpression(value.parent)) value = value.parent;
-    const { parent } = value;
-    if (ts.isAwaitExpression(parent) || ts.isExpressionStatement(parent)) return true;
-    if (!ts.isPropertyAccessExpression(parent) || parent.name.text !== "then") return false;
-    const call = parent.parent;
-    if (!ts.isCallExpression(call) || call.expression !== parent) return false;
-    const [callback] = call.arguments;
-    if (!callback || !(ts.isArrowFunction(callback) || ts.isFunctionExpression(callback))) return false;
-    const usesArguments = ts.isFunctionExpression(callback);
-    const [module] = callback.parameters;
-    if (!module) return !usesArguments;
-    const isFollowed = ts.isIdentifier(module.name) || takesFromPattern(module.name);
-    return !usesArguments && !module.dotDotDotToken && !module.type && isFollowed;
-}
-
-/** `require(…).name` and `const { name } = require(…)`, without a rest element. */
-function takesMembersByName(load: ts.CallExpression): boolean {
-    let value: ts.Node = load;
-    while (ts.isParenthesizedExpression(value.parent)) value = value.parent;
-    const { parent } = value;
-    if (ts.isPropertyAccessExpression(parent)) return parent.expression === value;
-    return ts.isVariableDeclaration(parent) && takesFromPattern(parent.name);
 }
 
 /** The `export { … }` specifiers of the declaration's own file that export it, without `from`. */

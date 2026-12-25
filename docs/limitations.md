@@ -20,8 +20,8 @@ Like C#'s `typeof(T).Name`, these observe names as text and are not detected:
 - the number of a function's parameters, such as `f.length`;
 - the keys of an object, such as through `Object.keys`, `JSON.stringify`, or `for…in`, after renaming a property;
 - the reverse mapping of a numeric `enum`;
-- the exports of a module, such as through `Object.values(module)` after Move to Module, or `Object.entries(await import(path))` after Inline Variable;
-- a name that is put together at run time, such as `module["ra" + "te"]` or `key in object`, also when it assigns a CommonJS export;
+- the names of a module's exports after Rename, such as through `Object.keys(module)`;
+- a name that is put together at run time, such as `key in object` after Rename;
 - the source of a function, such as `work.toString()` to run it somewhere else;
 - values that reach a renamed property's type without the compiler seeing it, such as through `as` assertions, `JSON.parse`, or a parameter of type `any` in a package.
 
