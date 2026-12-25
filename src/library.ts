@@ -1,3 +1,4 @@
+import ts from "typescript";
 import type { Workspace } from "./workspace.js";
 import { admitAllowOptionsReliedOn } from "./commitMessage.js";
 import { checkEmittedImports } from "./emittedImports.js";
@@ -35,7 +36,9 @@ function library<Request extends object, Options extends unknown[]>(
         const { commitMessage, ...request } = requested as Request & ExperimentalRequest;
         const [testOptions] = options as { naive?: boolean }[];
         const run = (request: Request): Result => {
-            const result = checkEditedFiles(workspace, refactoring(workspace, request, ...options));
+            const result =
+                refusalForSyntaxErrors(workspace) ??
+                checkEditedFiles(workspace, refactoring(workspace, request, ...options));
             if (testOptions?.naive) return result;
             const { newName } = request as { newName?: string };
             return reportLostComments(workspace, checkEmittedImports(workspace, result, newName));
@@ -44,6 +47,20 @@ function library<Request extends object, Options extends unknown[]>(
         if (commitMessage === false || testOptions?.naive) return result;
         return admitAllowOptionsReliedOn(result, request as Request, run);
     });
+}
+
+/** Type errors don't stop a program from running; a file that does not parse can't be relied on. */
+function refusalForSyntaxErrors(workspace: Workspace): Result | undefined {
+    const program = workspace.createLanguageService().getProgram()!;
+    for (const fileName of workspace.files.keys()) {
+        const sourceFile = program.getSourceFile(fileName);
+        const [error] = sourceFile ? program.getSyntacticDiagnostics(sourceFile) : [];
+        if (!error) continue;
+        const message = `${workspace.relativePath(fileName)} has a syntax error: ${ts.flattenDiagnosticMessageText(error.messageText, " ")}`;
+        const site = { fileName, start: error.start, end: error.start + error.length };
+        return refuse(workspace, "input-has-errors", message, site);
+    }
+    return undefined;
 }
 
 function checkEditedFiles(workspace: Workspace, result: Result): Result {

@@ -13,6 +13,11 @@ export interface CodeExplanation {
 }
 
 export const refusals = {
+    "input-has-errors": {
+        summary: "A file of the program has a syntax error.",
+        why: "In a file that does not parse, a use can be missed or mean something else than in the program that runs.",
+        nextSteps: ["Fix the syntax error at the location of the refusal, then retry."],
+    },
     "no-symbol": {
         summary: "There is no renameable symbol at the cursor.",
         why: "Without a symbol there is nothing to rename or move.",
