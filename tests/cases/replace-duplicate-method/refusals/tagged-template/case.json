@@ -1,0 +1,10 @@
+{
+  "options": {
+    "keep": "addTax"
+  },
+  "refuse": "not-a-duplicate",
+  "spec": [
+    "ECMAScript §13.2.8.4 GetTemplateObject ( templateLiteral )"
+  ],
+  "notes": "The tag function gets another strings object from each of the two templates."
+}

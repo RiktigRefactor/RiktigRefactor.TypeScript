@@ -1,0 +1,9 @@
+{
+  "options": {
+    "keep": "addTax"
+  },
+  "spec": [
+    "ECMAScript §16.2.3.7 Runtime Semantics: Evaluation"
+  ],
+  "notes": "`export default withTax;` gives the function only when it runs; an `export { addTax as default }` would give it at once."
+}

@@ -83,6 +83,12 @@ export function replaceDuplicateFunction(workspace: Workspace, request: ReplaceD
         }
         if (!isSameFunction(duplicate, kept, analysis.checker))
             throw notDuplicate("The two functions are not the same apart from their names.", duplicate.name);
+        const template = findTemplateWithOwnIdentity(duplicate);
+        if (template)
+            throw notDuplicate(
+                "A tag function gets the same strings object at each run of one template, but another one from each template, so it can tell the two functions apart.",
+                template,
+            );
         for (const [own, ownSymbol] of [
             [duplicate, duplicateSymbol],
             [kept, keptSymbol],
@@ -132,12 +138,13 @@ export function replaceDuplicateFunction(workspace: Workspace, request: ReplaceD
             const file = reference.getSourceFile();
             if (isInside(reference, duplicate)) continue;
             if (file === sourceFile && ts.isExportAssignment(call) && !call.isExportEquals) {
+                // Unlike `export { … as default }`, it gives the function only when the statement runs.
                 redirected.push(call);
                 edits.push({
                     fileName,
-                    start: call.getStart(sourceFile),
-                    end: call.end,
-                    newText: `export { ${kept.name.text} as default };`,
+                    start: reference.getStart(sourceFile),
+                    end: reference.end,
+                    newText: kept.name.text,
                 });
                 continue;
             }
@@ -216,6 +223,15 @@ export function replaceDuplicateFunction(workspace: Workspace, request: ReplaceD
             visibleOutsideWarnings(workspace, analysis.program, [duplicate], "it removed"),
         );
     });
+}
+
+/** `String.raw` only reads the strings. */
+function findTemplateWithOwnIdentity(func: ts.Node): ts.Node | undefined {
+    let found: ts.Node | undefined;
+    forEachDescendant(func, (node) => {
+        if (ts.isTaggedTemplateExpression(node) && node.tag.getText() !== "String.raw") found ??= node;
+    });
+    return found;
 }
 
 function exportAs(localName: string, exportedName: string): string {
