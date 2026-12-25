@@ -225,7 +225,7 @@ export const refusals = {
     },
     "method-used-as-value": {
         summary:
-            "The method is referenced other than by a plain call, such as a method reference or an optional call. Move to Module Level: also a function that is compared, stored or returned, because each run creates another object.",
+            "The method is referenced other than by a plain call, such as a method reference or an optional call. Move to Module Level: also a function that is compared, stored or returned, because each run creates another object. A refactoring of an exported function: also its module used as a whole value, such as `Object.values(module)`, or another module that re-exports it by name.",
         why: "A use as a value would see another function, or lose its `this`, after the change.",
         nextSteps: [
             "Change the use to a plain call first, such as by wrapping it in an arrow function, which is a change to check on its own.",
@@ -442,7 +442,7 @@ export const refusals = {
     },
     "not-a-duplicate": {
         summary:
-            "Replace Duplicate Method: the cursor is not on a function declaration, the function to keep is not declared next to it, either is exported, or the two are not identical apart from their names.",
+            "Replace Duplicate Method: the cursor is not on a function declaration, the function to keep is not declared next to it, either is ambient, the duplicate is exported from a namespace, or the two are not identical apart from their names.",
         why: "The calls would run other code than before.",
         nextSteps: [
             "Make the two functions identical apart from their names, then retry.",
@@ -451,10 +451,10 @@ export const refusals = {
     },
     "not-convertible": {
         summary:
-            "Convert to Instance Method: the cursor is not on a same-file, top-level, non-exported function declaration whose first parameter is the receiver, typed as a top-level class of the same file; or the body uses `this`, `super`, or uses the receiver where `this` would differ.",
+            "Convert to Instance Method: the cursor is not on a same-file, top-level function declaration whose first parameter is the receiver, typed as a top-level class of the same file; or the body uses `this`, `super`, or uses the receiver where `this` would differ.",
         why: "No other function is known to behave the same as a method.",
         nextSteps: [
-            "Make the receiver the first parameter of a top-level function that is not exported, typed as a class of the same file.",
+            "Make the receiver the first parameter of a top-level function, typed as a class of the same file.",
         ],
     },
     "depends-on-module": {

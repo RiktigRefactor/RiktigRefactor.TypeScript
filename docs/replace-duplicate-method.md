@@ -15,13 +15,22 @@ function addTax(price: number) { return price * 1.25; }
 const total = addTax(100) + addTax(200);
 ```
 
-Both functions must be declared in the same block or file, must not be exported, and must be the same apart from their own names, whitespace and comments.
+Both functions must be declared in the same block or file, and must be the same apart from their own names, `export` and `default`, whitespace and comments.
 A function that calls itself by its own name counts as the same as one that calls itself by the other name.
+
+## Exported functions
+
+An exported duplicate stays exported, as another name of the function to keep: `export { addTax as withTax };` takes the place of the declaration, and an `export { … }` of it names the function to keep.
+So imports, barrels, `import * as`, `export default` and `import()` in other files go on to work, and their calls run the function to keep.
+Code outside the workspace could be comparing the two or reading the name, so the result has the warning `visible-outside-workspace`.
+
+## What is refused
 
 It refuses when:
 
-- the cursor is not on the name of a function declaration with a body, `keep` is not a function next to it, either function is exported, ambient or has overloads, or the two differ in parameters, types, default values, modifiers or body (`not-a-duplicate`);
-- the duplicate is used other than as the callee of a plain call, such as passed as a callback, compared, or used with `new`, or used in another file, because that would observe which function it is (`method-used-as-value`);
+- the cursor is not on the name of a function declaration with a body, `keep` is not a function next to it, either function is ambient or has overloads, the duplicate is exported from a namespace, or the two differ in parameters, types, default values, modifiers or body (`not-a-duplicate`);
+- the duplicate is used other than as the callee of a plain call, such as passed as a callback, compared, or used with `new`, also in another file, or used in another file without being exported, because that would observe which function it is (`method-used-as-value`);
+- the duplicate is exported, and its module is used as a whole value, such as `Object.values(module)` or `import().then(…)` (`method-used-as-value`), or the name is accessed on a value of type `any` or `unknown` (`dynamic-access-possible`);
 - a name would mean something else after the change (`binding-would-change`).
 
 After the change it type-checks the result and re-binds every identifier.

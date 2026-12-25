@@ -39,7 +39,7 @@ A new code is listed in the release notes.
 | `generic-class` | Make Method Static: the class has type parameters, which a static method can't use. |
 | `receiver-may-be-null` | A call's receiver can't be proved to be an instance of the class: a null receiver would fail at a different point after the change, and another object could have another method, or none. |
 | `class-name-not-in-scope` | The class's name doesn't refer to the class at a call site that would need it. |
-| `method-used-as-value` | The method is referenced other than by a plain call, such as a method reference or an optional call. Move to Module Level: also a function that is compared, stored or returned, because each run creates another object. |
+| `method-used-as-value` | The method is referenced other than by a plain call, such as a method reference or an optional call. Move to Module Level: also a function that is compared, stored or returned, because each run creates another object. A refactoring of an exported function: also its module used as a whole value, such as `Object.values(module)`, or another module that re-exports it by name. |
 | `super-in-body` | Make Method Static: the method uses `super`. |
 | `this-type` | Make Method Static: the method uses `this` as a type. Extract Method: the selection uses `this` as a type, or an expression has the polymorphic `this` type, which it would lose when `this` becomes `self`. |
 | `arguments-in-body` | The method uses `arguments`, whose contents would change. |
@@ -74,8 +74,8 @@ A new code is listed in the release notes.
 | `not-a-nested-function` | Move to Module Level: the cursor is not on a nested function declaration that is defined once, outside the module level. |
 | `captures-variable` | Move to Module Level: the function uses a variable, type, `super`, or other name from an enclosing scope. |
 | `not-a-function` | Extract Object from Arguments: the cursor is not on a function declaration with a body, or it has overloads. |
-| `not-a-duplicate` | Replace Duplicate Method: the cursor is not on a function declaration, the function to keep is not declared next to it, either is exported, or the two are not identical apart from their names. |
-| `not-convertible` | Convert to Instance Method: the cursor is not on a same-file, top-level, non-exported function declaration whose first parameter is the receiver, typed as a top-level class of the same file; or the body uses `this`, `super`, or uses the receiver where `this` would differ. |
+| `not-a-duplicate` | Replace Duplicate Method: the cursor is not on a function declaration, the function to keep is not declared next to it, either is ambient, the duplicate is exported from a namespace, or the two are not identical apart from their names. |
+| `not-convertible` | Convert to Instance Method: the cursor is not on a same-file, top-level function declaration whose first parameter is the receiver, typed as a top-level class of the same file; or the body uses `this`, `super`, or uses the receiver where `this` would differ. |
 | `depends-on-module` | Move to Module: the function uses a name declared in the workspace, which the target would need an import for. |
 | `import-would-change-load-order` | Move to Module: the function's file does not already import the target, the file is in an import cycle, or the existing import would be dropped by the compiler as type-only. Every refactoring: a file imports or exports something only for types, and after the change the compiler would keep that import. |
 | `not-in-function-body` | Extract Method: the selection is not inside the body of a function, method, constructor or accessor: it is at module level, or in a field initializer, a static block, or a parameter's default value. |

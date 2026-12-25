@@ -127,8 +127,7 @@ export const descriptions: Record<RefactoringName, Description> = {
         summary: "Makes a function a method of the class whose instance every call passes as the receiver.",
         useWhen: "a function works mostly on one of its parameters, whose class is yours to change.",
         location: "A cursor on the function's name.",
-        preconditions:
-            "A top-level, non-exported function whose first parameter is a class of the same file, only ever called.",
+        preconditions: "A top-level function whose first parameter is a class of the same file, only ever called.",
         commonRefusals: ["not-convertible", "receiver-may-be-null", "method-used-as-value"],
     },
     "move-to-module": {
@@ -157,7 +156,7 @@ export const descriptions: Record<RefactoringName, Description> = {
         summary: "Calls the identical function `keep` instead of the duplicate, and deletes the duplicate.",
         useWhen: "two functions are the same but for their names, comments and layout.",
         location: "A cursor on the duplicate's name; `options.keep` locates the function to keep.",
-        preconditions: "Both are unexported functions next to each other, identical apart from their names.",
+        preconditions: "Both are functions next to each other, identical apart from their names.",
         commonRefusals: ["not-a-duplicate", "method-used-as-value"],
     },
 };

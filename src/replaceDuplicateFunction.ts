@@ -1,7 +1,9 @@
 import ts from "typescript";
 import { commitMessage, commitTrailer, qualifiedName } from "./commitMessage.js";
 import type { TextEdit } from "./edits.js";
-import { offsetOfCursor, refusingWith } from "./cursorSupport.js";
+import { isImportOrExportName, offsetOfCursor, refusingWith } from "./cursorSupport.js";
+import { newlineOf } from "./expressionSupport.js";
+import { checkExportIsOnlyUsedByName, isExportedFromItsModule, localExportSpecifiers } from "./moduleExports.js";
 import {
     analyze,
     type Analysis,
@@ -37,7 +39,7 @@ export interface KeepLocation {
 }
 
 export function replaceDuplicateFunction(workspace: Workspace, request: ReplaceDuplicateFunctionRequest): Result {
-    const { fileName, offset } = offsetOfCursor(workspace, request.file, request.position);
+    const { fileName, text, offset } = offsetOfCursor(workspace, request.file, request.position);
     const analysis = analyze(workspace);
     return refusingWith(workspace, () => {
         const sourceFile = analysis.program.getSourceFile(fileName)!;
@@ -67,17 +69,16 @@ export function replaceDuplicateFunction(workspace: Workspace, request: ReplaceD
             throw notDuplicate("A function has overloads or merged declarations.");
         }
         for (const declaration of [duplicate, kept]) {
-            if (
-                declaration.modifiers?.some(
-                    (modifier) =>
-                        modifier.kind === ts.SyntaxKind.ExportKeyword || modifier.kind === ts.SyntaxKind.DeclareKeyword,
-                )
-            ) {
-                throw notDuplicate(
-                    "An exported or ambient function may be used where the tool can't see it.",
-                    declaration.name,
-                );
-            }
+            if (declaration.modifiers?.some((modifier) => modifier.kind === ts.SyntaxKind.DeclareKeyword))
+                throw notDuplicate("An ambient function only declares one that exists elsewhere.", declaration.name);
+        }
+        const isExported = isExportedFromItsModule(analysis, duplicate);
+        const isExportModifier = duplicate.modifiers?.some((modifier) => modifier.kind === ts.SyntaxKind.ExportKeyword);
+        if (isExportModifier && !ts.isSourceFile(container)) {
+            throw notDuplicate(
+                "The duplicate is a member of a namespace, whose uses the tool can't redirect.",
+                duplicate.name,
+            );
         }
         const shape = (declaration: ts.FunctionDeclaration) =>
             describe(declaration, declaration.name!.text, analysis.checker);
@@ -107,22 +108,62 @@ export function replaceDuplicateFunction(workspace: Workspace, request: ReplaceD
             throw new Refusal("direct-eval", "The file calls eval directly, which can see names as text.");
         }
         const references = findReferences(analysis, workspace, duplicate);
+        if (isExported) {
+            const isDefault = ts.getCombinedModifierFlags(duplicate) & ts.ModifierFlags.Default;
+            const exportedName = isDefault ? "default" : duplicate.name!.text;
+            checkExportIsOnlyUsedByName(analysis, workspace, sourceFile, exportedName);
+        }
+        const specifiers = localExportSpecifiers(analysis, duplicate);
         const edits: TextEdit[] = [];
+        const redirected: ts.Node[] = [...specifiers];
+        // The duplicate stays exported, as another name of the function to keep.
+        for (const specifier of specifiers) {
+            const exportedAs = specifier.name.getText(sourceFile);
+            const typeOnly = specifier.isTypeOnly ? "type " : "";
+            edits.push({
+                fileName,
+                start: specifier.getStart(sourceFile),
+                end: specifier.end,
+                newText: typeOnly + exportAs(kept.name.text, exportedAs),
+            });
+        }
         for (const reference of references) {
             const call = reference.parent;
-            if (reference.getSourceFile() !== sourceFile || !ts.isIdentifier(reference)) {
-                throw new Refusal("method-used-as-value", "The function is used in another file.", reference);
+            // Imports and exports of the name go on to work, because the module still exports it.
+            if (isExported && isImportOrExportName(reference)) continue;
+            if (!ts.isIdentifier(reference)) {
+                throw new Refusal("method-used-as-value", "The function is used by a string.", reference);
             }
-            if (!(ts.isCallExpression(call) && call.expression === reference) || isInside(reference, duplicate)) {
-                if (!isInside(reference, duplicate)) {
-                    throw new Refusal(
-                        "method-used-as-value",
-                        "The function is used other than by a plain call, so its identity could be observed.",
-                        reference,
-                    );
-                }
-            }
+            const file = reference.getSourceFile();
             if (isInside(reference, duplicate)) continue;
+            if (file === sourceFile && ts.isExportAssignment(call) && !call.isExportEquals) {
+                redirected.push(call);
+                edits.push({
+                    fileName,
+                    start: call.getStart(sourceFile),
+                    end: call.end,
+                    newText: `export { ${kept.name.text} as default };`,
+                });
+                continue;
+            }
+            // In another file, a call of the export calls the function to keep; `ns.name()` too.
+            const callee =
+                file !== sourceFile && ts.isPropertyAccessExpression(call) && call.name === reference
+                    ? call
+                    : reference;
+            if (!(ts.isCallExpression(callee.parent) && callee.parent.expression === callee)) {
+                throw new Refusal(
+                    "method-used-as-value",
+                    "The function is used other than by a plain call, so its identity could be observed.",
+                    reference,
+                );
+            }
+            if (file !== sourceFile) {
+                if (!isExported) {
+                    throw new Refusal("method-used-as-value", "The function is used in another file.", reference);
+                }
+                continue;
+            }
             if (!nameResolvesTo(analysis.checker, reference, kept.name.text, keptSymbol)) {
                 throw new Refusal(
                     "binding-would-change",
@@ -138,16 +179,34 @@ export function replaceDuplicateFunction(workspace: Workspace, request: ReplaceD
             });
         }
         const range = movedRange(sourceFile, duplicate);
-        edits.push({ fileName, start: range.deleteStart, end: range.deleteEnd, newText: "" });
+        let replacement = "";
+        if (isExportModifier) {
+            const isDefault = ts.getCombinedModifierFlags(duplicate) & ts.ModifierFlags.Default;
+            const exportedAs = isDefault ? "default" : duplicate.name!.text;
+            const isWholeLine = text[range.deleteEnd - 1] === "\n";
+            replacement = `export { ${exportAs(kept.name.text, exportedAs)} };${isWholeLine ? newlineOf(text) : ""}`;
+        }
+        edits.push({ fileName, start: range.deleteStart, end: range.deleteEnd, newText: replacement });
         const referencePositions = new Set(references.map((reference) => reference.getStart(sourceFile)));
+        const isRedirected = (node: ts.Node) =>
+            redirected.some((change) => node.getSourceFile() === sourceFile && isInside(node, change));
         const refusal = verifyEdits(workspace, analysis, edits, {
-            expectedKeyOverride: (occurrence) => {
+            expectedKeyOverride: (occurrence, candidate) => {
+                // Uses of the export now reach the function to keep.
+                const declarations = candidate.declarations ?? [];
+                if (candidate === duplicateSymbol || declarations.some(isRedirected)) return "(unchecked)";
                 const inDuplicate =
                     occurrence.fileName === fileName &&
                     occurrence.position >= range.deleteStart &&
                     occurrence.position < range.deleteEnd;
                 const isReference = occurrence.fileName === fileName && referencePositions.has(occurrence.position);
-                return inDuplicate || isReference ? "(unchecked)" : undefined;
+                const isInRedirected = redirected.some(
+                    (change) =>
+                        occurrence.fileName === fileName &&
+                        occurrence.position >= change.getStart(sourceFile) &&
+                        occurrence.position < change.end,
+                );
+                return inDuplicate || isReference || isInRedirected ? "(unchecked)" : undefined;
             },
         });
         if (refusal) return refusal;
@@ -162,6 +221,10 @@ export function replaceDuplicateFunction(workspace: Workspace, request: ReplaceD
             visibleOutsideWarnings(workspace, analysis.program, [duplicate], "it removed"),
         );
     });
+}
+
+function exportAs(localName: string, exportedName: string): string {
+    return localName === exportedName ? localName : `${localName} as ${exportedName}`;
 }
 
 /** Which function `keep` asks for: the one with that name, or the one that the location names. */
@@ -191,6 +254,8 @@ function describe(declaration: ts.FunctionDeclaration, ownName: string, checker:
     const ownSymbol = checker.getSymbolAtLocation(declaration.name!);
     const parts: string[] = [];
     const visit = (node: ts.Node) => {
+        // Whether and how a function is exported is no part of what it does.
+        if (node.kind === ts.SyntaxKind.ExportKeyword || node.kind === ts.SyntaxKind.DefaultKeyword) return;
         if (node === declaration.name) {
             parts.push("<name>");
             return;
