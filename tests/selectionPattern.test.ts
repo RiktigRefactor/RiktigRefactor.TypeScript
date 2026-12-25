@@ -106,7 +106,7 @@ test("the command line takes a pattern, to check a position or to give the locat
     for (const wrong of [["--from", "1:5", "--to", "1:10"], ["--at", "1:5", "--type-name", "T"], []]) {
         const result = rename(...wrong);
         assert.equal(result.exitCode, 2, wrong.join(" "));
-        assert.match(result.err, /Usage:/);
+        assert.match(result.err, /riktig-ts --help/);
     }
 });
 

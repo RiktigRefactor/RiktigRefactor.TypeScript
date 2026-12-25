@@ -368,7 +368,7 @@ for (const [argv, what] of [
         let err = "";
         const exitCode = main(argv, { out: () => undefined, err: (text) => (err += text) }, fakeEnvironment);
         assert.equal(exitCode, 2);
-        assert.match(err, /Usage:/);
+        assert.match(err, /riktig-ts --help/);
         assert.doesNotMatch(err, /This is a bug/);
     });
 }

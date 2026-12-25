@@ -236,7 +236,7 @@ export function main(
         return result.status === "success" ? 0 : 1;
     } catch (error) {
         if (error instanceof UsageError || isBadCommandLine(error))
-            output.err(`${error.message}\n\n${usage}\n`);
+            output.err(`${error.message}\nRun riktig-ts --help for the usage.\n`);
         else {
             output.err(`${error instanceof Error ? error.message : String(error)}\n`);
             if (!(error instanceof RequestError)) output.err(crashNotice(environment()));
