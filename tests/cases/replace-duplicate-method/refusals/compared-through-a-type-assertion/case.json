@@ -1,0 +1,10 @@
+{
+  "options": {
+    "keep": "addTax"
+  },
+  "refuse": "method-used-as-value",
+  "spec": [
+    "ECMAScript §16.2.3 Exports"
+  ],
+  "notes": "Only the type assertion says that the value is the module."
+}

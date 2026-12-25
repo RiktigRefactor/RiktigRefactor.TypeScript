@@ -1,6 +1,7 @@
 import ts from "typescript";
 import { isUsedByEmittedCode } from "./emittedNames.js";
 import { EditMap, positionOf, type TextEdit, toProtocolEdits } from "./edits.js";
+import { findExportTakenFromModule } from "./exportedNames.js";
 import { findMockOf, findNameInManualMock, findNameInMocks } from "./moduleMocks.js";
 import { findUseAsTypeWithOptionalMember } from "./structuralReaders.js";
 import { findUnresolvedImport } from "./moduleGraph.js";
@@ -204,8 +205,8 @@ function checkUsesInOtherFiles(analysis: Analysis, workspace: Workspace, declara
 /** Every identifier in the workspace, other than declaration names, that refers to the symbol. */
 export function findReferences(analysis: Analysis, workspace: Workspace, declaration: ts.NamedDeclaration): ts.Node[] {
     const name = declaration.name!;
-    if (canBeUsedInOtherFiles(analysis.checker, declaration))
-        checkUsesInOtherFiles(analysis, workspace, declaration, name);
+    const isUsableElsewhere = canBeUsedInOtherFiles(analysis.checker, declaration);
+    if (isUsableElsewhere) checkUsesInOtherFiles(analysis, workspace, declaration, name);
     const sourceFile = declaration.getSourceFile();
     const referenced = analysis.service.findReferences(sourceFile.fileName, name.getStart(sourceFile)) ?? [];
     const result: ts.Node[] = [];
@@ -221,7 +222,10 @@ export function findReferences(analysis: Analysis, workspace: Workspace, declara
             if (!result.includes(node)) result.push(node);
         }
     }
-    return result;
+    const taken = isUsableElsewhere ? findExportTakenFromModule(analysis.program, workspace, declaration) : [];
+    const isFound = (use: ts.Node) =>
+        result.some((other) => other.getSourceFile() === use.getSourceFile() && other.getStart() === use.getStart());
+    return [...result, ...taken.filter((use) => !isFound(use))];
 }
 
 function isDeclarationOf(node: ts.Node): boolean {

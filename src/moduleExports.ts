@@ -1,8 +1,8 @@
 import ts from "typescript";
 import type { TextEdit } from "./edits.js";
-import { exportedNamesOf, withoutAliases } from "./exportedNames.js";
+import { type ExportedNames, exportedNamesOf, withoutAliases } from "./exportedNames.js";
 import { type Analysis, Refusal } from "./methodSupport.js";
-import { findDynamicMemberAccesses } from "./semantics.js";
+import { findDynamicMemberAccesses, isParenthesesOrTypeAssertion } from "./semantics.js";
 import { forEachDescendant } from "./syntax.js";
 import type { Workspace } from "./workspace.js";
 
@@ -18,69 +18,90 @@ export function isExportedFromItsModule({ checker }: Analysis, declaration: ts.N
 }
 
 /**
- * Refuses when an export of the module could be reached other than by a name that the language service finds: through
- * the module's namespace as a value, as after `import * as` or `import()`, or through a value of type `any`.
+ * Refuses when an export of the module could be reached other than by a name that the tool finds: through the module's
+ * namespace as a value, as after `import * as` or `import()`, or through a value of type `any`.
  */
 export function checkExportIsOnlyUsedByName(
-    { program, checker }: Analysis,
+    analysis: Analysis,
     workspace: Workspace,
     declaration: ts.NamedDeclaration,
 ) {
-    const { names, files: exposing } = exportedNamesOf(program, workspace, declaration);
-    const exportedName = names.join("`, `");
-    const refusal = (node: ts.Node) =>
-        new Refusal(
-            "method-used-as-value",
-            `The module that exports \`${exportedName}\` is used here as a whole value, or loaded in a way the tool can't follow, so the function could be reached without its name.`,
-            node,
-        );
-    const sourceFiles = [...workspace.files.keys()]
-        .map((fileName) => program.getSourceFile(fileName))
-        .filter((sourceFile) => sourceFile !== undefined);
-    const isExposing = (specifier: ts.Node | undefined) =>
-        specifier !== undefined &&
-        ts.isStringLiteralLike(specifier) &&
-        exposing.has(workspace.resolveModule(specifier)?.resolvedFileName ?? "");
-    for (const sourceFile of sourceFiles) {
-        const namespaces = new Set<ts.Symbol>();
-        forEachDescendant(sourceFile, (node) => {
-            if (ts.isNamespaceImport(node) && isExposing(node.parent.parent.moduleSpecifier)) {
-                namespaces.add(checker.getSymbolAtLocation(node.name)!);
-            } else if (ts.isNamespaceExport(node) && isExposing(node.parent.moduleSpecifier)) {
-                throw refusal(node);
-            } else if (ts.isExternalModuleReference(node) && isExposing(node.expression)) {
-                throw refusal(node);
-            } else if (ts.isCallExpression(node) && loadsAtRunTime(node) && isExposing(node.arguments[0])) {
-                if (!takesMembersByName(node)) throw refusal(node);
-            }
-        });
-        if (namespaces.size === 0) continue;
-        forEachDescendant(sourceFile, (node) => {
-            if (!ts.isIdentifier(node) || ts.isNamespaceImport(node.parent)) return;
-            const symbol = ts.isShorthandPropertyAssignment(node.parent)
-                ? checker.getShorthandAssignmentValueSymbol(node.parent)
-                : ts.isExportSpecifier(node.parent)
-                  ? checker.getExportSpecifierLocalTargetSymbol(node.parent)
-                  : checker.getSymbolAtLocation(node);
-            if (!symbol || !namespaces.has(symbol)) return;
-            const { parent } = node;
-            const namesAMember =
-                (ts.isPropertyAccessExpression(parent) && parent.expression === node) ||
-                (ts.isQualifiedName(parent) && parent.left === node) ||
-                (ts.isElementAccessExpression(parent) &&
-                    parent.expression === node &&
-                    ts.isStringLiteralLike(parent.argumentExpression)) ||
-                ts.isTypeQueryNode(parent);
-            if (!namesAMember) throw refusal(node);
-        });
-    }
-    const [access] = findDynamicMemberAccesses(program, workspace, checker, names);
+    const { program, checker } = analysis;
+    const exported = exportedNamesOf(program, workspace, declaration);
+    checkModuleIsNotUsedAsValue(analysis, workspace, exported);
+    const [access] = findDynamicMemberAccesses(program, workspace, checker, exported.names);
     if (access) {
         throw new Refusal(
             "dynamic-access-possible",
             `\`${access.name}\` is accessed on a value of type \`any\` or \`unknown\`, which may be this module.`,
         );
     }
+}
+
+/** Refuses when a module that has the export is used other than to take exports from it by name. */
+function checkModuleIsNotUsedAsValue(
+    { program, checker }: Analysis,
+    workspace: Workspace,
+    { names, files, symbol }: ExportedNames,
+) {
+    const refusal = (node: ts.Node) =>
+        new Refusal(
+            "method-used-as-value",
+            `The module that exports \`${names.join("`, `")}\` is used here as a whole value, or loaded in a way the tool can't follow, so the function could be reached without its name.`,
+            node,
+        );
+    const isExposing = (specifier: ts.Node | undefined) =>
+        specifier !== undefined &&
+        ts.isStringLiteralLike(specifier) &&
+        files.has(workspace.resolveModule(specifier)?.resolvedFileName ?? "");
+    /** Whatever the value came from, such as `import * as`, `await import()`, and `as typeof import("…")`. */
+    const isModule = (node: ts.Node) => hasExport(checker.getTypeAtLocation(node));
+    const hasExport = (type: ts.Type): boolean => {
+        if (type.isUnionOrIntersection()) return type.types.some(hasExport);
+        return names.some((name) => {
+            const property = type.getProperty(name);
+            return property !== undefined && withoutAliases(checker, property) === symbol;
+        });
+    };
+    for (const fileName of workspace.files.keys()) {
+        forEachDescendant(program.getSourceFile(fileName)!, (node) => {
+            if (ts.isNamespaceExport(node) && isExposing(node.parent.moduleSpecifier)) throw refusal(node);
+            if (ts.isCallExpression(node) && loadsAtRunTime(node) && isExposing(node.arguments[0])) {
+                const isImport = node.expression.kind === ts.SyntaxKind.ImportKeyword;
+                const isFollowed = isImport ? isAwaited(node) : isModule(node) || takesMembersByName(node);
+                if (!isFollowed) throw refusal(node);
+            }
+            const canBeModule = ts.isExpression(node) && !ts.isLiteralExpression(node);
+            if (canBeModule && isModule(node) && !isFollowedModule(node, isModule)) throw refusal(node);
+        });
+    }
+}
+
+/**
+ * True where the module only gives exports by name, or goes to something whose uses are checked as well, because its
+ * type tells that it holds the module.
+ */
+function isFollowedModule(node: ts.Expression, isModule: (node: ts.Node) => boolean): boolean {
+    const { parent } = node;
+    if (ts.isPropertyAccessExpression(parent)) return true;
+    if (ts.isQualifiedName(parent) || ts.isTypeQueryNode(parent) || ts.isExpressionStatement(parent)) return true;
+    if (ts.isElementAccessExpression(parent))
+        return parent.expression === node && ts.isStringLiteralLike(parent.argumentExpression);
+    if (ts.isAwaitExpression(parent) || isParenthesesOrTypeAssertion(parent)) return isModule(parent);
+    if (ts.isBinaryExpression(parent)) {
+        const isAssignment = parent.operatorToken.kind === ts.SyntaxKind.EqualsToken;
+        return isAssignment && ts.isIdentifier(parent.left) && isModule(parent.left);
+    }
+    if (ts.isImportEqualsDeclaration(parent))
+        return !parent.modifiers?.some((modifier) => modifier.kind === ts.SyntaxKind.ExportKeyword);
+    if (ts.isVariableDeclaration(parent) && parent.initializer === node)
+        return takesFromPattern(parent.name) || (ts.isIdentifier(parent.name) && isModule(parent.name));
+    if (ts.isShorthandPropertyAssignment(parent) || ts.isExportSpecifier(parent)) return false;
+    return (parent as ts.NamedDeclaration).name === node || (parent as ts.BindingElement).propertyName === node;
+}
+
+function takesFromPattern(name: ts.BindingName): boolean {
+    return ts.isObjectBindingPattern(name) && name.elements.every((element) => !element.dotDotDotToken);
 }
 
 function loadsAtRunTime({ expression }: ts.CallExpression): boolean {
@@ -90,18 +111,31 @@ function loadsAtRunTime({ expression }: ts.CallExpression): boolean {
     );
 }
 
-/** `(await import(…)).name` and `const { name } = await import(…)`, without a rest element. */
+/** `await import(…)`, `import(…).then((module) => …)`, and a load whose result is not used. */
+function isAwaited(load: ts.CallExpression): boolean {
+    let value: ts.Node = load;
+    while (ts.isParenthesizedExpression(value.parent)) value = value.parent;
+    const { parent } = value;
+    if (ts.isAwaitExpression(parent) || ts.isExpressionStatement(parent)) return true;
+    if (!ts.isPropertyAccessExpression(parent) || parent.name.text !== "then") return false;
+    const call = parent.parent;
+    if (!ts.isCallExpression(call) || call.expression !== parent) return false;
+    const [callback] = call.arguments;
+    if (!callback || !(ts.isArrowFunction(callback) || ts.isFunctionExpression(callback))) return false;
+    const usesArguments = ts.isFunctionExpression(callback);
+    const [module] = callback.parameters;
+    if (!module) return !usesArguments;
+    const isFollowed = ts.isIdentifier(module.name) || takesFromPattern(module.name);
+    return !usesArguments && !module.dotDotDotToken && !module.type && isFollowed;
+}
+
+/** `require(…).name` and `const { name } = require(…)`, without a rest element. */
 function takesMembersByName(load: ts.CallExpression): boolean {
     let value: ts.Node = load;
-    while (ts.isAwaitExpression(value.parent) || ts.isParenthesizedExpression(value.parent)) value = value.parent;
+    while (ts.isParenthesizedExpression(value.parent)) value = value.parent;
     const { parent } = value;
-    if (value === load && load.expression.kind === ts.SyntaxKind.ImportKeyword) return false;
     if (ts.isPropertyAccessExpression(parent)) return parent.expression === value;
-    return (
-        ts.isVariableDeclaration(parent) &&
-        ts.isObjectBindingPattern(parent.name) &&
-        parent.name.elements.every((element) => !element.dotDotDotToken)
-    );
+    return ts.isVariableDeclaration(parent) && takesFromPattern(parent.name);
 }
 
 /** The `export { … }` specifiers of the declaration's own file that export it, without `from`. */
