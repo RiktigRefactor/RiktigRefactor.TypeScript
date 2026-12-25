@@ -53,9 +53,21 @@ function modulesLoadedBy(program: ts.Program, workspace: Workspace, fileName: st
             .map((specifier) => workspace.resolveModule(specifier)?.resolvedFileName)
             .filter((resolved) => resolved !== undefined && workspace.files.has(resolved)) as string[];
         if (specifiers.some((specifier) => isUnresolved(program, workspace, specifier))) loaded = "unknown";
+        if (loadsComputedName(sourceFile)) loaded = "unknown";
         cache.set(fileName, loaded);
     }
     return loaded;
+}
+
+/** `require("./" + name)` or `import(path)`, which can load any module. */
+function loadsComputedName(sourceFile: ts.SourceFile): boolean {
+    let found = false;
+    forEachDescendant(sourceFile, (node) => {
+        if (!ts.isCallExpression(node) || !isImportOrRequire(node.expression)) return;
+        const [name] = node.arguments;
+        if (name && !ts.isStringLiteralLike(name)) found = true;
+    });
+    return found;
 }
 
 /** The names of modules in imports, exports, `require` and `import()`, whose statement or call `matches`. */

@@ -1,0 +1,10 @@
+{
+  "options": {
+    "target": "pricing.ts"
+  },
+  "refuse": "import-would-change-load-order",
+  "spec": [
+    "ECMAScript §16.2.1.6 Cyclic Module Records"
+  ],
+  "notes": "The target loads the file by a name that is computed, while the file waits for the target."
+}
