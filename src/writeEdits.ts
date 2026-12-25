@@ -8,12 +8,43 @@ import { RequestError, type Workspace } from "./workspace.js";
 export function writeEdits(workspace: Workspace, edits: readonly Edit[]) {
     const changed = applyProtocolEdits(workspace, edits);
     for (const fileName of changed.keys()) checkCanRewrite(workspace, fileName);
-    for (const [fileName, text] of changed) fs.writeFileSync(fileName, text);
+    const written: string[] = [];
+    for (const [fileName, text] of changed) {
+        try {
+            written.push(fileName);
+            fs.writeFileSync(fileName, text);
+        } catch (error) {
+            const outcome = restore(workspace, written);
+            throw new RequestError(
+                `${workspace.relativePath(fileName)} could not be written: ${(error as Error).message}. ${outcome}`,
+            );
+        }
+    }
+}
+
+/** Writes back what the files had, and says what that left. */
+function restore(workspace: Workspace, fileNames: readonly string[]): string {
+    const notRestored = fileNames.filter((fileName) => {
+        const before = workspace.files.get(fileName)!;
+        try {
+            if (fs.readFileSync(fileName, "utf8") !== before) fs.writeFileSync(fileName, before);
+            return false;
+        } catch {
+            return true;
+        }
+    });
+    if (notRestored.length === 0) return "Nothing was changed.";
+    const names = notRestored.map((fileName) => workspace.relativePath(fileName));
+    return `These files may be left changed, so check them: ${names.join(", ")}.`;
 }
 
 /** The text was read as UTF-8, so writing it back must not change the bytes that the edits don't touch. */
 function checkCanRewrite(workspace: Workspace, fileName: string) {
     const name = workspace.relativePath(fileName);
+    const cannotBeWritten = new RequestError(
+        `${name} can't be written, so nothing was changed. Make it writable and retry.`,
+    );
+    if (!fs.existsSync(fileName)) throw cannotBeWritten;
     if (leadsOutside(workspace, fileName)) {
         throw new RequestError(
             `${name} is outside the workspace, through a symbolic link, so nothing was changed. Run the tool where the file is.`,
@@ -22,7 +53,7 @@ function checkCanRewrite(workspace: Workspace, fileName: string) {
     try {
         fs.accessSync(fileName, fs.constants.W_OK);
     } catch {
-        throw new RequestError(`${name} can't be written, so nothing was changed. Make it writable and retry.`);
+        throw cannotBeWritten;
     }
     if (!fs.readFileSync(fileName).equals(Buffer.from(workspace.files.get(fileName)!, "utf8"))) {
         throw new RequestError(

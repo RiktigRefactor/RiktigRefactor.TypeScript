@@ -230,12 +230,13 @@ export function main(
         const withCommitMessage = values["commit-message"] === true;
         const request = requestFrom(name, tsconfig, values);
         const { result, workspace } = runRequest(request, undefined, { withCommitMessage });
+        // Written first, so that no result says `success` for changes that could not be written.
+        if (result.status === "success" && values.apply && workspace) writeEdits(workspace, result.edits);
         report(result, values, output, workspace);
-        if (result.status !== "success") return 1;
-        if (values.apply && workspace) writeEdits(workspace, result.edits);
-        return 0;
+        return result.status === "success" ? 0 : 1;
     } catch (error) {
-        if (error instanceof UsageError || isBadCommandLine(error)) output.err(`${error.message}\n\n${usage}\n`);
+        if (error instanceof UsageError || isBadCommandLine(error))
+            output.err(`${error.message}\n\n${usage}\n`);
         else {
             output.err(`${error instanceof Error ? error.message : String(error)}\n`);
             if (!(error instanceof RequestError)) output.err(crashNotice(environment()));
