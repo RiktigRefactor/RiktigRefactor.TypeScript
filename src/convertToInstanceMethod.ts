@@ -1,9 +1,16 @@
 import ts from "typescript";
+import {
+    checkExportIsOnlyUsedByName,
+    isExportedFromItsModule,
+    localExportSpecifiers,
+    removeListItems,
+} from "./moduleExports.js";
 import { commitMessage, commitTrailer, qualifiedName } from "./commitMessage.js";
 import type { TextEdit } from "./edits.js";
 import { lineIndentation, newlineOf } from "./expressionSupport.js";
-import { offsetOfCursor, refusingWith } from "./cursorSupport.js";
+import { isImportOrExportName, offsetOfCursor, refusingWith } from "./cursorSupport.js";
 import {
+    type Analysis,
     analyze,
     checkMemberIsNotOptionalElsewhere,
     findReferences,
@@ -51,8 +58,8 @@ export function convertToInstanceMethod(workspace: Workspace, request: ConvertTo
         if ((symbol.declarations ?? []).length !== 1)
             throw notConvertible("The function has overloads or merged declarations.");
         if (!ts.isSourceFile(func.parent)) throw notConvertible("The function is not at the top level of the file.");
-        if (func.modifiers?.some((modifier) => modifier.kind !== ts.SyntaxKind.AsyncKeyword) || func.asteriskToken) {
-            throw notConvertible("An exported, ambient, or generator function is not converted.");
+        if (ts.getCombinedModifierFlags(func) & ts.ModifierFlags.Ambient || func.asteriskToken) {
+            throw notConvertible("An ambient or generator function is not converted.");
         }
         const receiver = func.parameters[0];
         if (!receiver || !ts.isIdentifier(receiver.name) || receiver.name.text !== request.receiver) {
@@ -147,9 +154,22 @@ export function convertToInstanceMethod(workspace: Workspace, request: ConvertTo
             (type) => type.isClass() && isSubtypeByHeritage(analysis.checker, type, classType),
         );
         const references = findReferences(analysis, workspace, func);
-        const edits: TextEdit[] = [];
-        for (const reference of references) {
+        if (isExportedFromItsModule(analysis, func)) {
+            const isDefault = ts.getCombinedModifierFlags(func) & ts.ModifierFlags.Default;
+            checkExportIsOnlyUsedByName(analysis, workspace, sourceFile, isDefault ? "default" : methodName);
+        }
+        const unexport = removeImportsAndExports(analysis, workspace, func, references);
+        const edits: TextEdit[] = [...unexport.edits];
+        const calls = references.filter((reference) => !isImportOrExportName(reference));
+        const callFiles = new Set(calls.map((reference) => reference.getSourceFile().fileName));
+        if (findDirectEval(analysis.program, workspace, callFiles)) {
+            throw new Refusal("direct-eval", "A file calls eval directly, which can see names as text.");
+        }
+        for (const reference of calls) {
             const call = reference.parent;
+            const callFile = reference.getSourceFile();
+            if (callFile !== sourceFile && !ts.isExternalModule(sourceFile))
+                throw new Refusal("method-used-as-value", "The global function is used in another file.", reference);
             if (
                 !ts.isCallExpression(call) ||
                 call.expression !== reference ||
@@ -170,8 +190,6 @@ export function convertToInstanceMethod(workspace: Workspace, request: ConvertTo
                     call,
                 );
             }
-            if (reference.getSourceFile() !== sourceFile)
-                throw new Refusal("method-used-as-value", "The function is used in another file.", reference);
             checkIsInstanceOf(analysis, workspace, receiverArgument, classDeclaration);
             const needsParentheses = !(
                 ts.isIdentifier(receiverArgument) ||
@@ -182,17 +200,16 @@ export function convertToInstanceMethod(workspace: Workspace, request: ConvertTo
                 ts.isParenthesizedExpression(receiverArgument) ||
                 (ts.isNewExpression(receiverArgument) && receiverArgument.arguments !== undefined)
             );
-            const receiverStart = receiverArgument.getStart(sourceFile);
+            const receiverStart = receiverArgument.getStart(callFile);
             edits.push({
-                fileName,
-                start: call.getStart(sourceFile),
+                fileName: callFile.fileName,
+                start: call.getStart(callFile),
                 end: receiverStart,
                 newText: needsParentheses ? "(" : "",
             });
-            const afterReceiver =
-                call.arguments.length > 1 ? call.arguments[1].getStart(sourceFile) : call.arguments.end;
+            const afterReceiver = call.arguments.length > 1 ? call.arguments[1].getStart(callFile) : call.arguments.end;
             edits.push({
-                fileName,
+                fileName: callFile.fileName,
                 start: receiverArgument.end,
                 end: afterReceiver,
                 newText: `${needsParentheses ? ")" : ""}.${methodName}(`,
@@ -251,7 +268,7 @@ export function convertToInstanceMethod(workspace: Workspace, request: ConvertTo
         const range = movedRange(sourceFile, func);
         edits.push({ fileName, start: range.deleteStart, end: range.deleteEnd, newText: "" });
 
-        const callPositions = new Set(references.map((reference) => reference.getStart(sourceFile)));
+        const callPositions = new Set(calls.map((call) => `${call.getSourceFile().fileName}#${call.getStart()}`));
         const refusal = verifyEdits(workspace, analysis, edits, {
             expectedKeyOverride: (occurrence, candidate) => {
                 if (candidate === symbol || candidate === receiverSymbol) return "(unchecked)";
@@ -263,7 +280,8 @@ export function convertToInstanceMethod(workspace: Workspace, request: ConvertTo
                     occurrence.position < range.deleteEnd
                 )
                     return "(unchecked)";
-                if (occurrence.fileName === fileName && callPositions.has(occurrence.position)) return "(unchecked)";
+                if (callPositions.has(`${occurrence.fileName}#${occurrence.position}`)) return "(unchecked)";
+                if (unexport.removes(occurrence.fileName, occurrence.position)) return "(unchecked)";
                 return undefined;
             },
         });
@@ -279,6 +297,122 @@ export function convertToInstanceMethod(workspace: Workspace, request: ConvertTo
             visibleOutsideWarnings(workspace, analysis.program, [func], "a method in place of the function"),
         );
     });
+}
+
+/**
+ * The function stops being a value, so the `export { … }` of its file and the imports of it go. A module that was
+ * loaded by such an import is still loaded by it.
+ */
+function removeImportsAndExports(
+    analysis: Analysis,
+    workspace: Workspace,
+    func: ts.FunctionDeclaration,
+    references: readonly ts.Node[],
+) {
+    const { checker } = analysis;
+    const edits: TextEdit[] = [];
+    const removedRanges: TextEdit[] = [];
+    const exported = new Set<ts.Node>(localExportSpecifiers(analysis, func));
+    for (const list of new Set([...exported].map((specifier) => specifier.parent as ts.NamedExports))) {
+        const sourceFile = list.getSourceFile();
+        edits.push(...removeListItems(sourceFile, list.elements, exported));
+    }
+    const imports = new Map<ts.ImportDeclaration, Set<ts.Node>>();
+    for (const reference of references) {
+        // The language service can give the whole specifier or the name in it.
+        const parent =
+            ts.isImportSpecifier(reference) || ts.isExportSpecifier(reference) || ts.isImportClause(reference)
+                ? reference
+                : reference.parent;
+        if (ts.isExportSpecifier(parent)) {
+            if (exported.has(parent)) continue;
+            throw new Refusal("method-used-as-value", "Another module re-exports the function by name.", reference);
+        }
+        if (!ts.isImportSpecifier(parent) && !ts.isImportClause(parent)) continue;
+        const declaration = ts.findAncestor(parent, ts.isImportDeclaration)!;
+        imports.set(declaration, (imports.get(declaration) ?? new Set()).add(parent));
+    }
+    for (const [declaration, removed] of imports) {
+        const sourceFile = declaration.getSourceFile();
+        const { fileName } = sourceFile;
+        const clause = declaration.importClause!;
+        const named = clause.namedBindings;
+        const elements = named && ts.isNamedImports(named) ? named.elements : undefined;
+        const bindings: (ts.ImportClause | ts.ImportSpecifier)[] = [...(elements ?? [])];
+        if (clause.name) bindings.push(clause);
+        const remaining = bindings.filter((binding) => !removed.has(binding));
+        const isUsedAsValue = (binding: ts.ImportClause | ts.ImportSpecifier) =>
+            isUsedAsValueInItsFile(checker, binding.name!);
+        const loads =
+            workspace.compilerOptions.verbatimModuleSyntax === true ||
+            references.some((use) => use.getSourceFile() === sourceFile && !isImportOrExportName(use)) ||
+            bindings.some(isUsedAsValue);
+        if (remaining.length === 0 && !(named && ts.isNamespaceImport(named))) {
+            if (declaration.attributes) {
+                throw new Refusal(
+                    "import-would-change-load-order",
+                    "The import of the function has attributes, which the tool does not rewrite.",
+                    declaration,
+                );
+            }
+            const specifier = declaration.moduleSpecifier.getText(sourceFile);
+            edits.push({
+                fileName,
+                start: declaration.getStart(sourceFile),
+                end: declaration.end,
+                newText: loads ? `import ${specifier};` : "",
+            });
+            removedRanges.push({ fileName, start: clause.getStart(sourceFile), end: clause.end, newText: "" });
+            continue;
+        }
+        if (loads && !remaining.some(isUsedAsValue) && workspace.compilerOptions.verbatimModuleSyntax !== true) {
+            throw new Refusal(
+                "import-would-change-load-order",
+                "The import would be left with names used only as types, so the compiler would no longer load the module.",
+                declaration,
+            );
+        }
+        const removedDefault = removed.has(clause);
+        if (removedDefault) {
+            edits.push({
+                fileName,
+                start: clause.name!.getStart(sourceFile),
+                end: named!.getStart(sourceFile),
+                newText: "",
+            });
+        }
+        if (elements?.some((element) => removed.has(element))) {
+            const isNothingLeft = elements.every((element) => removed.has(element));
+            if (isNothingLeft) edits.push({ fileName, start: clause.name!.end, end: named!.end, newText: "" });
+            else edits.push(...removeListItems(sourceFile, elements, removed));
+        }
+        for (const binding of removed) {
+            const name = (binding as ts.ImportSpecifier | ts.ImportClause).name!;
+            const node = binding === clause ? name : binding;
+            removedRanges.push({ fileName, start: node.getStart(sourceFile), end: node.end, newText: "" });
+        }
+    }
+    const allRemoved = [...removedRanges, ...edits.filter((edit) => edit.newText === "")];
+    return {
+        edits,
+        removes: (fileName: string, position: number) =>
+            allRemoved.some((edit) => edit.fileName === fileName && position >= edit.start && position < edit.end),
+    };
+}
+
+function isUsedAsValueInItsFile(checker: ts.TypeChecker, name: ts.Identifier): boolean {
+    const symbol = checker.getSymbolAtLocation(name);
+    let isUsed = false;
+    forEachDescendant(name.getSourceFile(), (node) => {
+        if (isUsed || node === name || !ts.isIdentifier(node) || ts.findAncestor(node, ts.isImportDeclaration)) return;
+        const used = ts.isShorthandPropertyAssignment(node.parent)
+            ? checker.getShorthandAssignmentValueSymbol(node.parent)
+            : ts.isExportSpecifier(node.parent)
+              ? checker.getExportSpecifierLocalTargetSymbol(node.parent)
+              : checker.getSymbolAtLocation(node);
+        if (used === symbol && !ts.findAncestor(node, ts.isTypeNode)) isUsed = true;
+    });
+    return isUsed;
 }
 
 function isInsideNode(node: ts.Node, container: ts.Node): boolean {

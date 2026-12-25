@@ -2,9 +2,21 @@
 
 Convert to Instance Method turns a top-level function into a method at the end of the class its first parameter is typed as: the receiver parameter is removed, it is written as `this` in the body (including in arrow functions), and every call `total(order, 3)` becomes `order.total(3)`.
 It is the inverse of [Make Method Static](make-method-static.md).
+
+## Exported functions
+
+An exported function is converted with the warning `visible-outside-workspace`, because code outside the workspace could be calling it.
+In the workspace, calls in other files become method calls too, also through `export *` barrels and renaming imports, and the imports of the function and its `export { … }` go.
+An import that is left empty becomes `import "…";`, so the module is still loaded.
+
+## What is refused
+
 It refuses when:
 
-- the function is not a top-level, non-exported function declaration with a body, or the receiver is not the first parameter, or its type is not a top-level class declared in the same file;
+- another module re-exports the function by name, or its module is used as a whole value, such as `Object.keys(module)` or `import().then(…)` (`method-used-as-value`), or the name is accessed on a value of type `any` or `unknown`;
+- the function is called as `module.name(…)` (`conflicting-declaration`);
+- an import of the function would be left with names used only as types, so the module would no longer be loaded (`import-would-change-load-order`);
+- the function is not a top-level function declaration with a body, or the receiver is not the first parameter, or its type is not a top-level class declared in the same file;
 - the body uses `this`, `super`, `new.target` or `arguments`, assigns the receiver, or uses the receiver inside a nested function or class, where `this` would mean something else;
 - the class is generic, or the function is generic;
 - something named like the function is declared or accessed as a member anywhere in the workspace, which the new method might clash or be confused with;

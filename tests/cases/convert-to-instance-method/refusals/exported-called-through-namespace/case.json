@@ -1,0 +1,9 @@
+{
+  "options": {
+    "receiver": "order"
+  },
+  "refuse": "conflicting-declaration",
+  "spec": [
+    "ECMAScript \u00a716.2.3 Exports"
+  ]
+}
