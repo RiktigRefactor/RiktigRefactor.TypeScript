@@ -319,7 +319,9 @@ test("--commit works in a linked worktree", (context) => {
 
 function addSubmodule(context: TestContext, top: string, directory: string) {
     const library = createRepository(context);
-    git(top, "-c", "protocol.file.allow=always", "submodule", "add", "-q", library.top, directory);
+    // Git for Windows converts line endings by default, which would not be the files that are committed here.
+    const settings = ["-c", "protocol.file.allow=always", "-c", "core.autocrlf=false"];
+    git(top, ...settings, "submodule", "add", "-q", library.top, directory);
     configure(path.join(top, directory));
     commitAll(top, "submodule");
 }
