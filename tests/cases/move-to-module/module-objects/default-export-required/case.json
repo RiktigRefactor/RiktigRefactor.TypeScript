@@ -1,0 +1,9 @@
+{
+  "options": {
+    "target": "pricing.ts"
+  },
+  "spec": [
+    "TypeScript feature: CommonJS output"
+  ],
+  "notes": "`require` gives the module itself, so `default` is only its default export, and can be passed on."
+}

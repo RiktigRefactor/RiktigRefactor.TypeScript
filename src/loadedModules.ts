@@ -51,6 +51,7 @@ class UsesInFile {
     private readonly followed = new Set<ts.Symbol>();
     private readonly canBeCommonJs: boolean;
     private loadedFrom: readonly string[] | undefined;
+    private isImported = false;
 
     constructor(
         { program, checker }: Analysis,
@@ -99,6 +100,7 @@ class UsesInFile {
         if (!isLoad || !specifier) return undefined;
         this.loadedFrom = this.filesNamedBy(specifier);
         if (this.loadedFrom && !this.loadedFrom.some((fileName) => this.objects.files.has(fileName))) return undefined;
+        this.isImported = isImport;
         return isImport ? this.followPromise(call) : this.followValue(call);
     }
 
@@ -208,9 +210,9 @@ class UsesInFile {
         return isCalled ? undefined : this.followValue(access);
     }
 
-    /** `import()` of a CommonJS module gives `module.exports` as `default`. */
+    /** `import()` of a CommonJS module gives `module.exports` as `default`; `require()` gives it as it is. */
     private canBeWholeModule(name: string): boolean {
-        return this.canBeCommonJs && (name === "default" || name === "module.exports");
+        return this.isImported && this.canBeCommonJs && (name === "default" || name === "module.exports");
     }
 
     /** A `require` that is passed on can load any module anywhere. */
@@ -234,6 +236,7 @@ class UsesInFile {
     /** `exports`, `module` and `this` of a CommonJS module; those of a module that does not change lead to others. */
     private checkOwnObject(node: ts.Node, isChanged: boolean): ts.Node | undefined {
         this.loadedFrom = [this.sourceFile.fileName];
+        this.isImported = false;
         if (node.kind === ts.SyntaxKind.ThisKeyword && isChanged && isOfModule(node)) return this.followOwn(node);
         if (!ts.isIdentifier(node) || isNameOfMember(node) || this.isDeclaredHere(node)) return undefined;
         if (node.text === "arguments" && isChanged && isOfModule(node)) return node;
