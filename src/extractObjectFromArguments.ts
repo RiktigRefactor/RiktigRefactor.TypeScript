@@ -114,15 +114,7 @@ export function extractObjectFromArguments(workspace: Workspace, request: Extrac
             bindings.push(parameter.initializer ? `${name} = ${parameter.initializer.getText(funcFile)}` : name);
         }
         const references = findReferences(analysis, workspace, func);
-        if (isExportedFromItsModule(analysis, func)) {
-            const isDefault = ts.getCombinedModifierFlags(func) & ts.ModifierFlags.Default;
-            checkExportIsOnlyUsedByName(
-                analysis,
-                workspace,
-                func.getSourceFile(),
-                isDefault ? "default" : func.name.text,
-            );
-        }
+        if (isExportedFromItsModule(analysis, func)) checkExportIsOnlyUsedByName(analysis, workspace, func);
         const edits: TextEdit[] = [];
         const names = grouped.map((parameter) => (parameter.name as ts.Identifier).text);
         for (const reference of references) {

@@ -81,8 +81,7 @@ export function inlineVariable(workspace: Workspace, request: InlineVariableRequ
         // The `export { … }` of the file goes; an import of the name elsewhere is a use that can't be replaced.
         const references = found.filter((reference) => !specifiers.includes(reference.parent as ts.ExportSpecifier));
         if (isExported) {
-            const exportedName = declaration.name.getText(sourceFile);
-            checkExportIsOnlyUsedByName(analysis, workspace, sourceFile, exportedName);
+            checkExportIsOnlyUsedByName(analysis, workspace, declaration);
             const elsewhere = references.find((reference) => reference.getSourceFile() !== sourceFile);
             if (elsewhere) {
                 throw new Refusal(

@@ -1,0 +1,7 @@
+{
+  "refuse": "dynamic-access-possible",
+  "spec": [
+    "ECMAScript §16.2.3 Exports"
+  ],
+  "notes": "The export is `default`, not the name of the variable."
+}

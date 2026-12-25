@@ -154,10 +154,7 @@ export function convertToInstanceMethod(workspace: Workspace, request: ConvertTo
             (type) => type.isClass() && isSubtypeByHeritage(analysis.checker, type, classType),
         );
         const references = findReferences(analysis, workspace, func);
-        if (isExportedFromItsModule(analysis, func)) {
-            const isDefault = ts.getCombinedModifierFlags(func) & ts.ModifierFlags.Default;
-            checkExportIsOnlyUsedByName(analysis, workspace, sourceFile, isDefault ? "default" : methodName);
-        }
+        if (isExportedFromItsModule(analysis, func)) checkExportIsOnlyUsedByName(analysis, workspace, func);
         const unexport = removeImportsAndExports(analysis, workspace, func, references);
         const edits: TextEdit[] = [...unexport.edits];
         const calls = references.filter((reference) => !isImportOrExportName(reference));

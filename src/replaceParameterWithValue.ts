@@ -57,10 +57,7 @@ export function replaceParameterWithValue(workspace: Workspace, request: Replace
         }
 
         const references = findReferences(analysis, workspace, func);
-        if (isExportedFromItsModule(analysis, func)) {
-            const isDefault = ts.getCombinedModifierFlags(func) & ts.ModifierFlags.Default;
-            checkExportIsOnlyUsedByName(analysis, workspace, sourceFile, isDefault ? "default" : func.name.text);
-        }
+        if (isExportedFromItsModule(analysis, func)) checkExportIsOnlyUsedByName(analysis, workspace, func);
         if (references.length === 0)
             throw notParameter(
                 "The function is never called, so there is no value to replace the parameter with.",

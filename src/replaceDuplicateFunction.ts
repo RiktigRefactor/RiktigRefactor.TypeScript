@@ -107,11 +107,7 @@ export function replaceDuplicateFunction(workspace: Workspace, request: ReplaceD
             throw new Refusal("direct-eval", "The file calls eval directly, which can see names as text.");
         }
         const references = findReferences(analysis, workspace, duplicate);
-        if (isExported) {
-            const isDefault = ts.getCombinedModifierFlags(duplicate) & ts.ModifierFlags.Default;
-            const exportedName = isDefault ? "default" : duplicate.name!.text;
-            checkExportIsOnlyUsedByName(analysis, workspace, sourceFile, exportedName);
-        }
+        if (isExported) checkExportIsOnlyUsedByName(analysis, workspace, duplicate);
         const specifiers = localExportSpecifiers(analysis, duplicate);
         const edits: TextEdit[] = [];
         const redirected: ts.Node[] = [...specifiers];

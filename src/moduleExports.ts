@@ -1,5 +1,6 @@
 import ts from "typescript";
 import type { TextEdit } from "./edits.js";
+import { exportedNamesOf, withoutAliases } from "./exportedNames.js";
 import { type Analysis, Refusal } from "./methodSupport.js";
 import { findDynamicMemberAccesses } from "./semantics.js";
 import { forEachDescendant } from "./syntax.js";
@@ -13,11 +14,7 @@ export function isExportedFromItsModule({ checker }: Analysis, declaration: ts.N
     const exportSymbol = checker.getExportSymbolOfSymbol(symbol);
     return checker
         .getExportsOfModule(module)
-        .some((exported) => resolved(checker, exported) === resolved(checker, exportSymbol));
-}
-
-function resolved(checker: ts.TypeChecker, symbol: ts.Symbol): ts.Symbol {
-    return symbol.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(symbol) : symbol;
+        .some((exported) => withoutAliases(checker, exported) === withoutAliases(checker, exportSymbol));
 }
 
 /**
@@ -27,9 +24,10 @@ function resolved(checker: ts.TypeChecker, symbol: ts.Symbol): ts.Symbol {
 export function checkExportIsOnlyUsedByName(
     { program, checker }: Analysis,
     workspace: Workspace,
-    declaringFile: ts.SourceFile,
-    exportedName: string,
+    declaration: ts.NamedDeclaration,
 ) {
+    const { names, files: exposing } = exportedNamesOf(program, workspace, declaration);
+    const exportedName = names.join("`, `");
     const refusal = (node: ts.Node) =>
         new Refusal(
             "method-used-as-value",
@@ -39,24 +37,10 @@ export function checkExportIsOnlyUsedByName(
     const sourceFiles = [...workspace.files.keys()]
         .map((fileName) => program.getSourceFile(fileName))
         .filter((sourceFile) => sourceFile !== undefined);
-    const exposing = new Set([declaringFile.fileName]);
     const isExposing = (specifier: ts.Node | undefined) =>
         specifier !== undefined &&
         ts.isStringLiteralLike(specifier) &&
         exposing.has(workspace.resolveModule(specifier)?.resolvedFileName ?? "");
-    // `export * from` passes the export on, also through several barrels.
-    for (let size = 0; size !== exposing.size;) {
-        size = exposing.size;
-        for (const sourceFile of sourceFiles) {
-            const passesOn = sourceFile.statements.some(
-                (statement) =>
-                    ts.isExportDeclaration(statement) &&
-                    !statement.exportClause &&
-                    isExposing(statement.moduleSpecifier),
-            );
-            if (passesOn) exposing.add(sourceFile.fileName);
-        }
-    }
     for (const sourceFile of sourceFiles) {
         const namespaces = new Set<ts.Symbol>();
         forEachDescendant(sourceFile, (node) => {
@@ -90,11 +74,11 @@ export function checkExportIsOnlyUsedByName(
             if (!namesAMember) throw refusal(node);
         });
     }
-    const [access] = findDynamicMemberAccesses(program, workspace, checker, [exportedName]);
+    const [access] = findDynamicMemberAccesses(program, workspace, checker, names);
     if (access) {
         throw new Refusal(
             "dynamic-access-possible",
-            `\`${exportedName}\` is accessed on a value of type \`any\` or \`unknown\`, which may be this module.`,
+            `\`${access.name}\` is accessed on a value of type \`any\` or \`unknown\`, which may be this module.`,
         );
     }
 }

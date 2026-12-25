@@ -1,0 +1,10 @@
+{
+  "options": {
+    "receiver": "order"
+  },
+  "refuse": "dynamic-access-possible",
+  "spec": [
+    "ECMAScript §16.2.3 Exports"
+  ],
+  "notes": "The export has another name than the function."
+}
