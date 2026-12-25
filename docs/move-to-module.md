@@ -30,6 +30,7 @@ See [refusal-codes.md](../refusal-codes.md) for the codes.
 - The target already declares or can see the function's name (`conflicting-declaration`).
 - The function's name is one that the module system or the compiler's emitted code uses in the target, such as `module` or an undeclared JSX factory (`runtime-protocol-name`).
 - The function names anything but globals and its own declarations (`depends-on-module`), or a global it names would mean something else in the target (`binding-would-change`).
+- The function is exported, its file is not an ES module of Node.js, and something could replace the export, such as `stub(module, "name")`, an assignment, or a use of the module as a whole value: CommonJS lets a module's own function be replaced, but not one that the module imports (`method-used-as-value`).
 - A file calls `eval` directly (`direct-eval`).
 - The result would not compile, or a name would mean something else (`would-introduce-errors`, `binding-would-change`).
 

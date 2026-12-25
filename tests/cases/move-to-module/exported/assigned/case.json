@@ -1,0 +1,11 @@
+{
+  "options": {
+    "target": "pricing.ts"
+  },
+  "refuse": "method-used-as-value",
+  "spec": [
+    "ECMAScript §10.1.9.2 OrdinarySetWithOwnDescriptor",
+    "TypeScript feature: CommonJS output"
+  ],
+  "notes": "The assignment would throw for an export that is a getter."
+}

@@ -79,17 +79,18 @@ export function findDynamicMemberAccesses(
     workspace: Workspace,
     checker: ts.TypeChecker,
     names: readonly string[],
-): NamedSite[] {
-    const sites: NamedSite[] = [];
+    matches: (nameNode: ts.Node) => boolean = () => true,
+): (NamedSite & { nameNode: ts.Node })[] {
+    const sites: (NamedSite & { nameNode: ts.Node })[] = [];
     for (const fileName of workspace.files.keys()) {
         const sourceFile = program.getSourceFile(fileName);
         if (!sourceFile) continue;
         forEachDescendant(sourceFile, (node) => {
             for (const { name, nameNode, object } of membersTakenAt(node)) {
-                if (!names.includes(name)) continue;
+                if (!names.includes(name) || !matches(nameNode)) continue;
                 const type = typeOfObject(checker, object);
                 if (!type || isUntypedObject(type) || isMissingMember(checker, type, name))
-                    sites.push({ name, site: siteOf(sourceFile, nameNode) });
+                    sites.push({ name, nameNode, site: siteOf(sourceFile, nameNode) });
             }
         });
     }

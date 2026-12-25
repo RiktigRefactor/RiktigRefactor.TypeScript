@@ -1,0 +1,10 @@
+{
+  "options": {
+    "target": "pricing.ts"
+  },
+  "spec": [
+    "ECMAScript §10.1.9.2 OrdinarySetWithOwnDescriptor",
+    "TypeScript feature: CommonJS output"
+  ],
+  "notes": "Reading an export goes on to work."
+}

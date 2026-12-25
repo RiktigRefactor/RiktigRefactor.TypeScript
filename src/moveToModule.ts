@@ -13,7 +13,7 @@ import {
     successResult,
     verifyEdits,
 } from "./methodSupport.js";
-import { isExportedFromItsModule } from "./moduleExports.js";
+import { checkExportIsNotAssigned, isExportedFromItsModule } from "./moduleExports.js";
 import { isUsableBeforeItsModuleRan } from "./moduleGraph.js";
 import type { Position, Result } from "./protocol.js";
 import { findDirectEval } from "./semantics.js";
@@ -152,6 +152,7 @@ export function moveToModule(workspace: Workspace, request: MoveToModuleRequest)
             if (reference.getSourceFile() !== sourceFile && !isExported)
                 throw new Refusal("not-movable", "The function is used in another file.", reference);
         }
+        if (isExported) checkExportIsNotAssigned(analysis, workspace, func, references);
 
         if (isUsableBeforeItsModuleRan(analysis.program, workspace, fileName)) {
             throw new Refusal(

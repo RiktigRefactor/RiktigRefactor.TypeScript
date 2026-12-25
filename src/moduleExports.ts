@@ -2,7 +2,12 @@ import ts from "typescript";
 import type { TextEdit } from "./edits.js";
 import { type ExportedNames, exportedNamesOf, withoutAliases } from "./exportedNames.js";
 import { type Analysis, Refusal } from "./methodSupport.js";
-import { findDynamicMemberAccesses, isParenthesesOrTypeAssertion } from "./semantics.js";
+import {
+    findDynamicMemberAccesses,
+    isAssignmentTarget,
+    isParenthesesOrTypeAssertion,
+    skipParenthesesUpward,
+} from "./semantics.js";
 import { forEachDescendant } from "./syntax.js";
 import type { Workspace } from "./workspace.js";
 
@@ -38,11 +43,75 @@ export function checkExportIsOnlyUsedByName(
     }
 }
 
+/**
+ * Refuses when code could give the module another value for the export, as a test does that replaces a function.
+ * CommonJS lets it when the module declares the function, but not when it passes on what it imports.
+ */
+export function checkExportIsNotAssigned(
+    analysis: Analysis,
+    workspace: Workspace,
+    declaration: ts.NamedDeclaration,
+    references: readonly ts.Node[],
+) {
+    if (isEsModuleOfNode(workspace, declaration.getSourceFile())) return;
+    const { program, checker } = analysis;
+    const exported = exportedNamesOf(program, workspace, declaration);
+    checkModuleIsNotUsedAsValue(analysis, workspace, exported, isListed);
+    const checkIsNotAssigned = (name: ts.Node | undefined) => {
+        if (!name) return;
+        throw new Refusal(
+            "method-used-as-value",
+            "This may replace the function in the module that exports it, which is not possible for one that the module imports.",
+            name,
+        );
+    };
+    checkIsNotAssigned(references.find(isAssignedMember));
+    checkIsNotAssigned(
+        findDynamicMemberAccesses(program, workspace, checker, exported.names, isAssignedMember)[0]?.nameNode,
+    );
+    for (const fileName of workspace.files.keys()) {
+        // Such as `stub(module, "total")` and `Object.defineProperty(module, "total", …)`.
+        forEachDescendant(program.getSourceFile(fileName)!, (node) => {
+            if (!ts.isCallExpression(node) || ts.isStringLiteralLike(node.arguments[0] ?? node)) return;
+            const isName = (argument: ts.Node) =>
+                ts.isStringLiteralLike(argument) && exported.names.includes(argument.text);
+            checkIsNotAssigned(node.arguments.slice(1).find(isName));
+        });
+    }
+}
+
+/** True when Node.js runs the file as an ES module, whose exports only the module itself can change. */
+function isEsModuleOfNode({ compilerOptions }: Workspace, sourceFile: ts.SourceFile): boolean {
+    const module = compilerOptions.module ?? ts.ModuleKind.None;
+    const isForNode = module >= ts.ModuleKind.Node16 && module <= ts.ModuleKind.NodeNext;
+    return isForNode && sourceFile.impliedNodeFormat === ts.ModuleKind.ESNext;
+}
+
+function isAssignedMember(name: ts.Node): boolean {
+    const { parent } = name;
+    const isMember =
+        (ts.isPropertyAccessExpression(parent) && parent.name === name) ||
+        (ts.isElementAccessExpression(parent) && parent.argumentExpression === name);
+    if (!isMember) return false;
+    return isAssignmentTarget(parent) || ts.isDeleteExpression(skipParenthesesUpward(parent).parent);
+}
+
+/** `Object.keys(module)` and similar calls, which only read the exports. */
+function isListed({ parent }: ts.Node): boolean {
+    return (
+        ts.isCallExpression(parent) &&
+        ts.isPropertyAccessExpression(parent.expression) &&
+        parent.expression.expression.getText() === "Object" &&
+        ["keys", "values", "entries"].includes(parent.expression.name.text)
+    );
+}
+
 /** Refuses when a module that has the export is used other than to take exports from it by name. */
 function checkModuleIsNotUsedAsValue(
     { program, checker }: Analysis,
     workspace: Workspace,
     { names, files, symbol }: ExportedNames,
+    isAlsoAllowed: (use: ts.Expression) => boolean = () => false,
 ) {
     const refusal = (node: ts.Node) =>
         new Refusal(
@@ -71,8 +140,8 @@ function checkModuleIsNotUsedAsValue(
                 const isFollowed = isImport ? isAwaited(node) : isModule(node) || takesMembersByName(node);
                 if (!isFollowed) throw refusal(node);
             }
-            const canBeModule = ts.isExpression(node) && !ts.isLiteralExpression(node);
-            if (canBeModule && isModule(node) && !isFollowedModule(node, isModule)) throw refusal(node);
+            if (!ts.isExpression(node) || ts.isLiteralExpression(node) || !isModule(node)) return;
+            if (!isFollowedModule(node, isModule) && !isAlsoAllowed(node)) throw refusal(node);
         });
     }
 }

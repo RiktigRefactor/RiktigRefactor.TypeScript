@@ -1,0 +1,11 @@
+{
+  "options": {
+    "target": "pricing.ts"
+  },
+  "refuse": "method-used-as-value",
+  "spec": [
+    "ECMAScript §10.1.9.2 OrdinarySetWithOwnDescriptor",
+    "TypeScript feature: CommonJS output"
+  ],
+  "notes": "CommonJS output has the exports as properties of an object. That of a declared function can be replaced; that of an imported one is a getter."
+}
