@@ -2,6 +2,7 @@ import ts from "typescript";
 import { commitMessage, commitTrailer, definitionOf, qualifiedName } from "./commitMessage.js";
 import { EditMap, locationOf, offsetOf, type TextEdit, toProtocolEdits } from "./edits.js";
 import { isUsedByEmittedCode } from "./emittedNames.js";
+import { findModuleWithoutNames } from "./moduleExports.js";
 import { canBeUsedInOtherFiles, checkHasNoPlatformVariant, checkUsesAreVisible, findRefusal } from "./methodSupport.js";
 import type { Position, RefusalCode, Result, Warning, WarningCode } from "./protocol.js";
 import { refuse, type RefusalSite } from "./results.js";
@@ -230,6 +231,24 @@ export function rename(workspace: Workspace, request: RenameRequest): Result {
                     code: "dynamic-access-possible",
                     message: `\`${access.name}\` is accessed on a value whose type does not say which member it is, so the rename can't tell whether it refers to the renamed member.`,
                     site: access.site,
+                });
+            }
+        }
+        if (!isMember && isExported(symbol!)) {
+            const [module] = renamed
+                .map((declaration) =>
+                    findModuleWithoutNames(
+                        { service, program, checker },
+                        workspace,
+                        declaration as ts.NamedDeclaration,
+                    ),
+                )
+                .filter((node) => node !== undefined);
+            if (module) {
+                uses.push({
+                    code: "dynamic-access-possible",
+                    message: `The module that exports \`${oldName}\` is used here as a value whose type does not have the names of its exports, so the export could be read by its old name.`,
+                    site: siteOf(module.getSourceFile(), module),
                 });
             }
         }

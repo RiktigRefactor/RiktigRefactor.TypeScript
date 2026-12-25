@@ -154,6 +154,32 @@ function isListed({ parent }: ts.Node): boolean {
     );
 }
 
+/**
+ * Finds where a module that has the export is given to something that does not keep the names of its exports, such as a
+ * `Record<string, …>` or a parameter of type `any`, which could read the export by its name.
+ */
+export function findModuleWithoutNames(
+    { program, checker }: Analysis,
+    workspace: Workspace,
+    declaration: ts.NamedDeclaration,
+): ts.Node | undefined {
+    const { names, symbol } = exportedNamesOf(program, workspace, declaration);
+    let found: ts.Node | undefined;
+    for (const fileName of names.length > 0 ? workspace.files.keys() : []) {
+        forEachDescendant(program.getSourceFile(fileName)!, (node) => {
+            if (found || !ts.isExpression(node) || ts.isLiteralExpression(node) || isListed(node)) return;
+            const type = checker.getTypeAtLocation(node);
+            const property = names.map((name) => type.getProperty(name)).find((member) => member !== undefined);
+            if (!property || withoutAliases(checker, property) !== symbol) return;
+            const { parent } = node;
+            const isAsserted = ts.isAsExpression(parent) || ts.isTypeAssertionExpression(parent);
+            const target = isAsserted ? checker.getTypeAtLocation(parent) : checker.getContextualType(node);
+            if (target && (isUntypedObject(target) || target.getStringIndexType())) found = node;
+        });
+    }
+    return found;
+}
+
 /** Refuses when a module that has the export is used other than to take exports from it by name. */
 function checkModuleIsNotUsedAsValue(
     { program, checker }: Analysis,
