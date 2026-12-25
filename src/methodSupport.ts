@@ -525,15 +525,32 @@ export function movedRange(sourceFile: ts.SourceFile, member: ts.Node) {
     return { textStart, deleteStart, deleteEnd, indentation };
 }
 
+function classIndentationOf(sourceFile: ts.SourceFile, classDeclaration: ts.ClassDeclaration): string {
+    const start = classDeclaration.getStart(sourceFile);
+    return /^\s*/.exec(sourceFile.text.slice(lineStart(sourceFile.text, start), start))![0];
+}
+
 export function insertionInto(targetFile: ts.SourceFile, target: ts.ClassDeclaration) {
     const text = targetFile.text;
-    const classIndentation = text.slice(lineStart(text, target.getStart(targetFile)), target.getStart(targetFile));
+    const classIndentation = classIndentationOf(targetFile, target);
     if (target.members.length > 0) {
         const first = target.members[0];
         const firstStart = first.getStart(targetFile);
         const comments = ts.getLeadingCommentRanges(text, first.getFullStart()) ?? [];
         const anchor = comments.length > 0 ? comments[0].pos : firstStart;
         const position = lineStart(text, anchor);
+        // In a class written on one line, the member goes on lines of its own right after the `{`.
+        if (text.slice(position, anchor).trim() !== "") {
+            const indentation = classIndentationOf(targetFile, target) + "    ";
+            const afterBrace = target.members.pos;
+            const alreadyThere = text[afterBrace] === " " ? 1 : 0;
+            return {
+                position: afterBrace,
+                indentation,
+                prefix: "\n" + indentation,
+                suffix: "\n\n" + indentation.slice(alreadyThere),
+            };
+        }
         return {
             position,
             indentation: text.slice(position, anchor),
@@ -542,8 +559,8 @@ export function insertionInto(targetFile: ts.SourceFile, target: ts.ClassDeclara
         };
     }
     const indentation = classIndentation + "    ";
-    const openBrace = text.indexOf("{", target.name!.end);
-    return { position: openBrace + 1, indentation, prefix: "\n" + indentation, suffix: "\n" + classIndentation };
+    // Not the first `{` after the name, which can be in a type argument of the base class.
+    return { position: target.members.pos, indentation, prefix: "\n" + indentation, suffix: "\n" + classIndentation };
 }
 
 /** Changes the indentation of the text's lines after the first, except lines inside string or template literals. */

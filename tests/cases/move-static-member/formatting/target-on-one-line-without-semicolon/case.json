@@ -1,0 +1,8 @@
+{
+  "options": {
+    "target": "tax.ts#Tax"
+  },
+  "spec": [
+    "ECMAScript \u00a715.7 Class Definitions"
+  ]
+}

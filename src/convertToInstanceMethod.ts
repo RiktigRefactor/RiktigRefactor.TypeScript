@@ -250,18 +250,20 @@ export function convertToInstanceMethod(workspace: Workspace, request: ConvertTo
         const members = classDeclaration.members;
         if (members.length > 0) {
             const lastEnd = members[members.length - 1].end;
+            const closingBrace = classDeclaration.end - 1;
+            // A `}` on the last member's line gets a line of its own.
+            const sharesLine = /^[ \t]*$/.test(text.slice(lastEnd, closingBrace));
             edits.push({
                 fileName,
                 start: lastEnd,
-                end: lastEnd,
-                newText: `${newline}${newline}${memberIndentation}${methodText}`,
+                end: sharesLine ? closingBrace : lastEnd,
+                newText: `${newline}${newline}${memberIndentation}${methodText}${sharesLine ? newline + classIndentation : ""}`,
             });
         } else {
-            const openBrace = text.indexOf("{", classDeclaration.name.end);
             edits.push({
                 fileName,
-                start: openBrace + 1,
-                end: openBrace + 1,
+                start: members.pos,
+                end: members.pos,
                 newText: `${newline}${memberIndentation}${methodText}${newline}${classIndentation}`,
             });
         }
