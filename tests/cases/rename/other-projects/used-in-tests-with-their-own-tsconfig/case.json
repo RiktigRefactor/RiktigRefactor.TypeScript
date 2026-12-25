@@ -1,0 +1,13 @@
+{
+  "spec": [
+    "ECMAScript §16.2 Modules"
+  ],
+  "otherProjects": [
+    "tests/tsconfig.json"
+  ],
+  "run": "dist/tests/order.test.js",
+  "options": {
+    "newName": "sum"
+  },
+  "notes": "The tests are not in the tsconfig of the request, so they are found through their own."
+}

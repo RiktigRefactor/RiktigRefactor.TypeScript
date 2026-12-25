@@ -8,7 +8,11 @@ Only a comment that the compiler or a bundler acts on, such as `// @ts-ignore`, 
 See [limitations](https://github.com/RiktigRefactor/riktigrefactor.spec/blob/main/limitations.md) for what is out of scope, such as reflection, serialization by name, and updating comments and strings.
 Rename warns when a string literal equals the old name.
 
-Code outside the workspace is not updated.
+The other projects of the same Git repository are changed too: when a refactoring changes something that other files can use, the tool looks for every `tsconfig*.json` and `jsconfig*.json`, such as one for the tests, and makes the change in each project that has the declaration.
+It refuses when one of them refuses, or uses a build's output instead of the source.
+JavaScript that no tsconfig lists is not read.
+
+Code outside the repository is not updated.
 A refactoring that renames, removes, moves, or re-signs what a module exports or a script declares globally, or a member of it that is not private, succeeds with the warning `visible-outside-workspace`.
 Like C#'s `typeof(T).Name`, these observe names as text and are not detected:
 

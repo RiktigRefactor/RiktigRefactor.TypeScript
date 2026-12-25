@@ -5,6 +5,7 @@ import { checkEmittedImports } from "./emittedImports.js";
 import { requiringOptIn, type ExperimentalRequest } from "./experimental.js";
 import { reportLostComments } from "./lostComments.js";
 import { offsetOf } from "./edits.js";
+import { changeOtherProjects } from "./otherProjects.js";
 import type { Result } from "./protocol.js";
 import { refuse } from "./results.js";
 import { extractIife as extractIifeRefactoring } from "./extractIife.js";
@@ -35,13 +36,20 @@ function library<Request extends object, Options extends unknown[]>(
     return requiringOptIn((workspace: Workspace, requested: Request, ...options: Options) => {
         const { commitMessage, ...request } = requested as Request & ExperimentalRequest;
         const [testOptions] = options as { naive?: boolean }[];
-        const run = (request: Request): Result => {
+        const runIn = (project: Workspace, request: Request): Result => {
             const result =
-                refusalForSyntaxErrors(workspace) ??
-                checkEditedFiles(workspace, refactoring(workspace, request, ...options));
+                refusalForSyntaxErrors(project) ??
+                checkEditedFiles(project, workspace, refactoring(project, request, ...options));
             if (testOptions?.naive) return result;
             const { newName } = request as { newName?: string };
-            return reportLostComments(workspace, checkEmittedImports(workspace, result, newName));
+            return reportLostComments(project, checkEmittedImports(project, result, newName));
+        };
+        const run = (request: Request): Result => {
+            const result = runIn(workspace, request);
+            if (testOptions?.naive) return result;
+            return changeOtherProjects(workspace, result, (project, declaration) =>
+                runIn(project, { ...request, ...declaration }),
+            );
         };
         const result = run(request as Request);
         if (commitMessage === false || testOptions?.naive) return result;
@@ -63,11 +71,13 @@ function refusalForSyntaxErrors(workspace: Workspace): Result | undefined {
     return undefined;
 }
 
-function checkEditedFiles(workspace: Workspace, result: Result): Result {
+/** A file of the workspace that the request is about can be edited when that one can edit it. */
+function checkEditedFiles(workspace: Workspace, requested: Workspace, result: Result): Result {
     if (result.status !== "success") return result;
     for (const edit of new Map(result.edits.map((edit) => [edit.file, edit])).values()) {
         const fileName = workspace.absolutePath(edit.file);
-        const reason = workspace.reasonNotToEdit(fileName);
+        const editor = requested.files.has(fileName) ? requested : workspace;
+        const reason = editor.reasonNotToEdit(fileName);
         if (!reason) continue;
         const start = offsetOf(workspace.files.get(fileName)!, edit.start)!;
         const message = `The change would edit ${edit.file}, but ${reason}.`;

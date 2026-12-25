@@ -19,6 +19,8 @@ export interface ProgramOnDisk {
     links?: Record<string, string>;
     /** The tsconfig, relative to the input. */
     workspace?: string;
+    /** Other tsconfigs to compile as well. */
+    otherProjects?: string[];
     /** The file that Node.js runs after the compiler wrote its output. */
     run?: string;
     nodeArguments?: string[];
@@ -45,14 +47,16 @@ export function writeProgram({ files, links }: ProgramOnDisk): string {
 export function compileAndRunOnDisk(program: ProgramOnDisk): ProgramOutcome {
     const directory = writeProgram(program);
     try {
-        const tsconfig = path.join(directory, program.workspace ?? "tsconfig.json");
-        const { config } = ts.readConfigFile(tsconfig, ts.sys.readFile);
-        const parsed = ts.parseJsonConfigFileContent(config, ts.sys, path.dirname(tsconfig));
-        const compiled = ts.createProgram(parsed.fileNames, parsed.options);
-        const diagnostics = allDiagnostics(compiled);
-        if (diagnostics.length > 0 && !program.hasErrors)
-            return { passed: false, failure: diagnostics.map(describeDiagnostic).join("\n") };
-        compiled.emit();
+        for (const name of [program.workspace ?? "tsconfig.json", ...(program.otherProjects ?? [])]) {
+            const tsconfig = path.join(directory, name);
+            const { config } = ts.readConfigFile(tsconfig, ts.sys.readFile);
+            const parsed = ts.parseJsonConfigFileContent(config, ts.sys, path.dirname(tsconfig));
+            const compiled = ts.createProgram(parsed.fileNames, parsed.options);
+            const diagnostics = allDiagnostics(compiled);
+            if (diagnostics.length > 0 && !program.hasErrors)
+                return { passed: false, failure: diagnostics.map(describeDiagnostic).join("\n") };
+            compiled.emit();
+        }
         const nodeArguments = ["--no-warnings", ...(program.nodeArguments ?? []), program.run ?? "dist/main.js"];
         const run = spawnSync(process.execPath, nodeArguments, { cwd: directory, encoding: "utf8", timeout: 20000 });
         if (run.status !== 0) return { passed: false, failure: `exit ${run.status}: ${run.stderr}${run.stdout}` };

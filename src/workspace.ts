@@ -21,6 +21,9 @@ export class Workspace {
     readonly root: string;
     readonly files: ReadonlyMap<string, string>;
     readonly compilerOptions: ts.CompilerOptions;
+    /** Absent for a workspace that is only in memory. */
+    readonly tsconfig?: string;
+    private readonly filesOfOtherProjects = new Map<string, string>();
     /** Absent for a workspace that is only in memory: then no file under the root but `files` exists. */
     private readonly disk?: FilesOnDisk;
     private readonly host: WorkspaceHost;
@@ -34,7 +37,9 @@ export class Workspace {
         files: ReadonlyMap<string, string>,
         compilerOptions: ts.CompilerOptions,
         disk?: FilesOnDisk,
+        tsconfig?: string,
     ) {
+        this.tsconfig = tsconfig;
         this.root = toForwardSlashes(path.resolve(root));
         this.files = files;
         this.compilerOptions = compilerOptions;
@@ -55,16 +60,30 @@ export class Workspace {
 
     /** Holds every source file that the compiler reads for the project, also those that the tsconfig doesn't list. */
     static fromTsconfig(tsconfigPath: string): Workspace {
+        return Workspace.load(tsconfigPath, path.dirname(path.resolve(tsconfigPath)));
+    }
+
+    /** Another project of the repository, with paths relative to the root of this workspace. */
+    loadOtherProject(tsconfigPath: string, repository: string): Workspace {
+        return Workspace.load(tsconfigPath, this.root, repository);
+    }
+
+    private static load(tsconfigPath: string, root: string, repository = root): Workspace {
         const absoluteConfig = path.resolve(tsconfigPath);
         const config = ts.readConfigFile(absoluteConfig, ts.sys.readFile);
         if (config.error) throw new RequestError(ts.flattenDiagnosticMessageText(config.error.messageText, "\n"));
-        const root = path.dirname(absoluteConfig);
-        const parsed = ts.parseJsonConfigFileContent(config.config, ts.sys, root);
+        const parsed = ts.parseJsonConfigFileContent(
+            config.config,
+            ts.sys,
+            path.dirname(absoluteConfig),
+            undefined,
+            absoluteConfig,
+        );
         const options = { ...parsed.options, noEmit: true };
         const read = (fileName: string) => fs.readFileSync(fileName, "utf8");
         const listed = parsed.fileNames.map((fileName) => toForwardSlashes(path.resolve(fileName)));
         const files = new Map(listed.map((fileName) => [fileName, read(fileName)]));
-        const disk = new FilesOnDisk(toForwardSlashes(root), new Set(listed));
+        const disk = new FilesOnDisk(toForwardSlashes(repository), new Set(listed));
         const program = new Workspace(root, files, options, disk).createLanguageService().getProgram()!;
         const allFiles = new Map(files);
         for (const sourceFile of program.getSourceFiles()) {
@@ -72,7 +91,7 @@ export class Workspace {
             const isOfPackage = program.isSourceFileDefaultLibrary(sourceFile) || fileName.includes("/node_modules/");
             if (!isOfPackage && !allFiles.has(fileName)) allFiles.set(fileName, read(fileName));
         }
-        return new Workspace(root, allFiles, options, disk);
+        return new Workspace(root, allFiles, options, disk, toForwardSlashes(absoluteConfig));
     }
 
     /**
@@ -121,6 +140,16 @@ export class Workspace {
             moduleResolution: ts.ModuleResolutionKind.Bundler,
         };
         return ts.resolveModuleName(name, fromFile, options, this.host).resolvedModule;
+    }
+
+    /** Gives the text of a file that a change edits although only another project of the repository has it. */
+    addFileOfAnotherProject(fileName: string, text: string) {
+        if (!this.files.has(fileName)) this.filesOfOtherProjects.set(fileName, text);
+    }
+
+    /** The text of a file of the workspace, or of another project that a change edits too. */
+    textOf(fileName: string): string | undefined {
+        return this.files.get(fileName) ?? this.filesOfOtherProjects.get(fileName);
     }
 
     readFile(fileName: string): string | undefined {

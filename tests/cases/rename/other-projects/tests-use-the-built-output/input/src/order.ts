@@ -1,0 +1,3 @@
+export function /*|*/total(price: number) {
+    return price * 2;
+}

@@ -1,0 +1,11 @@
+{
+  "spec": [
+    "ECMAScript §16.2 Modules"
+  ],
+  "options": {
+    "newName": "sum"
+  },
+  "refuse": "import-not-resolved",
+  "run": "dist/order.js",
+  "notes": "The tests import what the build writes, which is not there or out of date, so their uses can not be found."
+}

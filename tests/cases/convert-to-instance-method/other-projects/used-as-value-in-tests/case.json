@@ -1,0 +1,14 @@
+{
+  "spec": [
+    "ECMAScript §16.2 Modules"
+  ],
+  "otherProjects": [
+    "tests/tsconfig.json"
+  ],
+  "run": "dist/tests/order.test.js",
+  "options": {
+    "receiver": "order"
+  },
+  "refuse": "method-used-as-value",
+  "notes": "The use that prevents the change is only in the project of the tests."
+}

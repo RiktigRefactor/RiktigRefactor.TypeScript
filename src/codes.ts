@@ -518,7 +518,7 @@ export const refusals = {
     },
     "import-not-resolved": {
         summary:
-            "The compiler doesn't find the file of an import of this project's own code (a relative path, a path alias, or a package of the workspace), or finds JavaScript that it doesn't read, and the refactoring changes something that other files can use.",
+            "The compiler doesn't find the file of an import of this project's own code (a relative path, a path alias, or a package of the workspace), or finds JavaScript that it doesn't read, and the refactoring changes something that other files can use. Or another project of the repository mentions what changes, but uses a build's output, or is too large to read.",
         why: "Uses in that file, or through that import, would be missed.",
         nextSteps: [
             "Make the import resolve: install the packages, generate the missing file, or correct the path.",

@@ -290,7 +290,7 @@ function report(result: Result, values: Values, output: Output, workspace?: Work
     const textEdits = toTextEdits(workspace, result.edits);
     for (const fileName of new Set(textEdits.map((edit) => edit.fileName))) {
         const fileEdits = textEdits.filter((edit) => edit.fileName === fileName);
-        output.out(unifiedDiff(workspace.relativePath(fileName), workspace.files.get(fileName)!, fileEdits));
+        output.out(unifiedDiff(workspace.relativePath(fileName), workspace.textOf(fileName)!, fileEdits));
     }
     if (withCommitMessage) {
         const { subject, body, trailer } = result.commit;

@@ -117,7 +117,7 @@ export function offsetOf(text: string, position: Position): number | undefined {
 }
 
 export function locationOf(workspace: Workspace, fileName: string, start: number, end: number): Location {
-    const text = workspace.files.get(fileName) ?? "";
+    const text = workspace.textOf(fileName) ?? "";
     return { file: workspace.relativePath(fileName), start: positionOf(text, start), end: positionOf(text, end) };
 }
 
@@ -132,7 +132,7 @@ export function toProtocolEdits(workspace: Workspace, edits: readonly TextEdit[]
 export function toTextEdits(workspace: Workspace, edits: readonly Edit[]): TextEdit[] {
     return edits.map((edit) => {
         const fileName = workspace.absolutePath(edit.file);
-        const text = workspace.files.get(fileName);
+        const text = workspace.textOf(fileName);
         if (text === undefined) throw new Error(`The edit's file ${edit.file} is not in the workspace.`);
         const start = offsetOf(text, edit.start);
         const end = offsetOf(text, edit.end);
@@ -146,6 +146,6 @@ export function applyProtocolEdits(workspace: Workspace, edits: readonly Edit[])
     const editMap = new EditMap(toTextEdits(workspace, edits));
     const changed = new Map<string, string>();
     for (const fileName of editMap.changedFiles)
-        changed.set(fileName, editMap.apply(fileName, workspace.files.get(fileName)!));
+        changed.set(fileName, editMap.apply(fileName, workspace.textOf(fileName)!));
     return changed;
 }

@@ -1,0 +1,14 @@
+{
+  "spec": [
+    "ECMAScript §16.2 Modules"
+  ],
+  "otherProjects": [
+    "tests/tsconfig.json"
+  ],
+  "run": "dist/tests/order.test.js",
+  "options": {
+    "target": "src/pricing.ts"
+  },
+  "refuse": "method-used-as-value",
+  "notes": "The CommonJS export is replaced only in the project of the tests."
+}

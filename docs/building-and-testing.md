@@ -22,6 +22,7 @@ A case that needs its own options, packages, links, or files that the tsconfig d
 These fields of `case.json`, which the shared format doesn't have, are for such a case:
 
 - `workspace`: the tsconfig, when it is not `tsconfig.json`.
+- `otherProjects`: other tsconfigs to compile as well, such as the one of the tests.
 - `links`: symbolic links to make before the case runs, from the path of the link to the directory it leads to, such as `{ "node_modules/orders": "packages/orders" }`.
 - `run`: the file that Node.js runs, when it is not `dist/main.js`.
 - `nodeArguments`: arguments for Node.js before that file.

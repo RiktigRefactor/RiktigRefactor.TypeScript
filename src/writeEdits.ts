@@ -25,7 +25,7 @@ export function writeEdits(workspace: Workspace, edits: readonly Edit[]) {
 /** Writes back what the files had, and says what that left. */
 function restore(workspace: Workspace, fileNames: readonly string[]): string {
     const notRestored = fileNames.filter((fileName) => {
-        const before = workspace.files.get(fileName)!;
+        const before = workspace.textOf(fileName)!;
         try {
             if (fs.readFileSync(fileName, "utf8") !== before) fs.writeFileSync(fileName, before);
             return false;
@@ -55,7 +55,7 @@ function checkCanRewrite(workspace: Workspace, fileName: string) {
     } catch {
         throw cannotBeWritten;
     }
-    if (!fs.readFileSync(fileName).equals(Buffer.from(workspace.files.get(fileName)!, "utf8"))) {
+    if (!fs.readFileSync(fileName).equals(Buffer.from(workspace.textOf(fileName)!, "utf8"))) {
         throw new RequestError(
             `${name} is not UTF-8, or changed while the tool ran, so nothing was changed. Save it as UTF-8 and retry.`,
         );

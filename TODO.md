@@ -10,5 +10,7 @@
 - Several locations: Extract Constant and Extract Variable do not take `additionalOccurrences` (`--also`, `--also-selection-pattern`).
 - Batch mode, and with it the MCP `batch` tool.
 - `workspaceRoot` in a result uses `/` on Windows; the protocol asks for the OS's native form.
-- Rename, moves and changed signatures: search the files that belong to the repo but not to the given tsconfig, such as tests with a tsconfig of their own and JavaScript that nothing lists; now their uses are missed, with only the warning `visible-outside-workspace`.
+- JavaScript that belongs to the repo but that no tsconfig lists: its uses are missed, with only the warning `visible-outside-workspace`.
+- Replace Parameter with Value refuses when another project of the repository has the function but never calls it.
+- A project that uses the built output of the changed one, through `references` or a workspace package, is refused; map the output to its source, as the editor does.
 - Exported declarations: Convert to Instance Method refuses calls through `import * as` and re-exports by name, and Inline Variable refuses a variable that another file imports; rewrite those uses too.

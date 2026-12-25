@@ -1,0 +1,13 @@
+{
+  "spec": [
+    "ECMAScript §16.2 Modules"
+  ],
+  "otherProjects": [
+    "tests/tsconfig.json"
+  ],
+  "run": "dist/tests/order.test.js",
+  "options": {
+    "keep": "addTax"
+  },
+  "refuse": "method-used-as-value"
+}
