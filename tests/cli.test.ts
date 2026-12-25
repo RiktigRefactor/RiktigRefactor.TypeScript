@@ -471,5 +471,8 @@ test("--commit-message says that the result relied on an allow option", () => {
     ]);
 
     assert.equal(result.exitCode, 0, result.err);
-    assert.match(result.out, /\n! r Rename[^\n]*\n\n[^\n]*\nBehavior may change: relied on allowDynamicAccess\.\n/);
+    assert.match(
+        result.out,
+        /\n! r Rename[^\n]*\n\n[^\n]*\nBehavior may change: relied on allowDynamicAccess; warned dynamic-access-possible, [^\n]*visible-outside-workspace\.\n/,
+    );
 });

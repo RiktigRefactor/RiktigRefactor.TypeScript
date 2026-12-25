@@ -1,5 +1,5 @@
 import ts from "typescript";
-import type { CommitMessage, Position, Result } from "./protocol.js";
+import type { CommitMessage, Position, Result, WarningCode } from "./protocol.js";
 import { currentToolEnvironment } from "./reportIssue.js";
 import { isParenthesesOrTypeAssertion } from "./semantics.js";
 import { isValidIdentifierText } from "./syntax.js";
@@ -52,12 +52,22 @@ function replayable(value: unknown, fromRoot: (file: string) => string): unknown
     );
 }
 
+/** Whether a warning says that code may stop working, rather than that something else is lost. */
+const tellsOfPossibleBreakage: Record<WarningCode, boolean> = {
+    "comment-lost": false,
+    "visible-outside-workspace": true,
+    "string-mentions-name": true,
+    "dynamic-access-possible": true,
+    "string-names-symbol": true,
+    "caller-info-would-change": true,
+};
+
 const provenPrefix = ". r ";
 const provenClaim = "Behavior-preserving ";
 
 /**
  * A commit message in Arlo's Commit Notation; a refactoring by a trusted tool is `. r`.
- * `admitAllowOptionsReliedOn` changes that for a result that relied on an `allow…` option.
+ * `admitWhatMayBreak` changes that for a result that relied on an `allow…` option or warns that something may break.
  */
 export function commitMessage(
     subject: string,
@@ -71,11 +81,12 @@ export function commitMessage(
 }
 
 /**
- * The result, with a commit message that says `! r` if the request's `allow…` options were needed for it.
- * Finds that out by running the refactoring again without them, so that no refactoring has to report it,
+ * The result, with a commit message that says `! r` if the request's `allow…` options were needed for it, or if it
+ * warns that something may break.
+ * Finds out whether an option was needed by running the refactoring again without them, so that no refactoring has to report it,
  * and a new `allow…` option is covered too. `run` must make the same checks as the run that gave `result`.
  */
-export function admitAllowOptionsReliedOn<Request extends object>(
+export function admitWhatMayBreak<Request extends object>(
     result: Result,
     request: Request,
     run: (request: Request) => Result,
@@ -101,12 +112,16 @@ export function admitAllowOptionsReliedOn<Request extends object>(
     const notNeededAlone = given.filter((option) => !reliedOn.includes(option));
     // Two options can each cover for the other.
     if (notNeededAlone.length > 1 && !makesTheSameEditsWithout(notNeededAlone)) reliedOn = given;
-    if (reliedOn.length === 0) return result;
+    const warned = new Set(result.warnings.map(({ code }) => code).filter((code) => tellsOfPossibleBreakage[code]));
+    const causes: string[] = [];
+    if (reliedOn.length > 0) causes.push(`relied on ${reliedOn.join(", ")}`);
+    if (warned.size > 0) causes.push(`warned ${[...warned].sort().join(", ")}`);
+    if (causes.length === 0) return result;
 
     const { subject, body, trailer } = result.commit;
     const commit = {
         subject: `! r ${subject.slice(provenPrefix.length)}`,
-        body: `${body.slice(provenClaim.length)}\nBehavior may change: relied on ${reliedOn.join(", ")}.`,
+        body: `${body.slice(provenClaim.length)}\nBehavior may change: ${causes.join("; ")}.`,
         trailer,
     };
     return { ...result, commit };

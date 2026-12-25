@@ -3,7 +3,7 @@ import * as fs from "node:fs";
 import * as os from "node:os";
 import * as path from "node:path";
 import { test } from "node:test";
-import { admitAllowOptionsReliedOn, commitMessage } from "../src/commitMessage.js";
+import { admitWhatMayBreak, commitMessage } from "../src/commitMessage.js";
 import { convertToInstanceMethod } from "../src/convertToInstanceMethod.js";
 import { positionOf } from "../src/edits.js";
 import { extractConstant } from "../src/extractConstant.js";
@@ -519,7 +519,7 @@ test("Move to Module Level", () => {
 });
 
 /** An example of each `allow…` option: one where the result relies on it, and one where it changes nothing. */
-const allowOptionExamples: Record<string, { needed: () => Result; notNeeded: () => Result }> = {
+const allowOptionExamples: Record<string, { needed: () => Result; warned: string; notNeeded: () => Result }> = {
     allowCallerInfoChanges: {
         needed: () => {
             const { workspace, file, position } = select({
@@ -530,6 +530,7 @@ const allowOptionExamples: Record<string, { needed: () => Result; notNeeded: () 
             const request = { file, position, target: "pricing.ts#Pricing", experimental: true };
             return moveStaticMemberInLibrary(workspace, { ...request, allowCallerInfoChanges: true });
         },
+        warned: "caller-info-would-change, visible-outside-workspace",
         notNeeded: () => {
             const { workspace, file, start, end } = select('export const greeting = () => /*[*/"Ada"/*]*/;');
             return extractConstantInLibrary(workspace, {
@@ -545,7 +546,8 @@ const allowOptionExamples: Record<string, { needed: () => Result; notNeeded: () 
     allowDynamicAccess: {
         needed: () =>
             renameWithDynamicAccess('export const box = { /*|*/totl: 1 };\nconsole.log((box as any)["totl"]);'),
-        notNeeded: () => renameWithDynamicAccess("export const /*|*/totl = 1;"),
+        warned: "dynamic-access-possible, string-names-symbol, visible-outside-workspace",
+        notNeeded: () => renameWithDynamicAccess("export {};\nconst /*|*/totl = 1;"),
     },
 };
 
@@ -568,13 +570,13 @@ test("Every allow option of every refactoring has an example here", () => {
     assert.deepEqual([...new Set(allowOptions)].sort(), Object.keys(allowOptionExamples).sort());
 });
 
-for (const [option, { needed, notNeeded }] of Object.entries(allowOptionExamples)) {
+for (const [option, { needed, warned, notNeeded }] of Object.entries(allowOptionExamples)) {
     test(`A result that relied on ${option} is \`! r\`, and says so`, () => {
         const { subject, body } = commitOf(needed());
 
         assert.match(subject, /^! r /);
         assert.doesNotMatch(body, /Behavior-preserving/);
-        assert.equal(body.split("\n")[1], `Behavior may change: relied on ${option}.`);
+        assert.equal(body.split("\n")[1], `Behavior may change: relied on ${option}; warned ${warned}.`);
     });
 
     test(`${option} that was given but not needed changes nothing`, () => {
@@ -590,9 +592,44 @@ test("Relied on: the whole message", () => {
 
     assert.deepEqual(commitOf(result), {
         subject: "! r Rename `box.totl` -> `box.total`",
-        body: "Rename across 1 file (1 reference).\nBehavior may change: relied on allowDynamicAccess.",
+        body: "Rename across 1 file (1 reference).\nBehavior may change: relied on allowDynamicAccess; warned dynamic-access-possible, string-names-symbol, visible-outside-workspace.",
         trailer: `Refactor: rename typescript main.ts:1:22 {"allowDynamicAccess":true,"newName":"total"}\n${toolTrailer}`,
     });
+});
+
+test("Warned that something may break: the whole message", () => {
+    const { workspace, file, position } = select("export function /*|*/totl() {}\nexport class Order { totl = totl; }");
+    const result = renameInLibrary(workspace, { file, position, newName: "total", experimental: true });
+
+    assert.deepEqual(commitOf(result), {
+        subject: "! r Rename `totl` -> `total`",
+        body: "Rename across 1 file (2 references).\nBehavior may change: warned visible-outside-workspace.",
+        trailer: `Refactor: rename typescript main.ts:1:17 {"newName":"total"}\n${toolTrailer}`,
+    });
+});
+
+test("A warning about a lost comment leaves the message as it is", () => {
+    const run = (): Result => {
+        const commit = commitMessage("Fake", "Fake", "Refactor: fake");
+        const warnings = [{ code: "comment-lost" as const, message: "A comment is dropped." }];
+        return { status: "success", workspaceRoot: "/project", edits: [], warnings, commit };
+    };
+
+    assert.equal(commitOf(admitWhatMayBreak(run(), {}, run)).subject, ". r Fake");
+});
+
+test("Each warning code is named once, in alphabetical order", () => {
+    const run = (): Result => {
+        const commit = commitMessage("Fake", "Fake", "Refactor: fake");
+        const codes = ["visible-outside-workspace", "string-names-symbol", "visible-outside-workspace"] as const;
+        const warnings = codes.map((code) => ({ code, message: "" }));
+        return { status: "success", workspaceRoot: "/project", edits: [], warnings, commit };
+    };
+
+    assert.equal(
+        commitOf(admitWhatMayBreak(run(), {}, run)).body,
+        "Fake.\nBehavior may change: warned string-names-symbol, visible-outside-workspace.",
+    );
 });
 
 interface TwoOptions {
@@ -608,7 +645,7 @@ function bodyWithTwoOptions(isAccepted: (request: TwoOptions) => boolean): strin
         return { status: "success", workspaceRoot: "/project", edits: [], warnings: [], commit };
     };
     const request = { allowFirst: true, allowSecond: true };
-    return commitOf(admitAllowOptionsReliedOn(run(request), request, run)).body;
+    return commitOf(admitWhatMayBreak(run(request), request, run)).body;
 }
 
 test("Two allow options: only the one that was needed is named", () => {

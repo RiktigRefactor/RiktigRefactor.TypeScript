@@ -1,6 +1,6 @@
 import ts from "typescript";
 import type { Workspace } from "./workspace.js";
-import { admitAllowOptionsReliedOn } from "./commitMessage.js";
+import { admitWhatMayBreak } from "./commitMessage.js";
 import { checkEmittedImports } from "./emittedImports.js";
 import { requiringOptIn, type ExperimentalRequest } from "./experimental.js";
 import { reportLostComments } from "./lostComments.js";
@@ -57,7 +57,7 @@ function library<Request extends object, Options extends unknown[]>(
         };
         const result = run(request as Request);
         if (commitMessage === false || testOptions?.naive) return result;
-        return admitAllowOptionsReliedOn(result, request as Request, run);
+        return admitWhatMayBreak(result, request as Request, run);
     });
 }
 
