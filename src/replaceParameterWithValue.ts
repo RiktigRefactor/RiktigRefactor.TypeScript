@@ -4,6 +4,7 @@ import type { TextEdit } from "./edits.js";
 import { lineIndentation, newlineOf } from "./expressionSupport.js";
 import { isImportOrExportName, isReadOfParameterCount, offsetOfCursor, refusingWith } from "./cursorSupport.js";
 import { analyze, findReferences, Refusal, successResult, verifyEdits } from "./methodSupport.js";
+import { checkExportIsOnlyUsedByName, isExportedFromItsModule } from "./moduleExports.js";
 import type { Position, Result } from "./protocol.js";
 import { identifierAt, forEachDescendant } from "./syntax.js";
 import { isThisParameter, parametersWithArguments } from "./semantics.js";
@@ -56,6 +57,10 @@ export function replaceParameterWithValue(workspace: Workspace, request: Replace
         }
 
         const references = findReferences(analysis, workspace, func);
+        if (isExportedFromItsModule(analysis, func)) {
+            const isDefault = ts.getCombinedModifierFlags(func) & ts.ModifierFlags.Default;
+            checkExportIsOnlyUsedByName(analysis, workspace, sourceFile, isDefault ? "default" : func.name.text);
+        }
         if (references.length === 0)
             throw notParameter(
                 "The function is never called, so there is no value to replace the parameter with.",

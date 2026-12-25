@@ -4,6 +4,7 @@ import { type TextEdit } from "./edits.js";
 import { lineIndentation, newlineOf, isReservedOrInvalidName } from "./expressionSupport.js";
 import { isImportOrExportName, isReadOfParameterCount, offsetOfCursor, refusingWith } from "./cursorSupport.js";
 import { analyze, findReferences, Refusal, successResult, verifyEdits } from "./methodSupport.js";
+import { checkExportIsOnlyUsedByName, isExportedFromItsModule } from "./moduleExports.js";
 import type { Position, Result } from "./protocol.js";
 import { isThisParameter, parametersWithArguments } from "./semantics.js";
 import { forEachDescendant, identifierAt } from "./syntax.js";
@@ -113,6 +114,15 @@ export function extractObjectFromArguments(workspace: Workspace, request: Extrac
             bindings.push(parameter.initializer ? `${name} = ${parameter.initializer.getText(funcFile)}` : name);
         }
         const references = findReferences(analysis, workspace, func);
+        if (isExportedFromItsModule(analysis, func)) {
+            const isDefault = ts.getCombinedModifierFlags(func) & ts.ModifierFlags.Default;
+            checkExportIsOnlyUsedByName(
+                analysis,
+                workspace,
+                func.getSourceFile(),
+                isDefault ? "default" : func.name.text,
+            );
+        }
         const edits: TextEdit[] = [];
         const names = grouped.map((parameter) => (parameter.name as ts.Identifier).text);
         for (const reference of references) {

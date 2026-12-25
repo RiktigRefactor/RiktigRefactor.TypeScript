@@ -37,6 +37,8 @@ It refuses when:
 
 After the change it type-checks the result and re-binds every identifier.
 
+For an exported function it also refuses when its module is used as a whole value, such as `Object.values(module)` or `import().then(…)` (`method-used-as-value`), or its name is accessed on a value of type `any` or `unknown` (`dynamic-access-possible`).
+
 ## Command
 
 ```shell
