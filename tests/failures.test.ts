@@ -48,8 +48,20 @@ test("a type error is no reason to refuse", () => {
 });
 
 for (const [what, spoil, message] of [
-    ["changed", (file: string) => fs.writeFileSync(file, a + "// more\n"), /changed while the tool ran/],
-    ["was deleted", (file: string) => fs.rmSync(file), /a\.ts can't be written/],
+    [
+        "changed",
+        (file: string) => {
+            fs.writeFileSync(file, a + "// more\n");
+        },
+        /changed while the tool ran/,
+    ],
+    [
+        "was deleted",
+        (file: string) => {
+            fs.rmSync(file);
+        },
+        /a\.ts can't be written/,
+    ],
 ] as const) {
     test(`nothing is written when a file ${what} meanwhile`, () => {
         const directory = createProject({ "a.ts": a, "b.ts": 'import { total } from "./a.js";\ntotal;\n' });
@@ -61,7 +73,12 @@ for (const [what, spoil, message] of [
         assert.ok(result.status === "success" && workspace);
         const other = fs.readFileSync(path.join(directory, "b.ts"), "utf8");
         spoil(path.join(directory, "a.ts"));
-        assert.throws(() => writeEdits(workspace, result.edits), { constructor: RequestError, message });
+        assert.throws(
+            () => {
+                writeEdits(workspace, result.edits);
+            },
+            { constructor: RequestError, message },
+        );
         assert.equal(fs.readFileSync(path.join(directory, "b.ts"), "utf8"), other);
     });
 }
