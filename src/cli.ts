@@ -9,11 +9,12 @@ import { unifiedDiff } from "./diff.js";
 import { explainCode, formatGuidance, unknownCodeMessage } from "./explain.js";
 import { toTextEdits } from "./edits.js";
 import { installInstructionsFrom } from "./installInstructions.js";
-import type { Position, Result } from "./protocol.js";
+import type { Position, Result, SuccessResult, Warning } from "./protocol.js";
 import { currentDoctorContext, doctorCommand } from "./doctor.js";
 import { startCheckingForNewerVersion } from "./newerVersion.js";
 import { crashNotice, currentToolEnvironment, issueDraft, type ToolEnvironment } from "./reportIssue.js";
 import { writeEdits } from "./writeEdits.js";
+import { commitFiles, refusalBeforeApplying } from "./gitCommit.js";
 import { RequestError, Workspace } from "./workspace.js";
 
 export interface Output {
@@ -40,27 +41,27 @@ const usage = `Usage:
   riktig-ts doctor [--workspace tsconfig.json] [--json]
       Checks whether the tool can refactor in a workspace. It changes nothing.
 
-  riktig-ts rename --workspace tsconfig.json --file src/foo.ts --at 12:5 --new-name count [--allow-dynamic-access] --experimental [--apply] [--json]
-  riktig-ts extract-iife --workspace tsconfig.json --file src/foo.ts --from 12:19 --to 12:30 --experimental [--apply] [--json]
-  riktig-ts extract-method --workspace tsconfig.json --file src/foo.ts --from 12:19 --to 12:30 --new-name computeTotal --experimental [--apply] [--json]
-  riktig-ts make-method-static --workspace tsconfig.json --file src/foo.ts --at 12:5 [--receiver-name order] --experimental [--apply] [--json]
-  riktig-ts move-static-member --workspace tsconfig.json --file src/foo.ts --at 12:5 --target src/pricing.ts#Pricing [--allow-caller-info-changes] --experimental [--apply] [--json]
+  riktig-ts rename --workspace tsconfig.json --file src/foo.ts --at 12:5 --new-name count [--allow-dynamic-access] --experimental [--apply] [--commit] [--json]
+  riktig-ts extract-iife --workspace tsconfig.json --file src/foo.ts --from 12:19 --to 12:30 --experimental [--apply] [--commit] [--json]
+  riktig-ts extract-method --workspace tsconfig.json --file src/foo.ts --from 12:19 --to 12:30 --new-name computeTotal --experimental [--apply] [--commit] [--json]
+  riktig-ts make-method-static --workspace tsconfig.json --file src/foo.ts --at 12:5 [--receiver-name order] --experimental [--apply] [--commit] [--json]
+  riktig-ts move-static-member --workspace tsconfig.json --file src/foo.ts --at 12:5 --target src/pricing.ts#Pricing [--allow-caller-info-changes] --experimental [--apply] [--commit] [--json]
 
-  riktig-ts extract-variable --workspace tsconfig.json --file src/foo.ts --from 12:19 --to 12:30 --new-name subtotal --experimental [--apply] [--json]
-  riktig-ts extract-constant --workspace tsconfig.json --file src/foo.ts --from 12:19 --to 12:30 --new-name TAX_RATE --experimental [--apply] [--json]
-  riktig-ts inline-variable --workspace tsconfig.json --file src/foo.ts --at 12:11 --experimental [--apply] [--json]
-  riktig-ts remove-unused-import --workspace tsconfig.json --file src/foo.ts --at 1:10 --experimental [--apply] [--json]
-  riktig-ts introduce-guard-clause --workspace tsconfig.json --file src/foo.ts --at 12:5 --experimental [--apply] [--json]
-  riktig-ts move-to-module-level --workspace tsconfig.json --file src/foo.ts --at 12:5 --experimental [--apply] [--json]
-  riktig-ts remove-dead-assignment --workspace tsconfig.json --file src/foo.ts --at 12:5 --experimental [--apply] [--json]
-  riktig-ts replace-parameter-with-value --workspace tsconfig.json --file src/foo.ts --at 12:5 --experimental [--apply] [--json]
-  riktig-ts return-from-each-branch --workspace tsconfig.json --file src/foo.ts --at 12:5 --experimental [--apply] [--json]
-  riktig-ts unroll-loop --workspace tsconfig.json --file src/foo.ts --at 12:5 --experimental [--apply] [--json]
-  riktig-ts convert-to-instance-method --workspace tsconfig.json --file src/foo.ts --at 12:10 --receiver order --experimental [--apply] [--json]
-  riktig-ts move-to-module --workspace tsconfig.json --file src/foo.ts --at 12:10 --target src/pricing.ts [--allow-caller-info-changes] --experimental [--apply] [--json]
-  riktig-ts inline-function --workspace tsconfig.json --file src/foo.ts --at 12:5 --experimental [--apply] [--json]
-  riktig-ts extract-object-from-arguments --workspace tsconfig.json --file src/foo.ts --at 12:10 --parameters price,qty --type-name QuoteLine --experimental [--apply] [--json]
-  riktig-ts replace-duplicate-method --workspace tsconfig.json --file src/foo.ts --at 12:10 --keep-at 3:10 [--keep-file src/foo.ts] --experimental [--apply] [--json]
+  riktig-ts extract-variable --workspace tsconfig.json --file src/foo.ts --from 12:19 --to 12:30 --new-name subtotal --experimental [--apply] [--commit] [--json]
+  riktig-ts extract-constant --workspace tsconfig.json --file src/foo.ts --from 12:19 --to 12:30 --new-name TAX_RATE --experimental [--apply] [--commit] [--json]
+  riktig-ts inline-variable --workspace tsconfig.json --file src/foo.ts --at 12:11 --experimental [--apply] [--commit] [--json]
+  riktig-ts remove-unused-import --workspace tsconfig.json --file src/foo.ts --at 1:10 --experimental [--apply] [--commit] [--json]
+  riktig-ts introduce-guard-clause --workspace tsconfig.json --file src/foo.ts --at 12:5 --experimental [--apply] [--commit] [--json]
+  riktig-ts move-to-module-level --workspace tsconfig.json --file src/foo.ts --at 12:5 --experimental [--apply] [--commit] [--json]
+  riktig-ts remove-dead-assignment --workspace tsconfig.json --file src/foo.ts --at 12:5 --experimental [--apply] [--commit] [--json]
+  riktig-ts replace-parameter-with-value --workspace tsconfig.json --file src/foo.ts --at 12:5 --experimental [--apply] [--commit] [--json]
+  riktig-ts return-from-each-branch --workspace tsconfig.json --file src/foo.ts --at 12:5 --experimental [--apply] [--commit] [--json]
+  riktig-ts unroll-loop --workspace tsconfig.json --file src/foo.ts --at 12:5 --experimental [--apply] [--commit] [--json]
+  riktig-ts convert-to-instance-method --workspace tsconfig.json --file src/foo.ts --at 12:10 --receiver order --experimental [--apply] [--commit] [--json]
+  riktig-ts move-to-module --workspace tsconfig.json --file src/foo.ts --at 12:10 --target src/pricing.ts [--allow-caller-info-changes] --experimental [--apply] [--commit] [--json]
+  riktig-ts inline-function --workspace tsconfig.json --file src/foo.ts --at 12:5 --experimental [--apply] [--commit] [--json]
+  riktig-ts extract-object-from-arguments --workspace tsconfig.json --file src/foo.ts --at 12:10 --parameters price,qty --type-name QuoteLine --experimental [--apply] [--commit] [--json]
+  riktig-ts replace-duplicate-method --workspace tsconfig.json --file src/foo.ts --at 12:10 --keep-at 3:10 [--keep-file src/foo.ts] --experimental [--apply] [--commit] [--json]
 
 Every refactoring is experimental, so each one also needs --experimental.
 Positions are line:column, 1-based; columns count Unicode scalar values.
@@ -70,8 +71,9 @@ at the cursor; with one capturing group, the group is what is acted on. Leave ou
 a pattern with a group find the place. --range 12:19-12:30 is the same as --from and --to.
 --keep-selection-pattern does the same for --keep-at.
 Without --apply, prints a unified diff. With --json, prints the protocol result instead.
+--commit implies --apply, then commits only the edited files, with the message of --commit-message.
 --commit-message also prints a commit message for the change, or with --json adds it to the result as \`commit\`.
-Exit codes: 0 success, 1 refused, 2 error.
+Exit codes: 0 success, 1 refused, 2 error, 3 --commit applied the change but git made no commit.
 
 AI agents: run \`riktig-ts skill\` before using this tool.`;
 
@@ -89,6 +91,7 @@ const commonOptions = {
     apply: { type: "boolean" },
     json: { type: "boolean" },
     "commit-message": { type: "boolean" },
+    commit: { type: "boolean" },
     experimental: { type: "boolean" },
 } as const;
 
@@ -227,9 +230,13 @@ export function main(
             report(refusal, values, output);
             return 1;
         }
-        const withCommitMessage = values["commit-message"] === true;
         const request = requestFrom(name, tsconfig, values);
-        const { result, workspace } = runRequest(request, undefined, { withCommitMessage });
+        const { result, workspace } = runRequest(request, undefined, { withCommitMessage: hasCommitMessage(values) });
+        if (result.status === "success" && workspace && values.commit) {
+            const { result: committed, exitCode } = applyAndCommit(workspace, result);
+            report(committed, values, output, workspace);
+            return exitCode;
+        }
         // Written first, so that no result says `success` for changes that could not be written.
         if (result.status === "success" && values.apply && workspace) writeEdits(workspace, result.edits);
         report(result, values, output, workspace);
@@ -243,6 +250,25 @@ export function main(
         }
         return 2;
     }
+}
+
+/** Nothing is written when the change could not be committed by itself. */
+function applyAndCommit(workspace: Workspace, result: SuccessResult): { result: Result; exitCode: number } {
+    const files = [...new Set(result.edits.map(({ file }) => file))];
+    const refusal = refusalBeforeApplying(workspace, files);
+    if (refusal) return { result: refusal, exitCode: 1 };
+    writeEdits(workspace, result.edits);
+    const { subject, body, trailer } = result.commit;
+    const failure = commitFiles(workspace.root, files, `${subject}\n\n${body}\n\n${trailer}\n`);
+    if (failure === undefined) return { result, exitCode: 0 };
+    const message = `The change is applied, but git did not commit it: ${failure}`;
+    const warnings: Warning[] = [...result.warnings, { code: "commit-failed", message }];
+    return { result: { ...result, warnings }, exitCode: 3 };
+}
+
+/** `--commit` commits with the message that `--commit-message` prints. */
+function hasCommitMessage(values: Values) {
+    return values["commit-message"] === true || values.commit === true;
 }
 
 function explainRefusalCommand(args: readonly string[], output: Output): number {
@@ -268,7 +294,7 @@ function isBadCommandLine(error: unknown): error is TypeError {
 }
 
 function report(result: Result, values: Values, output: Output, workspace?: Workspace) {
-    const withCommitMessage = values["commit-message"] === true;
+    const withCommitMessage = hasCommitMessage(values);
     if (values.json === true) {
         let printed: object = result;
         // JSON leaves out a property that is undefined.

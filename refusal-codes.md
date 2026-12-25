@@ -9,6 +9,8 @@ A new code is listed in the release notes.
 
 | Code | Meaning |
 | --- | --- |
+| `not-a-git-repository` | `--commit`: the workspace is not in a git work tree, or git can't be run. |
+| `uncommitted-changes` | `--commit`: a file to edit, or another file that the workspace is built from, is not committed as it is on disk, or a merge or cherry-pick is in progress. |
 | `input-has-errors` | A file of the program has a syntax error. |
 | `no-symbol` | There is no renameable symbol at the cursor. |
 | `not-renameable` | The symbol can't be renamed: it is declared or referenced outside the workspace, such as in the standard library or a package. |
@@ -99,6 +101,7 @@ A new code is listed in the release notes.
 
 | Code | Meaning |
 | --- | --- |
+| `commit-failed` | `--commit` applied the change, but git did not commit it. |
 | `comment-lost` | A comment is dropped. |
 | `visible-outside-workspace` | Code outside the workspace could be using a declaration that was renamed, removed, moved, or given another signature. |
 | `string-mentions-name` | Rename: a string equals the old name. |
