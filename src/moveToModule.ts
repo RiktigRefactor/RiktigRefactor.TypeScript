@@ -5,7 +5,6 @@ import { offsetOfCursor, refusingWith } from "./cursorSupport.js";
 import { newlineOf } from "./expressionSupport.js";
 import {
     analyze,
-    checkIsNotMocked,
     checkIsNotUsedByEmittedCode,
     findReferences,
     movedRange,
@@ -144,7 +143,6 @@ export function moveToModule(workspace: Workspace, request: MoveToModuleRequest)
             targetFile,
             request.allowCallerInfoChanges === true,
         );
-        checkIsNotMocked(analysis, workspace, [fileName, targetFileName]);
         const references = findReferences(analysis, workspace, func);
         // The function's file goes on exporting an exported function, so other files can use it as before.
         const isExported = isExportedFromItsModule(analysis, func);

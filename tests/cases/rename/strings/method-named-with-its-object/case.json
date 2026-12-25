@@ -1,0 +1,10 @@
+{
+  "options": {
+    "newName": "current"
+  },
+  "refuse": "string-names-symbol",
+  "naiveShouldFail": true,
+  "spec": [
+    "ECMAScript §20.1.2.4 Object.defineProperty ( O, P, Attributes )"
+  ]
+}

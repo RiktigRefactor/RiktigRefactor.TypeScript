@@ -6,7 +6,6 @@ import { isUsableBeforeItsModuleRan } from "./moduleGraph.js";
 import {
     analyze,
     type Analysis,
-    checkIsNotMocked,
     checkMemberIsNotOptionalElsewhere,
     insertionInto,
     movedRange,
@@ -81,8 +80,6 @@ export function moveStaticMember(
         const targetName = target.name!.text;
 
         if (!naive) checkMember(analysis, workspace, member, source, target, memberName);
-        if (!naive)
-            checkIsNotMocked(analysis, workspace, [member.getSourceFile().fileName, target.getSourceFile().fileName]);
         const callerWarnings = naive
             ? []
             : checkFileRelativeCode(

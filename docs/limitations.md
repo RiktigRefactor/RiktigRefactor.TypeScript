@@ -27,3 +27,6 @@ Like C#'s `typeof(T).Name`, these observe names as text and are not detected:
 
 Types are trusted to tell numbers, strings and booleans from objects, except where the workspace asserts that an object is one of them.
 An object that gets such a type in another way, such as through a value of type `any`, is not detected.
+
+The rules of frameworks, test tools and libraries are not known to the tool, as each has its own.
+So a test that replaces a module by its path, or gives other exports by their names, such as with `mock.module` of `node:test`, `jest.mock`, `vi.mock` or a file in `__mocks__`, may break after a move or a rename, or run the real code instead of the mock; run the tests after the change.

@@ -1,0 +1,12 @@
+{
+  "options": {
+    "target": "pricing.ts"
+  },
+  "nodeArguments": [
+    "--experimental-test-module-mocks"
+  ],
+  "spec": [
+    "ECMAScript §16.2 Modules"
+  ],
+  "notes": "A mock of the target does not prevent the move."
+}

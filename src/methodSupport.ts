@@ -2,7 +2,6 @@ import ts from "typescript";
 import { isUsedByEmittedCode } from "./emittedNames.js";
 import { EditMap, positionOf, type TextEdit, toProtocolEdits } from "./edits.js";
 import { findExportTakenFromModule } from "./exportedNames.js";
-import { findMockOf, findNameInManualMock, findNameInMocks } from "./moduleMocks.js";
 import { findUseAsTypeWithOptionalMember } from "./structuralReaders.js";
 import { findUnresolvedImport } from "./moduleGraph.js";
 import type { CommitMessage, RefusalCode, Result, Warning } from "./protocol.js";
@@ -36,17 +35,6 @@ export function refusalResult(workspace: Workspace, refusal: Refusal): Result {
         site = { fileName: sourceFile.fileName, start: refusal.node.getStart(sourceFile), end: refusal.node.end };
     }
     return refuse(workspace, refusal.code, refusal.message, site, refusal.suggestion);
-}
-
-/** Refuses when a test replaces one of the files by a mock, so where a function is decides whether the mock has it. */
-export function checkIsNotMocked({ program }: Analysis, workspace: Workspace, fileNames: readonly string[]) {
-    const site = findMockOf(program, workspace, fileNames);
-    if (!site) return;
-    const start = positionOf(workspace.files.get(site.fileName)!, site.start);
-    throw new Refusal(
-        "module-is-mocked",
-        `A test replaces one of the modules involved by a mock, at ${workspace.relativePath(site.fileName)}:${start.line}, so other code would be replaced after the change.`,
-    );
 }
 
 /** Refuses when an object that gets or loses the member by the change is used where that shows without a compile error. */
@@ -189,17 +177,7 @@ export function checkHasNoPlatformVariant(workspace: Workspace, fileName: string
 function checkUsesInOtherFiles(analysis: Analysis, workspace: Workspace, declaration: ts.Declaration, name: ts.Node) {
     const names = ts.isIdentifier(name) ? [name.text] : [];
     checkUsesAreVisible(analysis, workspace, names);
-    const { fileName } = declaration.getSourceFile();
-    checkHasNoPlatformVariant(workspace, fileName);
-    const mocked =
-        findNameInMocks(analysis.program, workspace, names) ??
-        findNameInManualMock(analysis.program, workspace, fileName, names);
-    if (mocked) {
-        throw new Refusal(
-            "string-names-symbol",
-            `A mock of a module has the key \`${mocked.name}\` at ${workspace.relativePath(mocked.site.fileName)}, which may stand in for this one and would not change with it.`,
-        );
-    }
+    checkHasNoPlatformVariant(workspace, declaration.getSourceFile().fileName);
 }
 
 /** Every identifier in the workspace, other than declaration names, that refers to the symbol. */

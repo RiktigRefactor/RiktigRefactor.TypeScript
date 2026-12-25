@@ -22,7 +22,7 @@ Any other initializer, such as a call, is inlined only when there is exactly one
 It refuses when:
 
 - the variable is not a single-declarator `const` with an initializer and no type annotation (`let`, `var`, a parameter, a destructuring pattern), or it is ambient, or exported from a namespace;
-- it is exported, and used in another file, or its module is used as a whole value or replaced by a mock;
+- it is exported, and used in another file, or its module is used as a whole value;
 - a use can't be replaced by a value: a shorthand property, an export specifier, or `typeof x` in a type;
 - a use is the callee of a call, also in parentheses or a type assertion, where an inlined member would supply a `this` that the variable did not (`selection-is-reference`);
 - the declaration is `using` or `await using`, whose value is disposed (`not-inlinable`);

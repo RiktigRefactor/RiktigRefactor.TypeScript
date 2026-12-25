@@ -1,0 +1,12 @@
+{
+  "options": {
+    "newName": "charge"
+  },
+  "nodeArguments": [
+    "--experimental-test-module-mocks"
+  ],
+  "spec": [
+    "ECMAScript §16.2 Modules"
+  ],
+  "notes": "What a test tool does with the key is its own rule, so the key does not prevent the rename."
+}

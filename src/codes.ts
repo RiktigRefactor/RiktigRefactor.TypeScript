@@ -73,7 +73,7 @@ export const refusals = {
     },
     "string-names-symbol": {
         summary:
-            "Rename, Make Method Static, Move Static Member, and for a mock every refactoring that changes something other files can use: a string equal to the member's old name is used where property names reach the runtime as text (the left side of `in`, a bracket access, a string literal type), or a computed key's type includes the old name; the string is passed to a function together with an object that has the member, as in `mock.method(order, \"total\")`; a string with the new name is looked for with `in` or `Object.hasOwn`; the member has a decorator; or a mock of a module has a key with the old or new name.",
+            "Rename, Make Method Static, Move Static Member: a string equal to the member's old name is used where property names reach the runtime as text (the left side of `in`, a bracket access, a string literal type), or a computed key's type includes the old name; the string is passed to a function together with an object that has the member, as in `Object.defineProperty(order, \"total\", …)`; a string with the new name is looked for with `in` or `Object.hasOwn`; or the member has a decorator.",
         why: "The string would keep the old name, and the code that uses it would no longer find the member.",
         nextSteps: [
             "Replace the string with a use the compiler can follow, such as dot access, then retry.",
@@ -530,12 +530,6 @@ export const refusals = {
             "Move Static Member: the target class is passed to `Object.freeze`, `Object.seal` or `Object.preventExtensions`, and the member is a field.",
         why: "Assigning the field would throw after the move.",
         nextSteps: ["Move the field to another class."],
-    },
-    "module-is-mocked": {
-        summary:
-            "A test replaces a module that the refactoring changes, or one that exports something of it, by a mock (`mock.module`, `jest.mock`, `vi.mock`, or a file in `__mocks__`).",
-        why: "The mock would replace other code than before, or lack what the changed code uses.",
-        nextSteps: ["For a move, choose a module that no test mocks.", "Change the test first."],
     },
     "caller-info-would-change": {
         summary:

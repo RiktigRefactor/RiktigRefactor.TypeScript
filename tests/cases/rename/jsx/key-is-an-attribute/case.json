@@ -1,0 +1,9 @@
+{
+  "options": {
+    "newName": "code"
+  },
+  "spec": [
+    "TypeScript feature: JSX"
+  ],
+  "notes": "The classic transform passes `key` as any other attribute; only a library takes it out."
+}

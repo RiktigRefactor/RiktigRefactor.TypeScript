@@ -12,7 +12,6 @@ import { isImportOrExportName, offsetOfCursor, refusingWith } from "./cursorSupp
 import {
     type Analysis,
     analyze,
-    checkIsNotMocked,
     checkMemberIsNotOptionalElsewhere,
     findReferences,
     mayBeNamed,
@@ -156,8 +155,6 @@ export function convertToInstanceMethod(workspace: Workspace, request: ConvertTo
         );
         checkInstancesHaveTheMethod(analysis, workspace, classDeclaration, methodName);
         const references = findReferences(analysis, workspace, func);
-        // The mock can lack the new method, and would no longer replace the function.
-        checkIsNotMocked(analysis, workspace, [fileName]);
         if (isExportedFromItsModule(analysis, func)) checkExportIsOnlyUsedByName(analysis, workspace, func);
         const unexport = removeImportsAndExports(analysis, workspace, func, references);
         const edits: TextEdit[] = [...unexport.edits];

@@ -14,7 +14,6 @@ import {
     runtimeProtocolNames,
     siteOf,
 } from "./semantics.js";
-import { findNameInManualMock, findNameInMocks } from "./moduleMocks.js";
 import { findMergeWithSameName, findPossibleOverride, findTestForNewName } from "./runtimeCollisions.js";
 import { findUseAsTypeWithOptionalMember, renamedMember } from "./structuralReaders.js";
 import { forEachDescendant, identifierAt, isReservedWord, isValidIdentifierText } from "./syntax.js";
@@ -142,11 +141,10 @@ export function rename(workspace: Workspace, request: RenameRequest): Result {
             identifierSite,
         );
     }
-    const nameOfJsx = [oldName, newName].find((name) => namesThatJsxTakes.has(name));
-    const isUsedNearJsx = locations.some(
-        ({ fileName }) => program.getSourceFile(fileName)!.languageVariant === ts.LanguageVariant.JSX,
+    const nameOfJsx = [oldName, newName].find((name) =>
+        locations.some(({ fileName }) => isTakenByJsx(program, program.getSourceFile(fileName)!, name)),
     );
-    if (isMember && nameOfJsx && isUsedNearJsx) {
+    if (isMember && nameOfJsx) {
         return refuse(
             workspace,
             "runtime-protocol-name",
@@ -277,22 +275,6 @@ export function rename(workspace: Workspace, request: RenameRequest): Result {
                     code: "string-names-symbol",
                     message: `A string names the member \`${oldName}\` where the property name reaches the runtime as text, and the rename would not change it.`,
                     site,
-                });
-            }
-        }
-        if (isMember || isExported(symbol!)) {
-            const names = [oldName, newName];
-            const mocked =
-                findNameInMocks(program, workspace, names, isRenamedName) ??
-                renamed
-                    .map((declaration) => declaration.getSourceFile().fileName)
-                    .map((file) => findNameInManualMock(program, workspace, file, names))
-                    .find((site) => site !== undefined);
-            if (mocked) {
-                uses.push({
-                    code: "string-names-symbol",
-                    message: `A mock of a module has the key \`${mocked.name}\`, which may stand in for the renamed symbol, and the rename would not change it.`,
-                    site: mocked.site,
                 });
             }
         }
@@ -483,8 +465,17 @@ function isExported(symbol: ts.Symbol): boolean {
     );
 }
 
-/** A component does not get `key`, and in older versions of React `ref`; `children` can come from between the tags. */
-const namesThatJsxTakes = new Set(["key", "ref", "children"]);
+/**
+ * True for an attribute that does not reach a component as it is written. What is between the tags is `children`, and
+ * the automatic transform passes `key` apart from the others. What a library does with an attribute is its own rule.
+ */
+function isTakenByJsx(program: ts.Program, sourceFile: ts.SourceFile, name: string): boolean {
+    if (sourceFile.languageVariant !== ts.LanguageVariant.JSX) return false;
+    if (name === "children") return true;
+    const isClassic = program.getCompilerOptions().jsx === ts.JsxEmit.React;
+    const isAutomatic = !isClassic || /@jsx(ImportSource|Runtime\s+automatic)\b/.test(sourceFile.text);
+    return name === "key" && isAutomatic;
+}
 
 const duplicateDeclarationCodes = new Set([2300, 2393, 2440, 2451, 2567, 2718]);
 

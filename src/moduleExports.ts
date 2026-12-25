@@ -217,7 +217,7 @@ function findComputedNameOnUntypedObject(
     return hasString ? access : undefined;
 }
 
-/** Finds the name in `stub(module, "total")`, `Object.defineProperty(module, "total", …)` and the like. */
+/** Finds the name in `Object.defineProperty(module, "total", …)`, and in any other call that gets both. */
 function findNameGivenWithUntypedObject(
     { program, checker }: Analysis,
     workspace: Workspace,

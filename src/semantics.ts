@@ -402,7 +402,7 @@ export function findStringsNamingMember(
         return object.getStringIndexType() !== undefined && object.getProperty(name) !== undefined;
     }
 
-    /** `mock.method(order, "total")` and `Object.hasOwn(order, "total")`: the function can look up the member by name. */
+    /** `Object.defineProperty(order, "total", …)` and `Object.hasOwn(order, "total")`: the function can look up the member by name. */
     function isPassedWithTheMember(name: ts.StringLiteralLike, call: ts.Node): boolean {
         if (!ts.isCallExpression(call) || !call.arguments.includes(name)) return false;
         const others = call.arguments.filter((argument) => argument !== name);

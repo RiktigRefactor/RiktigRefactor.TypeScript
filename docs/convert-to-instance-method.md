@@ -14,7 +14,6 @@ An import that is left empty becomes `import "…";`, so the module is still loa
 It refuses when:
 
 - another module re-exports the function by name, or its module is used as a whole value, such as `Object.keys(module)` or `import().then(…)` (`method-used-as-value`), or the name is accessed on a value of type `any` or `unknown`;
-- a test replaces the file by a mock (`module-is-mocked`), which could lack the new method, and would no longer replace the function;
 - the function is called as `module.name(…)` (`conflicting-declaration`);
 - an import of the function would be left with names used only as types, so the module would no longer be loaded (`import-would-change-load-order`);
 - the function is not a top-level function declaration with a body, or the receiver is not the first parameter, or its type is not a top-level class declared in the same file;

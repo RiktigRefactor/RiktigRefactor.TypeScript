@@ -1,0 +1,9 @@
+{
+  "options": {
+    "newName": "anchor"
+  },
+  "spec": [
+    "TypeScript feature: JSX"
+  ],
+  "notes": "`ref` is special only to React, and only in some versions."
+}
