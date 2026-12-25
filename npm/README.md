@@ -2,6 +2,8 @@
 
 Behavior-preserving refactorings for TypeScript, built for AI agents: `riktig-ts` refuses when it cannot prove that a change is safe.
 
+Every refactoring is still experimental and may change the behavior of your program.
+
 It needs Node.js 22 or later.
 
 ```shell
