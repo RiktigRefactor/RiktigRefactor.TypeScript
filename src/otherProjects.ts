@@ -8,9 +8,13 @@ import { refuse } from "./results.js";
 import { identifierAt } from "./syntax.js";
 import { RequestError, toForwardSlashes, Workspace } from "./workspace.js";
 
-/** More than these take too long to load, so then the text of the files decides. */
-const mostProjects = 20;
-const mostFiles = 10_000;
+/** More projects, or a project with more files, take too long to load, so then the text of the files decides. */
+export interface ReadingLimits {
+    projects: number;
+    filesOfProject: number;
+}
+
+const defaultLimits: ReadingLimits = { projects: 20, filesOfProject: 10_000 };
 
 /** A place that a request acts on, relative to the root of the workspace. */
 interface Cursor {
@@ -27,6 +31,7 @@ export function changeOtherProjects(
     workspace: Workspace,
     result: Result,
     run: (other: Workspace, declaration: Cursor) => Result,
+    limits = defaultLimits,
 ): Result {
     if (result.status !== "success" || !workspace.tsconfig) return result;
     const declarations = result.warnings
@@ -58,7 +63,7 @@ export function changeOtherProjects(
     for (const project of projects) {
         const outside = project.fileNames.filter((fileName) => !known.has(fileName));
         if (outside.length === 0) continue;
-        const reach = follow(project, changedFiles, repository, outputs);
+        const reach = follow(project, changedFiles, repository, outputs, limits.filesOfProject);
         const unfollowed = findMention(
             reach.unfollowed.filter((fileName) => !known.has(fileName)),
             names,
@@ -66,10 +71,10 @@ export function changeOtherProjects(
         );
         if (unfollowed) return cannotFollow(unfollowed, project, "loads code in a way that the tool can't follow");
         project.fileNames.forEach((fileName) => known.add(fileName));
-        const isTooLarge = reach.files.size > mostFiles;
+        const isTooLarge = reach.files.size > limits.filesOfProject;
         if (!reach.isChanged && !isTooLarge) continue;
         loadedProjects++;
-        if (loadedProjects > mostProjects || isTooLarge) {
+        if (loadedProjects > limits.projects || isTooLarge) {
             const unread = findMention(outside, names, changedFiles);
             if (unread) return cannotFollow(unread, project, "belongs to more projects than the tool reads");
             continue;
@@ -295,7 +300,13 @@ function loadsChanged(
         module: ts.ModuleKind.NodeNext,
         moduleResolution: ts.ModuleResolutionKind.NodeNext,
     };
-    const reach = follow({ tsconfig: script, fileNames: [script], options }, changedFiles, repository, outputs);
+    const reach = follow(
+        { tsconfig: script, fileNames: [script], options },
+        changedFiles,
+        repository,
+        outputs,
+        defaultLimits.filesOfProject,
+    );
     return reach.isChanged || reach.unfollowed.length > 0;
 }
 
@@ -313,6 +324,7 @@ function follow(
     changedFiles: ReadonlySet<string>,
     repository: string,
     outputs: readonly string[],
+    mostFiles: number,
 ) {
     const files = new Set(fileNames);
     /** Files with an import that leads to a build's output, or nowhere although it is of the repository's own code. */
