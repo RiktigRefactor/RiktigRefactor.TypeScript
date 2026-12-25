@@ -1,0 +1,9 @@
+{
+  "options": {
+    "keep": "total"
+  },
+  "spec": [
+    "ECMAScript §14.7.5 The for-in, for-of, and for-await-of Statements"
+  ],
+  "notes": "Only the names of parameters, type parameters and variables differ."
+}

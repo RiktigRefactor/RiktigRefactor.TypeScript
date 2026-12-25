@@ -15,6 +15,7 @@ import {
     verifyEdits,
 } from "./methodSupport.js";
 import type { Position, Result } from "./protocol.js";
+import { isSameFunction } from "./sameFunction.js";
 import { forEachDescendant, identifierAt } from "./syntax.js";
 import { visibleOutsideWarnings } from "./visibility.js";
 import { findDirectEval } from "./semantics.js";
@@ -80,9 +81,7 @@ export function replaceDuplicateFunction(workspace: Workspace, request: ReplaceD
                 duplicate.name,
             );
         }
-        const shape = (declaration: ts.FunctionDeclaration) =>
-            describe(declaration, declaration.name!.text, analysis.checker);
-        if (shape(duplicate) !== shape(kept))
+        if (!isSameFunction(duplicate, kept, analysis.checker))
             throw notDuplicate("The two functions are not the same apart from their names.", duplicate.name);
         for (const [own, ownSymbol] of [
             [duplicate, duplicateSymbol],
@@ -247,45 +246,4 @@ function isInside(node: ts.Node, container: ts.Node): boolean {
     for (let current: ts.Node | undefined = node; current; current = current.parent)
         if (current === container) return true;
     return false;
-}
-
-/** A description of the function that is the same for two functions equal apart from their own names and comments. */
-function describe(declaration: ts.FunctionDeclaration, ownName: string, checker: ts.TypeChecker): string {
-    const ownSymbol = checker.getSymbolAtLocation(declaration.name!);
-    const parts: string[] = [];
-    const visit = (node: ts.Node) => {
-        // Whether and how a function is exported is no part of what it does.
-        if (node.kind === ts.SyntaxKind.ExportKeyword || node.kind === ts.SyntaxKind.DefaultKeyword) return;
-        if (node === declaration.name) {
-            parts.push("<name>");
-            return;
-        }
-        if (ts.isIdentifier(node) && node.text === ownName && checker.getSymbolAtLocation(node) === ownSymbol) {
-            parts.push("<self>");
-            return;
-        }
-        if (ts.isIdentifier(node) || ts.isPrivateIdentifier(node)) parts.push("id:" + node.text);
-        else if (
-            ts.isStringLiteralLike(node) ||
-            ts.isNumericLiteral(node) ||
-            ts.isRegularExpressionLiteral(node) ||
-            ts.isTemplateLiteralToken(node)
-        )
-            parts.push(`lit:${node.kind}:${node.getText()}`);
-        else if (node.getChildCount() === 0) parts.push(`k:${node.kind}`);
-        else parts.push(`(${node.kind}`);
-        ts.forEachChild(node, visit);
-        if (
-            !(
-                ts.isIdentifier(node) ||
-                ts.isPrivateIdentifier(node) ||
-                ts.isStringLiteralLike(node) ||
-                ts.isNumericLiteral(node)
-            ) &&
-            node.getChildCount() !== 0
-        )
-            parts.push(")");
-    };
-    visit(declaration);
-    return parts.join(" ");
 }

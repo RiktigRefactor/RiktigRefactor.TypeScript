@@ -1,0 +1,10 @@
+{
+    "compilerOptions": {
+        "target": "es2023",
+        "module": "nodenext",
+        "strict": true,
+        "types": [],
+        "allowUnreachableCode": true,
+        "outDir": "dist"
+    }
+}

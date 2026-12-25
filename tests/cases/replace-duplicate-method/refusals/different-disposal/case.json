@@ -1,0 +1,10 @@
+{
+  "options": {
+    "keep": "first"
+  },
+  "refuse": "not-a-duplicate",
+  "spec": [
+    "TypeScript feature: `using` declarations"
+  ],
+  "notes": "`using` disposes of the value at the end of the block. The keyword is no node of the syntax tree."
+}

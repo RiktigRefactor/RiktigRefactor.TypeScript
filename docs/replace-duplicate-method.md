@@ -15,7 +15,8 @@ function addTax(price: number) { return price * 1.25; }
 const total = addTax(100) + addTax(200);
 ```
 
-Both functions must be declared in the same block or file, and must be the same apart from their own names, `export` and `default`, whitespace and comments.
+Both functions must be declared in the same block or file, and must have the same tokens and syntax tree, with every name meaning the same in both.
+Only their own names, `export` and `default`, the names of parameters, type parameters and variables, whitespace, comments, and the semicolon that ends a statement can differ.
 A function that calls itself by its own name counts as the same as one that calls itself by the other name.
 
 ## Exported functions
@@ -28,7 +29,7 @@ Code outside the workspace could be comparing the two or reading the name, so th
 
 It refuses when:
 
-- the cursor is not on the name of a function declaration with a body, `keep` is not a function next to it, either function is ambient or has overloads, the duplicate is exported from a namespace, or the two differ in parameters, types, default values, modifiers or body (`not-a-duplicate`);
+- the cursor is not on the name of a function declaration with a body, `keep` is not a function next to it, either function is ambient or has overloads, the duplicate is exported from a namespace, or the two are not proven to be the same, such as with other types, default values, modifiers or operators (`not-a-duplicate`);
 - the duplicate is used other than as the callee of a plain call, such as passed as a callback, compared, or used with `new`, also in another file, or used in another file without being exported, because that would observe which function it is (`method-used-as-value`);
 - the duplicate is exported, and its module is used as a whole value, such as `Object.values(module)` or `import().then(…)` (`method-used-as-value`), or the name is accessed on a value of type `any` or `unknown` (`dynamic-access-possible`);
 - a name would mean something else after the change (`binding-would-change`).

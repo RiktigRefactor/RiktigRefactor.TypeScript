@@ -1,0 +1,10 @@
+{
+  "options": {
+    "keep": "first"
+  },
+  "refuse": "not-a-duplicate",
+  "spec": [
+    "ECMAScript §12.9.3 Numeric Literals"
+  ],
+  "notes": "The value of a bigint is no node of the syntax tree."
+}
