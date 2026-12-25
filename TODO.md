@@ -11,3 +11,5 @@
 - Replace Parameter with Value refuses when another project of the repository has the function but never calls it.
 - A project that uses the built output of the changed one, through `references` or a workspace package, is refused; map the output to its source, as the editor does.
 - Exported declarations: Convert to Instance Method refuses calls through `import * as` and re-exports by name, and Inline Variable refuses a variable that another file imports; rewrite those uses too.
+- Over-refusal: the check of JavaScript that no tsconfig lists takes the file name of each changed file as a word to look for, so a changed `test.ts` makes a script that says "test" refuse (date-fns: `pkgs/tz/test/node`, which `perf/config.json` deletes).
+  Proposal: count a file name only where the script has it in a module specifier; decide whether that stays sound.

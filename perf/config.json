@@ -30,7 +30,10 @@
       "name": "date-fns",
       "repo": "date-fns/date-fns",
       "commit": "a9739fb3e5384a810e90d7376446f6d84ecc5029",
-      "setup": ["npx --yes pnpm@10 install --ignore-scripts --frozen-lockfile"],
+      "setup": [
+        "npx --yes pnpm@10 install --ignore-scripts --frozen-lockfile",
+        "rm -r pkgs/core/examples/rollup/minimal.js pkgs/core/examples/webpack/minimal.js pkgs/tz/test/node"
+      ],
       "directory": "pkgs/core",
       "countPaths": ["pkgs/core"],
       "workspace": "tsconfig.json",

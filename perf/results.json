@@ -2,19 +2,19 @@
   "schemaVersion": 1,
   "language": "typescript",
   "refactoring": "rename",
-  "generatedAt": "2026-12-24T09:03:36Z",
+  "generatedAt": "2026-12-25T13:53:06Z",
   "tool": {
     "name": "riktig-ts",
     "repository": "RiktigRefactor/RiktigRefactor.TypeScript",
-    "commit": "e500f74bb29cc8367fc320ae1f974df87bee1831",
+    "commit": "0b2dae32a7ad4f369215cb92d2176c8fc60e7fd7",
     "version": null
   },
   "environment": {
     "os": "Linux 7.0.0-1024-azure",
-    "cpu": "AMD EPYC 9V74 80-Core Processor",
+    "cpu": "AMD EPYC 9V45 96-Core Processor",
     "cores": 4,
     "runner": "GitHub Actions",
-    "runUrl": "https://github.com/RiktigRefactor/RiktigRefactor.TypeScript/actions/runs/51551375021"
+    "runUrl": "https://github.com/RiktigRefactor/RiktigRefactor.TypeScript/actions/runs/51795287125"
   },
   "projects": [
     {
@@ -28,13 +28,13 @@
       "status": "ok",
       "runs": 5,
       "seconds": [
-        2.651,
-        2.531,
-        2.556,
-        2.527,
-        2.545
+        2.237,
+        2.039,
+        1.958,
+        1.961,
+        1.902
       ],
-      "medianSeconds": 2.545
+      "medianSeconds": 1.961
     },
     {
       "id": "10k",
@@ -47,13 +47,13 @@
       "status": "ok",
       "runs": 5,
       "seconds": [
-        13.254,
-        13.237,
-        13.214,
-        13.079,
-        13.217
+        14.086,
+        14.138,
+        13.664,
+        13.925,
+        13.745
       ],
-      "medianSeconds": 13.217
+      "medianSeconds": 13.925
     },
     {
       "id": "100k",
@@ -66,13 +66,13 @@
       "status": "ok",
       "runs": 5,
       "seconds": [
-        18.916,
-        19.504,
-        18.955,
-        19.589,
-        19.111
+        25.164,
+        25.168,
+        25.644,
+        24.838,
+        25.097
       ],
-      "medianSeconds": 19.111
+      "medianSeconds": 25.164
     }
   ]
 }
