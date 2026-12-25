@@ -1,0 +1,10 @@
+{
+  "options": {
+    "keep": "twice"
+  },
+  "refuse": "would-introduce-errors",
+  "spec": [
+    "ECMAScript §12.10 Automatic Semicolon Insertion"
+  ],
+  "notes": "Without the duplicate between them, `last = handler` goes on in the parentheses of the next line."
+}

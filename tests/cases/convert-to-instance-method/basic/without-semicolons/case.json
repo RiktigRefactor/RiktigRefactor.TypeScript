@@ -1,0 +1,9 @@
+{
+  "options": {
+    "receiver": "order"
+  },
+  "spec": [
+    "ECMAScript §12.10 Automatic Semicolon Insertion"
+  ],
+  "notes": "Nothing goes on in the next line."
+}

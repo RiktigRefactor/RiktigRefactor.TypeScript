@@ -5,6 +5,7 @@ import { checkEmittedImports } from "./emittedImports.js";
 import { requiringOptIn, type ExperimentalRequest } from "./experimental.js";
 import { reportLostComments } from "./lostComments.js";
 import { offsetOf } from "./edits.js";
+import { checkNothingIsJoined } from "./joinedCode.js";
 import { changeOtherProjects } from "./otherProjects.js";
 import type { Result } from "./protocol.js";
 import { refuse } from "./results.js";
@@ -42,7 +43,10 @@ function library<Request extends object, Options extends unknown[]>(
                 checkEditedFiles(project, workspace, refactoring(project, request, ...options));
             if (testOptions?.naive) return result;
             const { newName } = request as { newName?: string };
-            return reportLostComments(project, checkEmittedImports(project, result, newName));
+            return reportLostComments(
+                project,
+                checkEmittedImports(project, checkNothingIsJoined(project, result), newName),
+            );
         };
         const run = (request: Request): Result => {
             const result = runIn(workspace, request);
