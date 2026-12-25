@@ -1,0 +1,18 @@
+name: Diagnose
+on:
+  push:
+    branches: [diagnose-update-check]
+jobs:
+  diagnose:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - run: node .github/diag/diag.js
+      - run: npm ci --no-audit --no-fund && npm run build
+        shell: bash
+      - run: bash .github/diag/repeat.sh
+        shell: bash
