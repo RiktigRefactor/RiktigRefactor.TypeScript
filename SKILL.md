@@ -120,3 +120,4 @@ Report an issue when the output changed behavior or did not compile, the tool cr
 Commit refactorings separately from behavior changes, with the message in the result's `commit`: `subject`, `body` and `trailer`, separated by blank lines.
 An MCP result always has `commit`; on the command line, give `--commit-message`.
 A result that relied on an `allow…` option, or warns that something may break, is not proven to preserve behavior: its message says `! r` and names the option or the warning, so keep it as it is.
+With only the warning `visible-outside-workspace`, the message stays `. r` and names the warning.

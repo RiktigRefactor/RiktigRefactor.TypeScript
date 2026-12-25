@@ -35,6 +35,7 @@ See [checking the location](https://github.com/RiktigRefactor/riktigrefactor.spe
 - `--json` prints the result using the shared protocol, without the diff.
 - `--commit-message` prints a generated [commit message](https://github.com/RiktigRefactor/riktigrefactor.spec/blob/main/commit-message-generation.md) after the diff; with `--json`, it adds `commit` to the result, which is otherwise left out.
   A result that relied on an `allow…` option, or warns that something may break, has `! r` instead of `. r`, and the body names the option or the warning instead of saying "Behavior-preserving".
+  With only the warning `visible-outside-workspace`, it stays `. r`, and the body names the warning after the usual line.
 
 The exit code is 0 on success, 1 when the refactoring is refused, and 2 on an error such as an unknown file.
 Each refusal has a code, listed in [refusal codes](../refusal-codes.md); see also [refusals and limitations](limitations.md).

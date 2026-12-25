@@ -597,13 +597,13 @@ test("Relied on: the whole message", () => {
     });
 });
 
-test("Warned that something may break: the whole message", () => {
+test("Warned only that code outside the workspace may be affected: the whole message", () => {
     const { workspace, file, position } = select("export function /*|*/totl() {}\nexport class Order { totl = totl; }");
     const result = renameInLibrary(workspace, { file, position, newName: "total", experimental: true });
 
     assert.deepEqual(commitOf(result), {
-        subject: "! r Rename `totl` -> `total`",
-        body: "Rename across 1 file (2 references).\nBehavior may change: warned visible-outside-workspace.",
+        subject: ". r Rename `totl` -> `total`",
+        body: "Behavior-preserving Rename across 1 file (2 references).\nCode outside the workspace may be affected: warned visible-outside-workspace.",
         trailer: `Refactor: rename typescript main.ts:1:17 {"newName":"total"}\n${toolTrailer}`,
     });
 });

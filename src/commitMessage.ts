@@ -119,6 +119,11 @@ export function admitWhatMayBreak<Request extends object>(
     if (causes.length === 0) return result;
 
     const { subject, body, trailer } = result.commit;
+    // Almost every change to a public declaration has this warning, and the workspace behaves as before.
+    if (reliedOn.length === 0 && [...warned].every((code) => code === "visible-outside-workspace")) {
+        const affected = `${body}\nCode outside the workspace may be affected: ${causes.join("; ")}.`;
+        return { ...result, commit: { subject, body: affected, trailer } };
+    }
     const commit = {
         subject: `! r ${subject.slice(provenPrefix.length)}`,
         body: `${body.slice(provenClaim.length)}\nBehavior may change: ${causes.join("; ")}.`,
