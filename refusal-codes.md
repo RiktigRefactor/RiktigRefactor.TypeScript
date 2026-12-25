@@ -87,7 +87,7 @@ A new code is listed in the release notes.
 | `file-not-type-checked` | Extract Method: the file has a `@ts-nocheck` comment, so the compiler would not report what the extraction breaks. |
 | `import-not-resolved` | The compiler doesn't find the file of an import of this project's own code (a relative path, a path alias, or a package of the workspace), or finds JavaScript that it doesn't read, and the refactoring changes something that other files can use. |
 | `target-is-frozen` | Move Static Member: the target class is passed to `Object.freeze`, `Object.seal` or `Object.preventExtensions`, and the member is a field. |
-| `module-is-mocked` | Move Static Member, Move to Module: a test replaces the module that the code leaves or goes to, or one that exports something of it, by a mock (`mock.module`, `jest.mock`, `vi.mock`, or a file in `__mocks__`). |
+| `module-is-mocked` | A test replaces a module that the refactoring changes, or one that exports something of it, by a mock (`mock.module`, `jest.mock`, `vi.mock`, or a file in `__mocks__`). |
 | `caller-info-would-change` | Move Static Member, Move to Module: the moved code reads `__filename`, `__dirname`, or `import.meta`, which tell about its file. `allowCallerInfoChanges` (`--allow-caller-info-changes`) lifts it, with a warning. |
 | `experimental-refactoring` | The refactoring is experimental, and the request does not opt in with `experimental` (`--experimental` on the command line). Every refactoring of this tool is experimental. |
 | `selection-pattern-mismatch` | The selection pattern does not match what is at the location. |

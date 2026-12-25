@@ -1,0 +1,10 @@
+{
+  "refuse": "module-is-mocked",
+  "nodeArguments": [
+    "--experimental-test-module-mocks"
+  ],
+  "spec": [
+    "ECMAScript §16.2 Modules"
+  ],
+  "notes": "The mock names the variable `default`."
+}

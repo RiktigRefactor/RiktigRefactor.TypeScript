@@ -533,9 +533,9 @@ export const refusals = {
     },
     "module-is-mocked": {
         summary:
-            "Move Static Member, Move to Module: a test replaces the module that the code leaves or goes to, or one that exports something of it, by a mock (`mock.module`, `jest.mock`, `vi.mock`, or a file in `__mocks__`).",
-        why: "The mock would replace the moved code too, or no longer replace it.",
-        nextSteps: ["Move it to a module that no test mocks.", "Change the test first."],
+            "A test replaces a module that the refactoring changes, or one that exports something of it, by a mock (`mock.module`, `jest.mock`, `vi.mock`, or a file in `__mocks__`).",
+        why: "The mock would replace other code than before, or lack what the changed code uses.",
+        nextSteps: ["For a move, choose a module that no test mocks.", "Change the test first."],
     },
     "caller-info-would-change": {
         summary:

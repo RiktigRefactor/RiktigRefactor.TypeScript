@@ -1,0 +1,10 @@
+{
+  "options": {
+    "receiver": "order"
+  },
+  "refuse": "dynamic-access-possible",
+  "spec": [
+    "ECMAScript §10.1.6 [[DefineOwnProperty]] ( P, Desc )"
+  ],
+  "notes": "The export is named by a string, together with a value of type `any`."
+}

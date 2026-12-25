@@ -6,6 +6,7 @@ import {
     findDynamicMemberAccesses,
     isAssignmentTarget,
     isParenthesesOrTypeAssertion,
+    isUntypedObject,
     skipParenthesesUpward,
 } from "./semantics.js";
 import { forEachDescendant } from "./syntax.js";
@@ -41,6 +42,14 @@ export function checkExportIsOnlyUsedByName(
             `\`${access.name}\` is accessed on a value of type \`any\` or \`unknown\`, which may be this module.`,
         );
     }
+    const given = findNameGivenWithUntypedObject(analysis, workspace, exported.names);
+    if (given) {
+        throw new Refusal(
+            "dynamic-access-possible",
+            "The name of the export is given together with a value of type `any` or `unknown`, which may be this module.",
+            given,
+        );
+    }
 }
 
 /**
@@ -69,15 +78,25 @@ export function checkExportIsNotAssigned(
     checkIsNotAssigned(
         findDynamicMemberAccesses(program, workspace, checker, exported.names, isAssignedMember)[0]?.nameNode,
     );
+    checkIsNotAssigned(findNameGivenWithUntypedObject(analysis, workspace, exported.names));
+}
+
+/** Finds the name in `stub(module, "total")`, `Object.defineProperty(module, "total", …)` and the like. */
+function findNameGivenWithUntypedObject(
+    { program, checker }: Analysis,
+    workspace: Workspace,
+    names: readonly string[],
+): ts.Node | undefined {
+    let found: ts.Node | undefined;
     for (const fileName of workspace.files.keys()) {
-        // Such as `stub(module, "total")` and `Object.defineProperty(module, "total", …)`.
         forEachDescendant(program.getSourceFile(fileName)!, (node) => {
-            if (!ts.isCallExpression(node) || ts.isStringLiteralLike(node.arguments[0] ?? node)) return;
-            const isName = (argument: ts.Node) =>
-                ts.isStringLiteralLike(argument) && exported.names.includes(argument.text);
-            checkIsNotAssigned(node.arguments.slice(1).find(isName));
+            if (found || !ts.isCallExpression(node)) return;
+            const isName = (argument: ts.Node) => ts.isStringLiteralLike(argument) && names.includes(argument.text);
+            const name = node.arguments.slice(1).find(isName);
+            if (name && isUntypedObject(checker.getTypeAtLocation(node.arguments[0]))) found = name;
         });
     }
+    return found;
 }
 
 /** True when Node.js runs the file as an ES module, whose exports only the module itself can change. */
