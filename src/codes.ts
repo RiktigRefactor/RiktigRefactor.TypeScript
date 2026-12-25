@@ -13,6 +13,20 @@ export interface CodeExplanation {
 }
 
 export const refusals = {
+    "not-a-git-repository": {
+        summary: "`--commit`: the workspace is not in a git work tree, or git can't be run.",
+        why: "There is nothing to commit to.",
+        nextSteps: ["Use `--apply` instead of `--commit`, or put the project under version control first."],
+    },
+    "uncommitted-changes": {
+        summary:
+            "`--commit`: a file to edit, or another file that the workspace is built from, is not committed as it is on disk, or a merge or cherry-pick is in progress.",
+        why: "The commit would mix other changes into the refactoring, or lack changes that it was checked with.",
+        nextSteps: [
+            "Commit or stash those changes, or finish the merge or cherry-pick, then retry.",
+            "Use `--apply` instead of `--commit`, and tell the user.",
+        ],
+    },
     "input-has-errors": {
         summary: "A file of the program has a syntax error.",
         why: "In a file that does not parse, a use can be missed or mean something else than in the program that runs.",
@@ -584,6 +598,13 @@ export const refusals = {
 } satisfies Record<string, CodeExplanation>;
 
 export const warnings = {
+    "commit-failed": {
+        summary: "`--commit` applied the change, but git did not commit it.",
+        why: "The files are changed and staged, and are not in the history yet.",
+        nextSteps: [
+            "Read git's output in the message, fix the cause, and commit the staged files with the message in `commit`.",
+        ],
+    },
     "comment-lost": {
         summary: "A comment is dropped.",
         why: "The code is the same without it, but what it says would be gone.",

@@ -94,7 +94,8 @@ The options are `newName` for `--new-name` and so on, in `options`, with `"exper
 
 By default the command prints a diff and writes nothing; `--apply` writes the files, and `--json` prints the result as JSON.
 `--commit-message` also prints a commit message for the change, or with `--json` adds it to the result as `commit`.
-The exit code is 0 on success, 1 on a refusal, and 2 on an error.
+`--commit` applies the change and commits only the edited files with that message.
+The exit code is 0 on success, 1 on a refusal, 2 on an error, and 3 when `--commit` applied the change but git made no commit.
 
 A success can have warnings, on stderr or in `warnings`; tell the user about them.
 `comment-lost` means that a comment was dropped; put it back where it belongs if it still says something true.
@@ -118,6 +119,9 @@ Report an issue when the output changed behavior or did not compile, the tool cr
 ## Commits
 
 Commit refactorings separately from behavior changes, with the message in the result's `commit`: `subject`, `body` and `trailer`, separated by blank lines.
-An MCP result always has `commit`; on the command line, give `--commit-message`.
+On the command line, `--commit` does that: it applies, then commits only the edited files.
+It refuses with `uncommitted-changes` while a file that it would edit, or another source or build file, has changes that are not committed.
+When git makes no commit, the change stays applied, with the warning `commit-failed` and exit code 3.
+An MCP result always has `commit`, for you to commit with; `--commit-message` prints it on the command line without committing.
 A result that relied on an `allow…` option, or warns that something may break, is not proven to preserve behavior: its message says `! r` and names the option or the warning, so keep it as it is.
 With only the warning `visible-outside-workspace`, the message stays `. r` and names the warning.

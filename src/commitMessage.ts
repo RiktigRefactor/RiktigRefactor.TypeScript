@@ -54,6 +54,8 @@ function replayable(value: unknown, fromRoot: (file: string) => string): unknown
 
 /** Whether a warning says that code may stop working, rather than that something else is lost. */
 const tellsOfPossibleBreakage: Record<WarningCode, boolean> = {
+    // Added after the message is made.
+    "commit-failed": false,
     "comment-lost": false,
     "visible-outside-workspace": true,
     "string-mentions-name": true,

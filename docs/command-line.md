@@ -36,6 +36,29 @@ See [checking the location](https://github.com/RiktigRefactor/riktigrefactor.spe
 - `--commit-message` prints a generated [commit message](https://github.com/RiktigRefactor/riktigrefactor.spec/blob/main/commit-message-generation.md) after the diff; with `--json`, it adds `commit` to the result, which is otherwise left out.
   A result that relied on an `allow…` option, or warns that something may break, has `! r` instead of `. r`, and the body names the option or the warning instead of saying "Behavior-preserving".
   With only the warning `visible-outside-workspace`, it stays `. r`, and the body names the warning after the usual line.
+- `--commit` implies `--apply`, then commits with that message; see [committing](#committing).
 
 The exit code is 0 on success, 1 when the refactoring is refused, and 2 on an error such as an unknown file.
+It is 3 only when `--commit` applied the change but git made no commit.
 Each refusal has a code, listed in [refusal codes](../refusal-codes.md); see also [refusals and limitations](limitations.md).
+
+## Committing
+
+`--commit` stages and commits only the files that the refactoring edited, as the [specification](https://github.com/RiktigRefactor/riktigrefactor.spec/blob/main/commit-message-generation.md#committing) says.
+Other changes stay as they were, staged or not.
+It never amends, never pushes, and never skips hooks.
+
+Before it writes anything, it refuses:
+
+- with `not-a-git-repository`, when the workspace is not in a git work tree, or git can't be run;
+- with `uncommitted-changes`, when a file that it would edit has staged or unstaged changes, is not tracked (also in a submodule of the workspace's repository), or git is told to overlook its changes (`assume-unchanged`, `skip-worktree`);
+- with `uncommitted-changes`, when another file of the repository that the check may have relied on is changed, untracked or deleted: a TypeScript or JavaScript file, a `package.json` or `tsconfig` file, a file that a `tsconfig` extends, or any file that the workspace loads.
+  Files that git ignores don't count;
+- with `uncommitted-changes`, when a merge or cherry-pick is in progress, or files have merge conflicts.
+
+It commits on a detached HEAD, and in a rebase that stopped with nothing left to commit, as git does.
+A workspace in a submodule or a linked worktree is committed there.
+
+When git does not make the commit, for example because a hook rejects it or git has no user name, the change stays applied and staged.
+The result is a success with the warning `commit-failed`, which holds git's output, and the exit code is 3.
+Hooks run as usual, so what a hook itself stages is in the commit too.
