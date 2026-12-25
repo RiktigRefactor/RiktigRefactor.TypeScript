@@ -42,6 +42,14 @@ export function checkExportIsOnlyUsedByName(
             `\`${access.name}\` is accessed on a value of type \`any\` or \`unknown\`, which may be this module.`,
         );
     }
+    const computed = findComputedNameOnUntypedObject(analysis, workspace, exported.names);
+    if (computed) {
+        throw new Refusal(
+            "dynamic-access-possible",
+            "A value of type `any` or `unknown`, which may be this module, is accessed with a computed name, and a string has the name of the export.",
+            computed,
+        );
+    }
     const given = findNameGivenWithUntypedObject(analysis, workspace, exported.names);
     if (given) {
         throw new Refusal(
@@ -79,6 +87,27 @@ export function checkExportIsNotAssigned(
         findDynamicMemberAccesses(program, workspace, checker, exported.names, isAssignedMember)[0]?.nameNode,
     );
     checkIsNotAssigned(findNameGivenWithUntypedObject(analysis, workspace, exported.names));
+}
+
+/** Finds `module[name]` on a value of type `any`, when a string of the workspace has one of the names. */
+function findComputedNameOnUntypedObject(
+    { program, checker }: Analysis,
+    workspace: Workspace,
+    names: readonly string[],
+): ts.Node | undefined {
+    let access: ts.Node | undefined;
+    let hasString = false;
+    for (const fileName of workspace.files.keys()) {
+        forEachDescendant(program.getSourceFile(fileName)!, (node) => {
+            if (ts.isStringLiteralLike(node) && names.includes(node.text)) hasString = true;
+            if (access || !ts.isElementAccessExpression(node) || ts.isLiteralExpression(node.argumentExpression))
+                return;
+            const key = checker.getTypeAtLocation(node.argumentExpression);
+            const isName = !(key.flags & (ts.TypeFlags.NumberLike | ts.TypeFlags.ESSymbolLike));
+            if (isName && isUntypedObject(checker.getTypeAtLocation(node.expression))) access = node;
+        });
+    }
+    return hasString ? access : undefined;
 }
 
 /** Finds the name in `stub(module, "total")`, `Object.defineProperty(module, "total", …)` and the like. */

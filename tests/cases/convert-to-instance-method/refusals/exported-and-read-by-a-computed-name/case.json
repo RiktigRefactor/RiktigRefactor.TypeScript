@@ -1,0 +1,10 @@
+{
+  "options": {
+    "receiver": "order"
+  },
+  "refuse": "dynamic-access-possible",
+  "spec": [
+    "ECMAScript §13.3.4 EvaluatePropertyAccessWithIdentifierKey"
+  ],
+  "notes": "A string has the name of the export."
+}

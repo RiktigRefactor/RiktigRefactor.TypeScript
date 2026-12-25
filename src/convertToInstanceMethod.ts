@@ -22,7 +22,7 @@ import {
     verifyEdits,
 } from "./methodSupport.js";
 import type { Position, Result } from "./protocol.js";
-import { checkIsInstanceOf } from "./receivers.js";
+import { checkInstancesHaveTheMethod, checkIsInstanceOf } from "./receivers.js";
 import { isAssignmentTarget, isSubtypeByHeritage, findDirectEval, runtimeProtocolNames } from "./semantics.js";
 import { forEachDescendant, identifierAt } from "./syntax.js";
 import { visibleOutsideWarnings } from "./visibility.js";
@@ -154,6 +154,7 @@ export function convertToInstanceMethod(workspace: Workspace, request: ConvertTo
             methodName,
             (type) => type.isClass() && isSubtypeByHeritage(analysis.checker, type, classType),
         );
+        checkInstancesHaveTheMethod(analysis, workspace, classDeclaration, methodName);
         const references = findReferences(analysis, workspace, func);
         // The mock can lack the new method, and would no longer replace the function.
         checkIsNotMocked(analysis, workspace, [fileName]);

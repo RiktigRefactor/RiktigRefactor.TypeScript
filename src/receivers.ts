@@ -1,6 +1,13 @@
 import ts from "typescript";
 import { type Analysis, memberNameText, Refusal } from "./methodSupport.js";
-import { bindsOwnArgumentsAndSuper, isClassFieldInitializerBoundary, isDestructuringTarget } from "./semantics.js";
+import {
+    bindsOwnArgumentsAndSuper,
+    isAssignmentOperator,
+    isClassFieldInitializerBoundary,
+    isDestructuringTarget,
+    isSubtypeByHeritage,
+    isUntypedObject,
+} from "./semantics.js";
 import { forEachDescendant } from "./syntax.js";
 import type { Workspace } from "./workspace.js";
 
@@ -22,6 +29,65 @@ export function checkIsInstanceOf(
         `This call's receiver can't be proved to be an instance of \`${expected.name!.text}\`: it could be null, or another object of the same shape.`,
         receiver,
     );
+}
+
+/**
+ * Refuses when an instance of the class could get a property of its own with the name of the new method, or lose the
+ * class's methods, or when code asks whether an object has a member of that name.
+ */
+export function checkInstancesHaveTheMethod(
+    { program, checker }: Analysis,
+    workspace: Workspace,
+    classDeclaration: ts.ClassDeclaration,
+    methodName: string,
+) {
+    const classType = checker.getTypeAtLocation(classDeclaration);
+    const mayBeInstance = (node: ts.Node) => {
+        const type = checker.getTypeAtLocation(node);
+        const known = checker.getBaseConstraintOfType(type) ?? type;
+        return isSubtypeByHeritage(checker, known, classType) || isSubtypeByHeritage(checker, classType, known);
+    };
+    const mayHaveTheName = (source: ts.Node) => {
+        const type = checker.getTypeAtLocation(source);
+        const known = checker.getBaseConstraintOfType(type) ?? type;
+        const saysWhatItHas = !isUntypedObject(known) && known.getProperties().length > 0;
+        return !saysWhatItHas || known.getProperty(methodName) !== undefined || known.getStringIndexType();
+    };
+    for (const fileName of workspace.files.keys()) {
+        forEachDescendant(program.getSourceFile(fileName)!, (node) => {
+            if (ts.isBinaryExpression(node)) {
+                const { left, operatorToken } = node;
+                const asksForTheName = ts.isStringLiteralLike(left) && left.text === methodName;
+                if (operatorToken.kind === ts.SyntaxKind.InKeyword && asksForTheName) {
+                    throw new Refusal(
+                        "string-names-symbol",
+                        `This looks for a member named \`${methodName}\`, which instances would start to have.`,
+                        left,
+                    );
+                }
+                if (!isAssignmentOperator(operatorToken.kind) || !ts.isElementAccessExpression(left)) return;
+                const key = checker.getTypeAtLocation(left.argumentExpression);
+                if (key.flags & (ts.TypeFlags.StringLike | ts.TypeFlags.Any) && !key.isStringLiteral())
+                    checkIsNotInstance(left.expression);
+            }
+            if (!ts.isCallExpression(node)) return;
+            const [target, ...sources] = node.arguments;
+            const changes = /^(Object|Reflect)\.(assign|definePropert(y|ies)|setPrototypeOf|set)$/;
+            const [, , change] = changes.exec(node.expression.getText()) ?? [];
+            if (!change || !target) return;
+            if (change !== "assign" || sources.some((source) => ts.isSpreadElement(source) || mayHaveTheName(source)))
+                checkIsNotInstance(target);
+        });
+    }
+
+    function checkIsNotInstance(object: ts.Expression) {
+        if (!mayBeInstance(object)) return;
+        throw new Refusal(
+            "structurally-related-type",
+            `This could give an instance of \`${classDeclaration.name!.text}\` its own member named \`${methodName}\`, or take the class's methods from it, so a call would not reach the new method.`,
+            object,
+        );
+    }
 }
 
 function createdClass(

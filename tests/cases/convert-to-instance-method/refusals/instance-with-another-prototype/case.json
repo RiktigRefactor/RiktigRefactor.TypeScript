@@ -1,0 +1,10 @@
+{
+  "options": {
+    "receiver": "order"
+  },
+  "refuse": "structurally-related-type",
+  "spec": [
+    "ECMAScript §10.1.8 [[Get]] ( P, Receiver )"
+  ],
+  "notes": "The object no longer has the methods of its class."
+}

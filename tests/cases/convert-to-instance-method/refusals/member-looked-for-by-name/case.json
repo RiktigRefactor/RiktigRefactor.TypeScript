@@ -1,0 +1,10 @@
+{
+  "options": {
+    "receiver": "order"
+  },
+  "refuse": "string-names-symbol",
+  "spec": [
+    "ECMAScript §13.10 Relational Operators"
+  ],
+  "notes": "Instances would start to have a member of that name."
+}

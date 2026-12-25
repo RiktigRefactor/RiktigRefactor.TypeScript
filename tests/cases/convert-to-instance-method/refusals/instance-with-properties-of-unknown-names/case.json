@@ -1,0 +1,10 @@
+{
+  "options": {
+    "receiver": "order"
+  },
+  "refuse": "structurally-related-type",
+  "spec": [
+    "ECMAScript §10.1.8 [[Get]] ( P, Receiver )"
+  ],
+  "notes": "The constructor can give the object a property that hides the method."
+}
