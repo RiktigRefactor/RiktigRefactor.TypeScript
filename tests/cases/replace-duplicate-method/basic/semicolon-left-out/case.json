@@ -1,0 +1,9 @@
+{
+  "options": {
+    "keep": "first"
+  },
+  "spec": [
+    "ECMAScript §12.10 Automatic Semicolon Insertion"
+  ],
+  "notes": "Only the semicolon at the end of a statement differs."
+}

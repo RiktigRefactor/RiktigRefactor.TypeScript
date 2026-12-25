@@ -1,0 +1,10 @@
+{
+  "options": {
+    "keep": "first"
+  },
+  "refuse": "not-a-duplicate",
+  "spec": [
+    "ECMAScript §9.4.2 ResolveBinding"
+  ],
+  "notes": "The locals are renamed, but not consistently."
+}

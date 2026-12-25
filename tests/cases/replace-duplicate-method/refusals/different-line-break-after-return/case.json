@@ -1,0 +1,10 @@
+{
+  "options": {
+    "keep": "first"
+  },
+  "refuse": "not-a-duplicate",
+  "spec": [
+    "ECMAScript §12.10.1 Rules of Automatic Semicolon Insertion"
+  ],
+  "notes": "The tokens are the same, but a line break after `return` ends the statement."
+}
