@@ -1,0 +1,10 @@
+{
+  "options": {
+    "keep": "first"
+  },
+  "refuse": "not-a-duplicate",
+  "spec": [
+    "ECMAScript §14.7.4.4 CreatePerIterationEnvironment"
+  ],
+  "notes": "`let` makes a variable for each iteration; `var` is one for all. The keyword is no node of the syntax tree."
+}

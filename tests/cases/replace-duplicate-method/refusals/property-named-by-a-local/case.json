@@ -1,0 +1,10 @@
+{
+  "options": {
+    "keep": "first"
+  },
+  "refuse": "not-a-duplicate",
+  "spec": [
+    "ECMAScript §13.2.5 Object Initializer"
+  ],
+  "notes": "The two bodies are the same apart from the name of a parameter, which `{ … }` makes the name of a property."
+}

@@ -15,12 +15,13 @@ function addTax(price: number) { return price * 1.25; }
 const total = addTax(100) + addTax(200);
 ```
 
-Both functions must be declared in the same block or file, must not be exported, and must be the same apart from their own names, whitespace and comments.
+Both functions must be declared in the same block or file, must not be exported, and must have the same tokens and syntax tree, with every name meaning the same in both.
+Only their own names, the names of parameters, type parameters and variables, whitespace, comments, and the semicolon that ends a statement can differ.
 A function that calls itself by its own name counts as the same as one that calls itself by the other name.
 
 It refuses when:
 
-- the cursor is not on the name of a function declaration with a body, `keep` is not a function next to it, either function is exported, ambient or has overloads, or the two differ in parameters, types, default values, modifiers or body (`not-a-duplicate`);
+- the cursor is not on the name of a function declaration with a body, `keep` is not a function next to it, either function is exported, ambient or has overloads, or the two are not proven to be the same, such as with other types, default values, modifiers or operators (`not-a-duplicate`);
 - the duplicate is used other than as the callee of a plain call, such as passed as a callback, compared, or used with `new`, or used in another file, because that would observe which function it is (`method-used-as-value`);
 - a name would mean something else after the change (`binding-would-change`).
 
