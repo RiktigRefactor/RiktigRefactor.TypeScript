@@ -21,7 +21,8 @@ Any other initializer, such as a call, is inlined only when there is exactly one
 
 It refuses when:
 
-- the variable is not a single-declarator `const` with an initializer and no type annotation (`let`, `var`, a parameter, a destructuring pattern), or it is exported;
+- the variable is not a single-declarator `const` with an initializer and no type annotation (`let`, `var`, a parameter, a destructuring pattern), or it is ambient, or exported from a namespace;
+- it is exported, and used in another file, or its module is used as a whole value;
 - a use can't be replaced by a value: a shorthand property, an export specifier, or `typeof x` in a type;
 - a use is the callee of a call, also in parentheses or a type assertion, where an inlined member would supply a `this` that the variable did not (`selection-is-reference`);
 - the declaration is `using` or `await using`, whose value is disposed (`not-inlinable`);
@@ -34,6 +35,8 @@ It refuses when:
 - reading a name in the initializer might throw, because it has an ambient declaration or is a `let`, `const` or class of another scope that might not be initialized yet, and the first use is not evaluated first in the next statement, or is the operand of `typeof`.
 
 An exported or imported name that might not be initialized yet is not stable, because compiled CommonJS code reads it as `undefined` instead of throwing.
+
+An exported variable that no other file uses is inlined with the warning `visible-outside-workspace`, and leaves its `export { … }`.
 
 After the change it type-checks the result and re-binds every identifier.
 

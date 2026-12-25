@@ -1,4 +1,10 @@
 import ts from "typescript";
+import {
+    checkExportIsOnlyUsedByName,
+    isExportedFromItsModule,
+    localExportSpecifiers,
+    removeListItems,
+} from "./moduleExports.js";
 import { commitMessage, commitTrailer, enclosingPhrase } from "./commitMessage.js";
 import { offsetOf, type TextEdit } from "./edits.js";
 import { isStable, statementEvaluatingExactlyOnceInOrder } from "./expressionSupport.js";
@@ -53,7 +59,10 @@ export function inlineVariable(workspace: Workspace, request: InlineVariableRequ
             throw notInlinable("has no initializer, or has a type annotation that inlining would drop.");
         }
         if (isUsingDeclaration(statement)) throw notInlinable("is disposed at the end of its block.");
-        if (statement.modifiers?.length) throw notInlinable("is exported or ambient.");
+        const isExportModifier = (modifier: ts.ModifierLike) => modifier.kind === ts.SyntaxKind.ExportKeyword;
+        if (statement.modifiers?.some((modifier) => !isExportModifier(modifier))) throw notInlinable("is ambient.");
+        if (statement.modifiers?.length && !ts.isSourceFile(statement.parent))
+            throw notInlinable("is a member of a namespace, whose uses the tool can't follow.");
         if (!(
             ts.isBlock(statement.parent) ||
             ts.isSourceFile(statement.parent) ||
@@ -66,7 +75,23 @@ export function inlineVariable(workspace: Workspace, request: InlineVariableRequ
         if (findDirectEval(analysis.program, workspace, new Set([fileName]))) {
             throw new Refusal("direct-eval", "The file calls eval directly, which can see names as text.");
         }
-        const references = findReferences(analysis, workspace, declaration);
+        const found = findReferences(analysis, workspace, declaration);
+        const isExported = isExportedFromItsModule(analysis, declaration);
+        const specifiers = isExported ? localExportSpecifiers(analysis, declaration) : [];
+        // The `export { … }` of the file goes; an import of the name elsewhere is a use that can't be replaced.
+        const references = found.filter((reference) => !specifiers.includes(reference.parent as ts.ExportSpecifier));
+        if (isExported) {
+            const exportedName = declaration.name.getText(sourceFile);
+            checkExportIsOnlyUsedByName(analysis, workspace, sourceFile, exportedName);
+            const elsewhere = references.find((reference) => reference.getSourceFile() !== sourceFile);
+            if (elsewhere) {
+                throw new Refusal(
+                    "not-inlinable",
+                    "The variable is used in another file, which the tool does not rewrite.",
+                    elsewhere,
+                );
+            }
+        }
         if (references.length === 0) {
             throw new Refusal(
                 "not-inlinable",
@@ -160,6 +185,9 @@ export function inlineVariable(workspace: Workspace, request: InlineVariableRequ
         }));
         const range = movedRange(sourceFile, statement);
         edits.push({ fileName, start: range.deleteStart, end: range.deleteEnd, newText: "" });
+        const removedSpecifiers = new Set<ts.Node>(specifiers);
+        for (const list of new Set(specifiers.map((specifier) => specifier.parent)))
+            edits.push(...removeListItems(sourceFile, list.elements, removedSpecifiers));
         const refusal = verifyEdits(workspace, analysis, edits, {
             expectedKeyOverride: (occurrence) => {
                 const inReference = references.some(
@@ -169,8 +197,12 @@ export function inlineVariable(workspace: Workspace, request: InlineVariableRequ
                 );
                 const inDeclaration =
                     occurrence.fileName === fileName &&
-                    occurrence.position >= range.deleteStart &&
-                    occurrence.position < range.deleteEnd;
+                    ((occurrence.position >= range.deleteStart && occurrence.position < range.deleteEnd) ||
+                        specifiers.some(
+                            (specifier) =>
+                                occurrence.position >= specifier.getStart(sourceFile) &&
+                                occurrence.position < specifier.end,
+                        ));
                 return inReference || inDeclaration ? "(unchecked)" : undefined;
             },
         });
