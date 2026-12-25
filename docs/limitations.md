@@ -10,7 +10,7 @@ Rename warns when a string literal equals the old name.
 
 The other projects of the same Git repository are changed too: when a refactoring changes something that other files can use, the tool looks for every `tsconfig*.json` and `jsconfig*.json`, such as one for the tests, and makes the change in each project that has the declaration.
 It refuses when one of them refuses, or uses a build's output instead of the source.
-JavaScript that no tsconfig lists is not read.
+It also refuses when JavaScript that no tsconfig lists loads the changed code, or what a build writes for it, and mentions the name.
 
 Code outside the repository is not updated.
 A refactoring that renames, removes, moves, or re-signs what a module exports or a script declares globally, or a member of it that is not private, succeeds with the warning `visible-outside-workspace`.
@@ -20,7 +20,10 @@ Like C#'s `typeof(T).Name`, these observe names as text and are not detected:
 - the number of a function's parameters, such as `f.length`;
 - the keys of an object, such as through `Object.keys`, `JSON.stringify`, or `for…in`, after renaming a property;
 - the reverse mapping of a numeric `enum`;
-- values that reach a renamed property's type without the compiler seeing it, such as through `as` assertions or `JSON.parse`.
+- the exports of a module, such as through `Object.values(module)` after Move to Module, or `Object.entries(await import(path))` after Inline Variable;
+- a name that is put together at run time, such as `module["ra" + "te"]` or `key in object`, also when it assigns a CommonJS export;
+- the source of a function, such as `work.toString()` to run it somewhere else;
+- values that reach a renamed property's type without the compiler seeing it, such as through `as` assertions, `JSON.parse`, or a parameter of type `any` in a package.
 
 Types are trusted to tell numbers, strings and booleans from objects, except where the workspace asserts that an object is one of them.
 An object that gets such a type in another way, such as through a value of type `any`, is not detected.

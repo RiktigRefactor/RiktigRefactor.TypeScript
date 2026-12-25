@@ -1,0 +1,11 @@
+{
+  "options": {
+    "newName": "sum"
+  },
+  "refuse": "import-not-resolved",
+  "run": "use.js",
+  "spec": [
+    "ECMAScript §16.2 Modules"
+  ],
+  "notes": "No tsconfig lists the script, which loads the output of the build."
+}

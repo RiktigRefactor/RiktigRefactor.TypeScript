@@ -41,7 +41,20 @@ export function changeOtherProjects(
     let warnings = result.warnings;
     let loadedProjects = 0;
 
-    const { projects, outputs } = projectsIn(repository, workspace.tsconfig);
+    const { projects, outputs, unlistedScripts } = projectsIn(repository, workspace.tsconfig);
+    const scripts = unlistedScripts.filter((fileName) => !known.has(fileName));
+    const script = findMention(
+        scripts.filter((fileName) => loadsChanged(fileName, changedFiles, repository, outputs)),
+        names,
+        changedFiles,
+    );
+    if (script) {
+        return refuse(
+            workspace,
+            "import-not-resolved",
+            `${workspace.relativePath(script)} is JavaScript that no tsconfig lists. It loads code of the repository and mentions what the change is about, so its uses could be missed.`,
+        );
+    }
     for (const project of projects) {
         const outside = project.fileNames.filter((fileName) => !known.has(fileName));
         if (outside.length === 0) continue;
@@ -213,8 +226,12 @@ function repositoryOf(directory: string): string {
 }
 
 /** The projects of the repository but the given one. One that others extend comes last: it can list files of all. */
-function projectsIn(repository: string, except: string): { projects: Project[]; outputs: string[] } {
+function projectsIn(
+    repository: string,
+    except: string,
+): { projects: Project[]; outputs: string[]; unlistedScripts: string[] } {
     const tsconfigs: string[] = [];
+    const scripts: string[] = [];
     const visit = (directory: string) => {
         const entries = fs.readdirSync(directory, { withFileTypes: true });
         // A submodule or another working tree is another repository.
@@ -223,6 +240,7 @@ function projectsIn(repository: string, except: string): { projects: Project[]; 
             const name = path.posix.join(directory, entry.name);
             if (entry.isDirectory() && entry.name !== "node_modules" && entry.name !== ".git") visit(name);
             else if (entry.isFile() && /^[jt]sconfig\b.*\.json$/.test(entry.name)) tsconfigs.push(name);
+            else if (entry.isFile() && /\.[cm]?jsx?$/.test(entry.name)) scripts.push(name);
         }
     };
     visit(repository);
@@ -239,7 +257,9 @@ function projectsIn(repository: string, except: string): { projects: Project[]; 
         .map((output) => toForwardSlashes(path.resolve(output)));
     const isExtended = ({ tsconfig }: Project) => Number(extended.has(tsconfig));
     const others = projects.filter(({ tsconfig }) => tsconfig !== except && !isOutput(tsconfig, outputs));
-    return { projects: others.sort((a, b) => isExtended(a) - isExtended(b)), outputs };
+    const listed = new Set(projects.flatMap(({ fileNames }) => fileNames));
+    const unlistedScripts = scripts.filter((fileName) => !listed.has(fileName) && !isOutput(fileName, outputs));
+    return { projects: others.sort((a, b) => isExtended(a) - isExtended(b)), outputs, unlistedScripts };
 }
 
 function isOutput(fileName: string, outputs: readonly string[]): boolean {
@@ -261,6 +281,22 @@ function readProject(tsconfig: string, extended: string[]): Project {
         fileNames: parsed.fileNames.map((fileName) => toForwardSlashes(path.resolve(fileName))),
         options: parsed.options,
     };
+}
+
+/** True when the script loads a changed file, what a build may have written for it, or its package. */
+function loadsChanged(
+    script: string,
+    changedFiles: ReadonlySet<string>,
+    repository: string,
+    outputs: readonly string[],
+): boolean {
+    const options = {
+        allowJs: true,
+        module: ts.ModuleKind.NodeNext,
+        moduleResolution: ts.ModuleResolutionKind.NodeNext,
+    };
+    const reach = follow({ tsconfig: script, fileNames: [script], options }, changedFiles, repository, outputs);
+    return reach.isChanged || reach.unfollowed.length > 0;
 }
 
 /** Whether an import looks for an ES module depends on more than its file, so each way counts. */
