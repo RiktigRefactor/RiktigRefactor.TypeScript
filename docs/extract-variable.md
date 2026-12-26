@@ -2,13 +2,19 @@
 
 Extract Variable assigns the selected expression to a new `const`, inserted just before the statement that contains it, and replaces the selection with the new name.
 
+## Before
+
 ```ts
-// Before
 function totalCost(price: number, qty: number, shipping: number) {
     return price * qty + shipping;
 }
+```
 
-// After (selecting `price * qty`, name `subtotal`)
+## After
+
+Selecting `price * qty`, name `subtotal`.
+
+```ts
 function totalCost(price: number, qty: number, shipping: number) {
     const subtotal = price * qty;
     return subtotal + shipping;

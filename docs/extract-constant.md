@@ -5,13 +5,17 @@ The selection is a range covering exactly one number (optionally with a minus si
 The constant goes after the directive prologue and the imports, before the first other statement, so it is initialized before any other statement of the module runs.
 Only a function declaration can be called earlier, by another module of an import cycle, and such a selection is refused.
 
+## Before
+
 ```ts
-// Before
 function clamp(value: number) {
     return Math.min(value, /*[*/100/*]*/);
 }
+```
 
-// After
+## After
+
+```ts
 const LIMIT = 100;
 
 function clamp(value: number) {

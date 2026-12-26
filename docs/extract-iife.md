@@ -2,11 +2,15 @@
 
 Extract Non-capturing Lambda / IIFE wraps a selected expression, or whole statements of one block, in an immediately-invoked arrow function:
 
-```ts
-// Before
-const total = price * qty;
+## Before
 
-// After
+```ts
+const total = price * qty;
+```
+
+## After
+
+```ts
 const total = ((price: number, qty: number): number => price * qty)(price, qty);
 ```
 
@@ -20,14 +24,18 @@ Where a line would start with `(` after a line without a semicolon, or the next 
 
 A selection that contains a `return` of the enclosing function is accepted when it is the last statements directly in the function's body, as the [specification](https://github.com/RiktigRefactor/riktigrefactor.spec/blob/main/refactorings/extract-iife.md#a-selection-that-returns) describes:
 
+### Before
+
 ```ts
-// Before
 function shipping(weight: number): number {
     if (weight > 20) return 15;
     return 5;
 }
+```
 
-// After
+### After
+
+```ts
 function shipping(weight: number): number {
     return ((weight: number): number => {
         if (weight > 20) return 15;

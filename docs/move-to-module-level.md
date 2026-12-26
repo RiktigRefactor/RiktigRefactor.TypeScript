@@ -6,16 +6,20 @@ Its calls stay as they are, and now find it as a module-level function.
 
 Put the cursor on the function's name.
 
+## Before
+
 ```ts
-// before
 function outer(value: number) {
     function double(n: number) {
         return n * 2;
     }
     return double(value);
 }
+```
 
-// after
+## After
+
+```ts
 function double(n: number) {
     return n * 2;
 }

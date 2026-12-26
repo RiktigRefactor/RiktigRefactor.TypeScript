@@ -3,14 +3,18 @@
 Remove Dead Assignment deletes a `let x = value;` declaration, or an `x = value;` statement, when nothing ever reads the variable and evaluating the value can have no effect.
 The cursor goes on the variable's name in the declaration, or on the target of the assignment statement.
 
+## Before
+
 ```ts
-// before
 function run(input: number) {
     let doubled = input * 2;
     return input;
 }
+```
 
-// after
+## After
+
+```ts
 function run(input: number) {
     return input;
 }

@@ -3,12 +3,16 @@
 Remove Unused Import deletes one name bound by an import declaration when nothing in the program refers to it.
 The cursor is on the bound name: a default binding, a namespace binding, or a named specifier (on its local alias, if it has one).
 
+## Before
+
 ```ts
-// before
 import greet, { value, other as unusedAlias } from "./lib";
 console.log(value);
+```
 
-// after removing greet, then unusedAlias
+## After removing `greet`, then `unusedAlias`
+
+```ts
 import { value } from "./lib";
 console.log(value);
 ```

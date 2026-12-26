@@ -6,17 +6,23 @@ The specification has no page for this refactoring yet.
 
 ## The forms
 
+### A last `if`
+
 An `if` without `else` that is the last statement of a function body or loop body is inverted and leaves early:
 
+#### Before
+
 ```ts
-// before
 for (const order of orders) {
     if (order.paid) {
         ship(order);
     }
 }
+```
 
-// after
+#### After
+
+```ts
 for (const order of orders) {
     if (!order.paid) {
         continue;
@@ -31,11 +37,14 @@ A simple condition (a name, call, member access, or parenthesized expression) ge
 Comparisons are not flipped, since `!(n < 1)` need not equal `n >= 1` when `n` is `NaN`.
 The statements of the old block are dedented by one level.
 
+### An `else` after a jump
+
 When the `if` branch ends with `return`, `throw`, `break`, or `continue`, the `else` is removed and its statements follow the `if`, dedented.
 An `else if` becomes a plain `if`:
 
+#### Before
+
 ```ts
-// before
 if (n < 0) {
     return "negative";
 } else if (n === 0) {
@@ -43,8 +52,11 @@ if (n < 0) {
 } else {
     return "positive";
 }
+```
 
-// after
+#### After
+
+```ts
 if (n < 0) {
     return "negative";
 }

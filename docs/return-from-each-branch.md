@@ -3,8 +3,9 @@
 Return from Each Branch turns an `if`/`else if`/`else` chain whose branches each end by assigning one local variable, followed by `return name;`, into a chain whose branches return the values directly.
 The cursor goes on the variable in the `return`, or on the target of the last assignment of a branch.
 
+## Before
+
 ```ts
-// before
 let result = "";
 if (tie) {
     result = tieScore();
@@ -14,8 +15,11 @@ if (tie) {
     result = runningScore(result);
 }
 return result;
+```
 
-// after
+## After
+
+```ts
 let result = "";
 if (tie) {
     return tieScore();

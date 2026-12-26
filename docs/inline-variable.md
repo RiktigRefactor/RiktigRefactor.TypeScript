@@ -4,12 +4,16 @@ Inline Variable replaces every use of a `const` with its initializer and deletes
 The cursor goes on the variable's name, in its declaration or in a use.
 Parentheses are added where the initializer would otherwise bind differently, such as a sum used as an operand of `*`, or a negative number before `**`.
 
+## Before
+
 ```ts
-// before
 const id = next();
 const shifted = id + 10;
+```
 
-// after
+## After
+
+```ts
 const shifted = next() + 10;
 ```
 

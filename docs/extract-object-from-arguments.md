@@ -4,12 +4,16 @@ Extract Object from Arguments groups some adjacent parameters of a function decl
 The cursor goes on the function's name, in its declaration or at a call.
 The body is unchanged, because the parameter destructures the object into the same names.
 
+## Before
+
 ```ts
-// before
 function quote(sku: string, price: number, qty = 1): number { return price * qty; }
 const q = quote(sku(), price, qty());
+```
 
-// after
+## After
+
+```ts
 interface QuoteLine {
     readonly price: number;
     readonly qty?: number;
