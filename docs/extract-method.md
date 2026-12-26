@@ -2,14 +2,18 @@
 
 Extract Method moves a selected expression, or whole statements of one block, into a new function, and calls it where the selection was:
 
+## Before
+
 ```ts
-// Before
 export function invoice(price: number, qty: number) {
     const total = price * qty;
     return total;
 }
+```
 
-// After
+## After
+
+```ts
 export function invoice(price: number, qty: number) {
     const total = computeTotal(price, qty);
     return total;
@@ -34,16 +38,20 @@ A function declaration is hoisted, so it exists before any code of the module ru
 
 When the selection uses `this`, or a `private`, `protected` or `#` member, and is in a class declaration, the new function is instead a `static #name` method of the innermost class, declared after the member that holds the selection:
 
+### Before
+
 ```ts
-// Before
 class Doubler {
     factor = 2;
     apply(value: number) {
         return value * this.factor;
     }
 }
+```
 
-// After
+### After
+
+```ts
 class Doubler {
     factor = 2;
     apply(value: number) {

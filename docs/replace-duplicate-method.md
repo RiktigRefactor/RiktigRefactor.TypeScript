@@ -4,13 +4,17 @@ Replace Duplicate Method deletes a function declaration that is identical to ano
 The TypeScript form works on function declarations.
 The cursor goes on the name of the duplicate, and `keep` is the location of the function to keep: a cursor on its declaration or on a use of it, in the request's file unless `file` says otherwise.
 
+## Before
+
 ```ts
-// before
 function addTax(price: number) { return price * 1.25; }
 function withTax(price: number) { return price * 1.25; }
 const total = addTax(100) + withTax(200);
+```
 
-// after
+## After
+
+```ts
 function addTax(price: number) { return price * 1.25; }
 const total = addTax(100) + addTax(200);
 ```

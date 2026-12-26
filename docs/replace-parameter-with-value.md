@@ -4,15 +4,19 @@ Replace Parameter with Value removes a parameter that every call passes the same
 The cursor goes on the parameter, in the function declaration or in a use of it in the body.
 The parameter is removed from the declaration and its argument from every call in the workspace, including calls in other files.
 
+## Before
+
 ```ts
-// before
 function runningScore(scores: number[], result: string) {
     result += scores.join("-");
     return result;
 }
 const score = runningScore(game, "");
+```
 
-// after
+## After
+
+```ts
 function runningScore(scores: number[]) {
     let result: string = "";
     result += scores.join("-");

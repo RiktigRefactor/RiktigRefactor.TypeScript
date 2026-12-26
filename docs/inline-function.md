@@ -5,8 +5,9 @@ The cursor goes on the name of the call.
 Each argument becomes a `const` named after its parameter (keeping the parameter's type annotation), the body's statements follow, and the call is replaced by the returned expression, in parentheses unless it is a simple expression.
 The definition and every other call stay as they are.
 
+## Before
+
 ```ts
-// before
 function describe(price: number, count: number): string {
     const subtotal = price * count;
     return "total " + subtotal;
@@ -15,8 +16,11 @@ function describe(price: number, count: number): string {
 function run(): string {
     return describe(5, 3);
 }
+```
 
-// after
+## After
+
+```ts
 function describe(price: number, count: number): string {
     const subtotal = price * count;
     return "total " + subtotal;

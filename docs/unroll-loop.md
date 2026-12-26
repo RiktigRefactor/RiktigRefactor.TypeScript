@@ -4,13 +4,17 @@ Unroll Loop replaces a `for` loop that runs a small, known number of times with 
 Each block declares the loop variable with that iteration's value, then repeats the body, so a closure created in an iteration still captures its own binding.
 It only unrolls: code that the known values make constant (an `if (i === 1)`) stays as it is.
 
+## Before
+
 ```ts
-// before
 for (const player of [1, 2]) {
     scores.push(player * 10);
 }
+```
 
-// after
+## After
+
+```ts
 {
     const player: number = 1;
     scores.push(player * 10);
