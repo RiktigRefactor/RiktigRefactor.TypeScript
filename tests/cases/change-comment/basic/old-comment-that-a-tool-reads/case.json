@@ -1,0 +1,11 @@
+{
+  "options": {
+    "newText": "// In cents."
+  },
+  "warnings": [
+    "tool-may-read-comment"
+  ],
+  "spec": [
+    "ECMAScript §12.4 Comments"
+  ]
+}

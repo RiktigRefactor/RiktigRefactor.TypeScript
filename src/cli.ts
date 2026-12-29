@@ -62,6 +62,8 @@ const usage = `Usage:
   riktig-ts inline-function --workspace tsconfig.json --file src/foo.ts --at 12:5 --experimental [--apply] [--commit] [--json]
   riktig-ts extract-object-from-arguments --workspace tsconfig.json --file src/foo.ts --at 12:10 --parameters price,qty --type-name QuoteLine --experimental [--apply] [--commit] [--json]
   riktig-ts replace-duplicate-method --workspace tsconfig.json --file src/foo.ts --at 12:10 --keep-at 3:10 [--keep-file src/foo.ts] --experimental [--apply] [--commit] [--json]
+  riktig-ts change-comment --workspace tsconfig.json --file src/foo.ts --from 12:5 --to 13:20 --new-text "// Sorted by date." --experimental [--apply] [--commit] [--json]
+  riktig-ts remove-comment --workspace tsconfig.json --file src/foo.ts --from 12:5 --to 13:20 --experimental [--apply] [--commit] [--json]
 
 Every refactoring is experimental, so each one also needs --experimental.
 Positions are line:column, 1-based; columns count Unicode scalar values.
@@ -70,6 +72,7 @@ Positions are line:column, 1-based; columns count Unicode scalar values.
 at the cursor; with one capturing group, the group is what is acted on. Leave out --at, --from and --to to let
 a pattern with a group find the place. --range 12:19-12:30 is the same as --from and --to.
 --keep-selection-pattern does the same for --keep-at.
+--new-text - reads the new comment from stdin, as UTF-8.
 Without --apply, prints a unified diff. With --json, prints the protocol result instead.
 --commit implies --apply, then commits only the edited files, with the message of --commit-message.
 --commit-message also prints a commit message for the change, or with --json adds it to the result as \`commit\`.
@@ -172,6 +175,16 @@ function keepFrom(values: Values): Partial<RequestedLocation> | string {
     return keep;
 }
 
+/** Not every shell can give an argument of several lines. */
+function readStandardInput(): string {
+    const bytes = fs.readFileSync(process.stdin.fd);
+    try {
+        return new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+    } catch {
+        throw new UsageError("The text on stdin is not UTF-8.");
+    }
+}
+
 function requestFrom(name: RefactoringName, tsconfig: string, values: Values): Request {
     const refactoring = refactorings[name];
     const location = locationFrom(values, refactoring.location);
@@ -185,10 +198,11 @@ function requestFrom(name: RefactoringName, tsconfig: string, values: Values): R
             continue;
         }
         flags.add(flag);
-        if (option.required) required(values, flag);
         const value = values[flag];
+        if (option.required && !(option.type === "text" && value === "")) required(values, flag);
         if (value === undefined) continue;
         if (option.type === "string-list") options[option.name] = String(value).split(",");
+        else if (option.type === "text" && value === "-") options[option.name] = readStandardInput();
         else options[option.name] = value;
     }
     const unwanted = Object.keys(values).find((flag) => !flags.has(flag));

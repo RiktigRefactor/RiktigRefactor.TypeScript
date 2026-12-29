@@ -1,0 +1,8 @@
+{
+  "refuse": "not-one-whole-comment",
+  "naiveShouldFail": true,
+  "spec": [
+    "ECMAScript §12.4 Comments",
+    "ECMAScript §13.2.8 Template Literals"
+  ]
+}

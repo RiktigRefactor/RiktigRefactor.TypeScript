@@ -4,6 +4,7 @@ Each refusal has a code, listed in [refusal-codes.md](../refusal-codes.md).
 
 A refactoring that drops a comment succeeds with the warning `comment-lost`, at the comment.
 Only a comment that the compiler or a bundler acts on, such as `// @ts-ignore`, `/// <reference …>`, or `/* @__PURE__ */`, is refused (`comment-would-be-lost`).
+[Change Comment and Remove Comment](change-comment.md) are for changing the comment itself, so they don't report it.
 
 See [limitations](https://github.com/RiktigRefactor/riktigrefactor.spec/blob/main/limitations.md) for what is out of scope, such as reflection, serialization by name, and updating comments and strings.
 Rename warns when a string literal equals the old name.
@@ -22,7 +23,7 @@ Like C#'s `typeof(T).Name`, these observe names as text and are not detected:
 - the reverse mapping of a numeric `enum`;
 - the names of a module's exports after Rename, such as through `Object.keys(module)`;
 - a name that is put together at run time, such as `key in object` after Rename;
-- the source of a function, such as `work.toString()` to run it somewhere else;
+- the source of a function, such as `work.toString()` to run it somewhere else, which has its comments in it;
 - values that reach a renamed property's type without the compiler seeing it, such as through `as` assertions, `JSON.parse`, or a parameter of type `any` in a package.
 
 Types are trusted to tell numbers, strings and booleans from objects, except where the workspace asserts that an object is one of them.

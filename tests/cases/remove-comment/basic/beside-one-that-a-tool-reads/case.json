@@ -1,0 +1,7 @@
+{
+  "warnings": [],
+  "spec": [
+    "ECMAScript §12.4 Comments"
+  ],
+  "notes": "The comment that a linter reads ends the run."
+}

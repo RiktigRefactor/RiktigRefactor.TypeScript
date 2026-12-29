@@ -86,6 +86,8 @@ function hasTheType({ type, values }: OptionSpecification, value: unknown): bool
     switch (type) {
         case "boolean":
             return typeof value === "boolean";
+        case "text":
+            return typeof value === "string";
         case "string":
             return typeof value === "string" && value !== "" && (values?.includes(value) ?? true);
         case "string-list":

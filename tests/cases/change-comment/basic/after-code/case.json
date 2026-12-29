@@ -1,0 +1,8 @@
+{
+  "options": {
+    "newText": "// Ties keep their order,\n// so it is the last one."
+  },
+  "spec": [
+    "ECMAScript §12.4 Comments"
+  ]
+}

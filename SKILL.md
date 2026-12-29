@@ -30,6 +30,7 @@ A refactoring changes how code is written, not what it does.
 | Simplify a signature | `extract-object-from-arguments`, `replace-parameter-with-value` |
 | Untangle conditions | `return-from-each-branch` |
 | Specialize code for one case, then simplify it | `inline-function`, `unroll-loop` |
+| Correct a comment, or remove one that says what the code says | `change-comment`, `remove-comment` |
 | Remove a needless layer | `inline-function` |
 
 ## Refactorings
@@ -56,6 +57,8 @@ A refactoring changes how code is written, not what it does.
 | `inline-function` | cursor on the call | Replaces a call with the function's body. |
 | `extract-object-from-arguments --parameters A,B --type-name NAME` | cursor on the function | Groups parameters into a new type and updates the calls. |
 | `replace-duplicate-method --keep-at LINE:COLUMN [--keep-file FILE]` | cursor on the duplicate | Calls the identical function at `--keep-at` instead, and deletes the duplicate. |
+| `change-comment --new-text TEXT` | range on the whole comment | Replaces a comment with another one; `--new-text -` reads it from stdin. All `//` comments on consecutive lines that start in the same column are one. |
+| `remove-comment` | range on the whole comment | Deletes a comment, with the blank space that it leaves behind. |
 
 ## Locations
 
@@ -99,6 +102,7 @@ The exit code is 0 on success, 1 on a refusal, 2 on an error, and 3 when `--comm
 
 A success can have warnings, on stderr or in `warnings`; tell the user about them.
 `comment-lost` means that a comment was dropped; put it back where it belongs if it still says something true.
+`tool-may-read-comment` means that a changed comment is one that a linter, a test runner or another tool reads; check that the tool still does what is wanted.
 `visible-outside-workspace` means that code outside the workspace could be using a declaration that was renamed, removed, moved, or given another signature.
 
 A refusal has a code, a message, usually a location, and sometimes a suggestion.
@@ -125,3 +129,4 @@ When git makes no commit, the change stays applied, with the warning `commit-fai
 An MCP result always has `commit`, for you to commit with; `--commit-message` prints it on the command line without committing.
 A result that relied on an `allow…` option, or warns that something may break, is not proven to preserve behavior: its message says `! r` and names the option or the warning, so keep it as it is.
 With only the warning `visible-outside-workspace`, the message stays `. r` and names the warning.
+Change Comment and Remove Comment have `c` instead of `r`, for a change of comments only.

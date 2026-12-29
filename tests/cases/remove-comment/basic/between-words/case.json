@@ -1,0 +1,8 @@
+{
+  "naiveShouldFail": true,
+  "spec": [
+    "ECMAScript §12.4 Comments",
+    "ECMAScript §12.7 Names and Keywords"
+  ],
+  "notes": "One space stays."
+}

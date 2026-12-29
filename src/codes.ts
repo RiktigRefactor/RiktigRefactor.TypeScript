@@ -367,6 +367,43 @@ export const refusals = {
         why: "The directive changes how the code is compiled.",
         nextSteps: ["Move or remove the directive first, as a change of its own."],
     },
+    "not-one-whole-comment": {
+        summary:
+            "Change Comment, Remove Comment: the range is not exactly one whole comment. All line comments on consecutive lines that start in the same column are one, unless a tool reads one of them.",
+        why: "The rest of the comment would be left without its beginning or end.",
+        nextSteps: [
+            "Select the whole comment, which the message shows.",
+            "To drop only some of its lines, use Change Comment with the lines that stay.",
+        ],
+    },
+    "new-text-not-one-comment": {
+        summary: "Change Comment: the new text is empty, or would not be one whole comment in the file.",
+        why: "It would add code, hide code, or become one comment with another one beside it.",
+        nextSteps: [
+            "Give one block comment, or lines that all start with `//`, or all with `///`.",
+            "Use Remove Comment to delete the comment.",
+        ],
+        example: "`// a` above another `//` comment in the same column would become one comment with it.",
+    },
+    "comment-unchanged": {
+        summary: "Change Comment: the comment already has the new text.",
+        why: "There is nothing to change.",
+        nextSteps: ["Leave it, or give another text."],
+    },
+    "comment-read-by-language": {
+        summary:
+            "Change Comment, Remove Comment: the compiler, a bundler or a runtime reads the old or the new comment, such as `// @ts-ignore` or `/* @__PURE__ */`, or the edit would make another such comment apply to other code.",
+        why: "Such a comment can change what the compiler accepts, or what the built program does.",
+        nextSteps: ["Keep the comment as it is, or change it by hand as a change of its own, and tell the user."],
+    },
+    "code-would-change": {
+        summary:
+            "Change Comment, Remove Comment: the compiler would read or write other code, for example because a block comment on several lines ends the statement after `return`.",
+        why: "The program could do something else.",
+        nextSteps: ["Give a new text with as many lines as the old one.", "Leave the comment."],
+        example:
+            "In `return /* … */ total;` with a comment on several lines, the function returns nothing; without the comment it returns `total`.",
+    },
     "binding-is-used": {
         summary: "Remove Unused Import: the name the import binds is used.",
         why: "Removing the import would break the uses.",
@@ -609,6 +646,12 @@ export const warnings = {
         summary: "A comment is dropped.",
         why: "The code is the same without it, but what it says would be gone.",
         nextSteps: ["Put the comment back where it belongs, if it still says something true."],
+    },
+    "tool-may-read-comment": {
+        summary:
+            "Change Comment, Remove Comment: the old or the new comment is one that a linter, a formatter, a test runner or another tool reads, such as `// eslint-disable-next-line`.",
+        why: "The program is the same, but the tool may do something else.",
+        nextSteps: ["Check that the tool still does what is wanted, or put the comment back."],
     },
     "visible-outside-workspace": {
         summary:

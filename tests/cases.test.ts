@@ -4,6 +4,7 @@ import * as path from "node:path";
 import { describe, test } from "node:test";
 import { applyProtocolEdits, positionOf } from "../src/edits.js";
 import {
+    changeComment,
     convertToInstanceMethod,
     extractConstant,
     extractIife,
@@ -17,6 +18,7 @@ import {
     moveStaticMember,
     moveToModule,
     moveToModuleLevel,
+    removeComment,
     removeDeadAssignment,
     removeUnusedImport,
     rename,
@@ -27,6 +29,7 @@ import {
 } from "../src/index.js";
 import type { Position, Result } from "../src/protocol.js";
 import { Workspace } from "../src/workspace.js";
+import { naiveCommentEdit } from "./naive/naiveCommentEdit.js";
 import { naiveExtractIife } from "./naive/naiveExtractIife.js";
 import { naiveExtractMethod } from "./naive/naiveExtractMethod.js";
 import { naiveRename } from "./naive/naiveRename.js";
@@ -136,6 +139,8 @@ type RangeRefactoring = (
 const rangeRefactorings: Record<string, RangeRefactoring> = {
     "extract-variable": extractVariable as unknown as RangeRefactoring,
     "extract-constant": extractConstant as unknown as RangeRefactoring,
+    "change-comment": changeComment as unknown as RangeRefactoring,
+    "remove-comment": removeComment,
 };
 
 type CursorRefactoring = (
@@ -222,6 +227,10 @@ function runNaive(refactoring: string, workspace: Workspace, selection: Selectio
     if (refactoring === "extract-method") {
         const newName = metadata.options!.newName!;
         return naiveExtractMethod(workspace, selection.file, selection.start, selection.end, newName);
+    }
+    if (refactoring === "change-comment" || refactoring === "remove-comment") {
+        const newText = metadata.options?.newText as string | undefined;
+        return naiveCommentEdit(workspace, selection.file, selection.start, selection.end, newText);
     }
     if (!cursorRefactorings[refactoring])
         throw new Error(`${refactoring} has no naive implementation; don't set naiveShouldFail.`);

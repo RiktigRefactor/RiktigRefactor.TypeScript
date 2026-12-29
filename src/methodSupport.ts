@@ -5,7 +5,7 @@ import { findExportTakenFromModule } from "./exportedNames.js";
 import { findUseAsTypeWithOptionalMember } from "./structuralReaders.js";
 import { findUnresolvedImport } from "./moduleGraph.js";
 import type { CommitMessage, RefusalCode, Result, Warning } from "./protocol.js";
-import { bugReportSuggestion, refuse } from "./results.js";
+import { bugReportSuggestion, refuse, type RefusalSite } from "./results.js";
 import { forEachDescendant, identifierAt } from "./syntax.js";
 import {
     collectBoundOccurrences,
@@ -25,11 +25,13 @@ export class Refusal {
         readonly message: string,
         readonly node?: ts.Node,
         readonly suggestion?: string,
+        /** For what is not a node, such as a comment. */
+        readonly site?: RefusalSite,
     ) {}
 }
 
 export function refusalResult(workspace: Workspace, refusal: Refusal): Result {
-    let site: { fileName: string; start: number; end: number } | undefined;
+    let site = refusal.site;
     if (refusal.node) {
         const sourceFile = refusal.node.getSourceFile();
         site = { fileName: sourceFile.fileName, start: refusal.node.getStart(sourceFile), end: refusal.node.end };

@@ -1,0 +1,9 @@
+{
+  "options": {
+    "newText": "// The total.\n// eslint-disable-next-line no-unused-vars"
+  },
+  "refuse": "new-text-not-one-comment",
+  "spec": [
+    "ECMAScript §12.4 Comments"
+  ]
+}

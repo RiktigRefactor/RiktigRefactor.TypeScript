@@ -71,6 +71,8 @@ The tool has these refactorings:
 | [Move to Module Level](docs/move-to-module-level.md) | 🟡 |
 | [Remove Dead Assignment](docs/remove-dead-assignment.md) | 🟡 |
 | [Introduce Guard Clause](docs/introduce-guard-clause.md) | 🟡 |
+| [Change Comment](docs/change-comment.md) | 🟡 |
+| [Remove Comment](docs/change-comment.md) | 🟡 |
 | Extract Generator | ❌ |
 | [Move to Module](docs/move-to-module.md) | 🟡 |
 

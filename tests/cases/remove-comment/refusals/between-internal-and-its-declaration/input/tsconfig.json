@@ -1,0 +1,12 @@
+{
+  "compilerOptions": {
+    "target": "es2023",
+    "module": "nodenext",
+    "strict": true,
+    "types": [],
+    "outDir": "dist",
+    "skipLibCheck": true,
+    "declaration": true,
+    "stripInternal": true
+  }
+}

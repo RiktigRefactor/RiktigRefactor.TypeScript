@@ -1,0 +1,9 @@
+{
+  "refuse": "code-would-change",
+  "naiveShouldFail": true,
+  "spec": [
+    "ECMAScript §12.4 Comments",
+    "ECMAScript §12.10 Automatic Semicolon Insertion"
+  ],
+  "notes": "The tokens are the same without it; only the syntax tree differs."
+}

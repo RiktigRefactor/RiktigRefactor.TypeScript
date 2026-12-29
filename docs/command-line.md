@@ -18,7 +18,7 @@ To run it from a clone instead, build it with `./build-and-test` and run `node d
 It reports the tool, a newer npm version (it waits for the registry, and reports an error instead of staying silent), whether the workspace loads, the refactorings, git, and, under Claude Code (`CLAUDECODE=1`), whether the `riktig-ts` skill is installed.
 It exits with 2 when the workspace does not load, and with 0 otherwise.
 
-The commands are `rename`, `extract-iife`, `extract-method`, `make-method-static`, `move-static-member`, `extract-variable`, `extract-constant`, `inline-variable` and `remove-unused-import`, `replace-parameter-with-value`, `return-from-each-branch`, `unroll-loop`, `move-to-module-level`, `remove-dead-assignment` `introduce-guard-clause`, `inline-function`, `move-to-module`, `convert-to-instance-method`, `extract-object-from-arguments` and `replace-duplicate-method`; each refactoring's page shows an example.
+The commands are `rename`, `extract-iife`, `extract-method`, `make-method-static`, `move-static-member`, `extract-variable`, `extract-constant`, `inline-variable` and `remove-unused-import`, `replace-parameter-with-value`, `return-from-each-branch`, `unroll-loop`, `move-to-module-level`, `remove-dead-assignment` `introduce-guard-clause`, `inline-function`, `move-to-module`, `convert-to-instance-method`, `extract-object-from-arguments`, `replace-duplicate-method`, `change-comment` and `remove-comment`; each refactoring's page shows an example.
 The workspace is the set of files a `tsconfig.json` includes.
 
 Positions are 1-based, and columns count Unicode scalar values.
@@ -36,6 +36,7 @@ See [checking the location](https://github.com/RiktigRefactor/riktigrefactor.spe
 - `--commit-message` prints a generated [commit message](https://github.com/RiktigRefactor/riktigrefactor.spec/blob/main/commit-message-generation.md) after the diff; with `--json`, it adds `commit` to the result, which is otherwise left out.
   A result that relied on an `allow…` option, or warns that something may break, has `! r` instead of `. r`, and the body names the option or the warning instead of saying "Behavior-preserving".
   With only the warning `visible-outside-workspace`, it stays `. r`, and the body names the warning after the usual line.
+  A change of comments only has `c` instead of `r`, also with the warning `tool-may-read-comment`, which the body names too.
 - `--commit` implies `--apply`, then commits with that message; see [committing](#committing).
 
 The exit code is 0 on success, 1 when the refactoring is refused, and 2 on an error such as an unknown file.

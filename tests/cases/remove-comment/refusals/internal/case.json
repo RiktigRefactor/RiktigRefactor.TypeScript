@@ -1,0 +1,7 @@
+{
+  "refuse": "comment-read-by-language",
+  "spec": [
+    "ECMAScript §12.4 Comments",
+    "TypeScript feature: stripInternal"
+  ]
+}
