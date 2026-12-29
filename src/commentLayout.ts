@@ -42,7 +42,9 @@ export function spanToDelete(file: CodeAndComments, comment: WholeComment): Span
     const isFirstOnLine = file.isBlank(startOfLine, comment.start);
     if (isFirstOnLine) return { start: comment.start, end, hasCodeAfter: true };
     const needsNoSpace = "([".includes(file.text[start - 1]) || ")];,".includes(file.text[end]);
-    return { start, end: needsNoSpace ? end : comment.end, hasCodeAfter: true };
+    if (needsNoSpace) return { start, end, hasCodeAfter: true };
+    const hasSpaceAfter = end > comment.end;
+    return { start: hasSpaceAfter ? start : comment.start, end: comment.end, hasCodeAfter: true };
 }
 
 /** The lines of the comment, and the smaller of the groups of blank lines around it, or both at an end of the file. */

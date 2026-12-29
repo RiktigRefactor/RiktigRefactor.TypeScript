@@ -58,7 +58,8 @@ Remove Comment deletes what the comment leaves behind:
   Of the blank lines before and after it, only the larger group stays, and none at the start or the end of the file.
 - A comment after code goes with the whitespace before it.
 - A comment before the code of its line goes with the whitespace after it.
-- A comment inside code goes with the whitespace on both sides after `(` or `[` and before `)`, `]`, `;` or `,`, and else with that before it.
+- A comment inside code goes with the whitespace on both sides after `(` or `[` and before `)`, `]`, `;` or `,`.
+  Elsewhere it goes with the whitespace before it where there is whitespace on both sides, and alone where there is whitespace on one side only, which stays.
   One space stays where the code would otherwise be other code, as in `return/* the count */total;`.
 
 In JSX, `{/* … */}` becomes `{}`, an empty expression, which is no child of its element and writes no JavaScript.
