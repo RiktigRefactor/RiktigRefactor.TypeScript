@@ -1,0 +1,9 @@
+{
+  "options": {
+    "newText": "// Ties keep\n        // their order."
+  },
+  "spec": [
+    "ECMAScript §12.4 Comments"
+  ],
+  "notes": "The further line loses its own indentation and gets that of the comment."
+}

@@ -13,3 +13,6 @@
 - Exported declarations: Convert to Instance Method refuses calls through `import * as` and re-exports by name, and Inline Variable refuses a variable that another file imports; rewrite those uses too.
 - Over-refusal: the check of JavaScript that no tsconfig lists takes the file name of each changed file as a word to look for, so a changed `test.ts` makes a script that says "test" refuse (date-fns: `pkgs/tz/test/node`, which `perf/config.json` deletes).
   Proposal: count a file name only where the script has it in a module specifier; decide whether that stays sound.
+- Change Comment and Remove Comment: have another model make an [adversarial pass](https://github.com/RiktigRefactor/RiktigRefactor.Spec/blob/main/hardening.md).
+- Change Comment and Remove Comment look only at the errors of one project: with the `noUnusedLocals` of another tsconfig that has the file, removing the only `{@link}` to an import can be an error there.
+- Refactorings other than Change Comment and Remove Comment refuse to drop only the directives in `src/lostComments.ts`; use the longer list of `src/commentReaders.ts` there, and answer hazard H-21 for them.

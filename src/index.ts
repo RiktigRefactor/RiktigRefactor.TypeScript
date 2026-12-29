@@ -1,4 +1,5 @@
 export const version = "0.0.0";
+export type { ChangeCommentRequest, RemoveCommentRequest } from "./changeComment.js";
 export type { ExtractIifeRequest } from "./extractIife.js";
 export type { ExtractMethodRequest } from "./extractMethod.js";
 export type { ExtractConstantRequest } from "./extractConstant.js";

@@ -1,0 +1,9 @@
+{
+  "options": {
+    "newText": "// The total,"
+  },
+  "refuse": "new-text-not-one-comment",
+  "spec": [
+    "ECMAScript §12.4 Comments"
+  ]
+}

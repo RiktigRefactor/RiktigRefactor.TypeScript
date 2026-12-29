@@ -1,0 +1,9 @@
+{
+  "options": {
+    "newText": "/* b\n   on two lines */"
+  },
+  "spec": [
+    "ECMAScript §12.4 Comments",
+    "TypeScript feature: JSX"
+  ]
+}

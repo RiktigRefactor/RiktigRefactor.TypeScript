@@ -1,0 +1,9 @@
+{
+  "options": {
+    "newText": " // The total.\n"
+  },
+  "refuse": "comment-unchanged",
+  "spec": [
+    "ECMAScript §12.4 Comments"
+  ]
+}

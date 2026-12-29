@@ -1,0 +1,10 @@
+{
+  "options": {
+    "newText": "// The type is wrong,\n// and the value is right."
+  },
+  "spec": [
+    "ECMAScript §12.4 Comments",
+    "TypeScript feature: @ts-expect-error"
+  ],
+  "notes": "Not between the directive and its line."
+}

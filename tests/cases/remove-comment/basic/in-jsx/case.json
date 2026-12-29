@@ -1,0 +1,7 @@
+{
+  "spec": [
+    "ECMAScript §12.4 Comments",
+    "TypeScript feature: JSX"
+  ],
+  "notes": "It leaves an empty expression, which is no child."
+}

@@ -1,0 +1,10 @@
+{
+  "options": {
+    "newText": "total = 5;"
+  },
+  "refuse": "new-text-not-one-comment",
+  "naiveShouldFail": true,
+  "spec": [
+    "ECMAScript §12.4 Comments"
+  ]
+}

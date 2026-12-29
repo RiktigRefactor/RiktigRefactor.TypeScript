@@ -1,0 +1,8 @@
+{
+  "refuse": "comment-read-by-language",
+  "naiveShouldFail": true,
+  "spec": [
+    "ECMAScript §12.4 Comments",
+    "TypeScript feature: @ts-ignore"
+  ]
+}

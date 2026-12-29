@@ -5,7 +5,8 @@ import type { Workspace } from "./workspace.js";
 /** An option of a refactoring, under the name it has in a request. */
 export interface OptionSpecification {
     name: string;
-    type: "string" | "boolean" | "string-list" | "location";
+    /** A "text" can be empty and have several lines; the command line reads it from stdin for `-`. */
+    type: "string" | "text" | "boolean" | "string-list" | "location";
     required?: boolean;
     /** For a string that takes only these values. */
     values?: readonly string[];
@@ -137,6 +138,16 @@ export const refactorings = {
         },
         allowCallerInfoChanges,
     ]),
+    "change-comment": onRange(library.changeComment, [
+        {
+            name: "newText",
+            type: "text",
+            required: true,
+            description: "The new comment with its delimiters, such as `// Sorted by date.`, on one line or several.",
+        },
+        allowCallerInfoChanges,
+    ]),
+    "remove-comment": onRange(library.removeComment, [allowCallerInfoChanges]),
 } satisfies Record<string, Refactoring>;
 
 export type RefactoringName = keyof typeof refactorings;

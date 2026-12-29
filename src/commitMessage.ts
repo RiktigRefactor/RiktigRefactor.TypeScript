@@ -57,6 +57,7 @@ const tellsOfPossibleBreakage: Record<WarningCode, boolean> = {
     // Added after the message is made.
     "commit-failed": false,
     "comment-lost": false,
+    "tool-may-read-comment": false,
     "visible-outside-workspace": true,
     "string-mentions-name": true,
     "dynamic-access-possible": true,
@@ -64,11 +65,10 @@ const tellsOfPossibleBreakage: Record<WarningCode, boolean> = {
     "caller-info-would-change": true,
 };
 
-const provenPrefix = ". r ";
 const provenClaim = "Behavior-preserving ";
 
 /**
- * A commit message in Arlo's Commit Notation; a refactoring by a trusted tool is `. r`.
+ * A commit message in Arlo's Commit Notation; a refactoring by a trusted tool is `. r`, and `. c` if only comments change.
  * `admitWhatMayBreak` changes that for a result that relied on an `allow…` option or warns that something may break.
  */
 export function commitMessage(
@@ -76,10 +76,11 @@ export function commitMessage(
     refactoringName: string,
     trailer: string,
     count?: ChangeCount,
+    intention: "r" | "c" = "r",
 ): CommitMessage {
     let body = `${provenClaim}${refactoringName}`;
     if (count) body += ` across ${plural(count.files, "file")} (${plural(count.references, "reference")})`;
-    return { subject: `${provenPrefix}${subject}`, body: `${body}.`, trailer };
+    return { subject: `. ${intention} ${subject}`, body: `${body}.`, trailer };
 }
 
 /**
@@ -127,7 +128,7 @@ export function admitWhatMayBreak<Request extends object>(
         return { ...result, commit: { subject, body: affected, trailer } };
     }
     const commit = {
-        subject: `! r ${subject.slice(provenPrefix.length)}`,
+        subject: `!${subject.slice(1)}`,
         body: `${body.slice(provenClaim.length)}\nBehavior may change: ${causes.join("; ")}.`,
         trailer,
     };

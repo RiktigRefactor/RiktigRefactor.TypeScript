@@ -1,0 +1,10 @@
+{
+  "options": {
+    "newText": "/* @__PURE__ */"
+  },
+  "refuse": "comment-read-by-language",
+  "spec": [
+    "ECMAScript §12.4 Comments"
+  ],
+  "notes": "A bundler would drop the call."
+}

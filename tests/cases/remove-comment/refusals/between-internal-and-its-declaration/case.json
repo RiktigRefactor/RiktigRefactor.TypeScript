@@ -1,0 +1,8 @@
+{
+  "refuse": "comment-read-by-language",
+  "spec": [
+    "ECMAScript §12.4 Comments",
+    "TypeScript feature: stripInternal"
+  ],
+  "notes": "The compiler looks only at the last comment before the declaration."
+}

@@ -1,0 +1,11 @@
+{
+  "options": {
+    "newText": "// eslint-disable-next-line no-unused-vars"
+  },
+  "warnings": [
+    "tool-may-read-comment"
+  ],
+  "spec": [
+    "ECMAScript §12.4 Comments"
+  ]
+}

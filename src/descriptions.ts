@@ -159,4 +159,23 @@ export const descriptions: Record<RefactoringName, Description> = {
         preconditions: "Both are functions next to each other, identical apart from their names.",
         commonRefusals: ["not-a-duplicate", "method-used-as-value"],
     },
+    "change-comment": {
+        summary: "Replaces a comment with another one, and proves that the program stays the same.",
+        useWhen:
+            "a comment is wrong, stale or badly put. The caller decides so, and gives the new text; the tool can't tell whether it is true.",
+        location:
+            "A range: exactly one whole comment, which is a block comment, or all the line comments on consecutive lines that start in the same column.",
+        preconditions:
+            "The compiler reads the same code before and after, and neither comment is one that it or a bundler reads, such as `// @ts-ignore`.",
+        commonRefusals: ["not-one-whole-comment", "new-text-not-one-comment", "comment-read-by-language"],
+    },
+    "remove-comment": {
+        summary: "Deletes a comment, and proves that the program stays the same.",
+        useWhen: "a comment says only what the code says, or is no longer true.",
+        location:
+            "A range: exactly one whole comment, as for change_comment, which is the one to use to drop only some lines.",
+        preconditions:
+            "The compiler reads the same code before and after, and the comment is none that it or a bundler reads, such as `// @ts-ignore`.",
+        commonRefusals: ["not-one-whole-comment", "comment-read-by-language", "code-would-change"],
+    },
 };

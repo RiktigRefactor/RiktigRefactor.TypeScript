@@ -69,6 +69,8 @@ function optionSchema(option: OptionSpecification) {
     switch (option.type) {
         case "boolean":
             return { type: "boolean", description };
+        case "text":
+            return { type: "string", description };
         case "string":
             if (values) return { type: "string", enum: [...values], description };
             return { type: "string", minLength: 1, description };

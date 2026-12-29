@@ -1,0 +1,9 @@
+{
+  "warnings": [
+    "tool-may-read-comment"
+  ],
+  "spec": [
+    "ECMAScript §12.4 Comments",
+    "TypeScript feature: JSDoc"
+  ]
+}

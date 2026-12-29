@@ -9,6 +9,10 @@ import { checkNothingIsJoined } from "./joinedCode.js";
 import { changeOtherProjects } from "./otherProjects.js";
 import type { Result } from "./protocol.js";
 import { refuse } from "./results.js";
+import {
+    changeComment as changeCommentRefactoring,
+    removeComment as removeCommentRefactoring,
+} from "./changeComment.js";
 import { extractIife as extractIifeRefactoring } from "./extractIife.js";
 import { extractMethod as extractMethodRefactoring } from "./extractMethod.js";
 import { extractConstant as extractConstantRefactoring } from "./extractConstant.js";
@@ -30,9 +34,27 @@ import { makeMethodStatic as makeMethodStaticRefactoring } from "./makeMethodSta
 import { moveStaticMember as moveStaticMemberRefactoring } from "./moveStaticMember.js";
 import { rename as renameRefactoring } from "./rename.js";
 
+type RefactoringIn<Request, Options extends unknown[]> = (
+    workspace: Workspace,
+    request: Request,
+    ...options: Options
+) => Result;
+
 /** The refactoring as the library offers it: opted in to, with the checks that every result must pass. */
-function library<Request extends object, Options extends unknown[]>(
-    refactoring: (workspace: Workspace, request: Request, ...options: Options) => Result,
+function library<Request extends object, Options extends unknown[]>(refactoring: RefactoringIn<Request, Options>) {
+    return withChecks(refactoring, (project, result, newName) =>
+        reportLostComments(project, checkEmittedImports(project, checkNothingIsJoined(project, result), newName)),
+    );
+}
+
+/** For a refactoring that drops comments as asked, and compares the code itself. */
+function libraryOfComments<Request extends object>(refactoring: RefactoringIn<Request, []>) {
+    return withChecks(refactoring, (_, result) => result);
+}
+
+function withChecks<Request extends object, Options extends unknown[]>(
+    refactoring: RefactoringIn<Request, Options>,
+    checkCode: (project: Workspace, result: Result, newName: string | undefined) => Result,
 ) {
     return requiringOptIn((workspace: Workspace, requested: Request, ...options: Options) => {
         const { commitMessage, ...request } = requested as Request & ExperimentalRequest;
@@ -43,10 +65,7 @@ function library<Request extends object, Options extends unknown[]>(
                 checkEditedFiles(project, workspace, refactoring(project, request, ...options));
             if (testOptions?.naive) return result;
             const { newName } = request as { newName?: string };
-            return reportLostComments(
-                project,
-                checkEmittedImports(project, checkNothingIsJoined(project, result), newName),
-            );
+            return checkCode(project, result, newName);
         };
         const run = (request: Request): Result => {
             const result = runIn(workspace, request);
@@ -89,6 +108,8 @@ function checkEditedFiles(workspace: Workspace, requested: Workspace, result: Re
     }
     return result;
 }
+export const changeComment = libraryOfComments(changeCommentRefactoring);
+export const removeComment = libraryOfComments(removeCommentRefactoring);
 export const extractIife = library(extractIifeRefactoring);
 export const extractMethod = library(extractMethodRefactoring);
 export const extractConstant = library(extractConstantRefactoring);

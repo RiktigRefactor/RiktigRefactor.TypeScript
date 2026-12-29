@@ -3,7 +3,7 @@
 How each refactoring answers every hazard of the [hazard catalogue](https://github.com/RiktigRefactor/riktigrefactor.spec/blob/main/behavior-change-hazards.md).
 An answer is *cannot arise*, *refused*, *preserved* or *limitation*; refused and preserved answers name the check and a test case under `tests/cases`.
 
-Only [Extract Method](extract-method.md) has its answers here so far.
+Only [Extract Method](extract-method.md) and [Change Comment and Remove Comment](change-comment.md) have their answers here so far.
 
 ## Extract Method
 
@@ -32,3 +32,15 @@ The test cases are under `tests/cases/extract-method/`, and `iife-refusals/` the
 | H-18 Attributes and markers tied to a declaration | **Refused or preserved.** Modifiers and decorators of an enclosing function act around its body, and the moved code still runs inside its call; a modifier the tool does not list, or a directive other than `"use strict"`, is refused (`refusals/enclosing-function-has-unknown-directive`). A class decorator can replace what the class name means, so the class form is refused in a decorated class (`refusals/class-not-supported/decorated-class`). The new function has no decorators. |
 | H-19 Code the tool does not see | **Cannot arise, or limitation.** TypeScript has no conditional compilation, so a file has no excluded regions. A function the module does not export and a `#` name are invisible to other files, seen or not. In a script, a top-level function is a global that unseen files could use, so it is refused. Other build configurations of the same file are a [limitation](https://github.com/RiktigRefactor/riktigrefactor.spec/blob/main/limitations.md#other-build-configurations). |
 | H-20 Where code runs, seen from inside | **Limitation, or refused.** The extra stack frame, line numbers, and `Function.prototype.toString` of the enclosing function are limitations. TypeScript has no caller information taken from the source text. `arguments` and `new.target`, which do differ in the new function, are refused. |
+
+## Change Comment and Remove Comment
+
+The checks are in `src/changeComment.ts`, and the test cases are under `tests/cases/change-comment/` and `tests/cases/remove-comment/`.
+`tests/everyComment.test.ts` removes or replaces every comment of the inputs of all test cases and every comment of our own source, and compares the code with the syntax tree of another parser.
+
+| Hazard | Answer |
+| --- | --- |
+| H-1 to H-18 | **Cannot arise.** The compiler reads the same tokens and the same syntax tree before and after, and writes the same code (`code-would-change`; `remove-comment/refusals/lines-after-return`, `remove-comment/basic/between-words`). No code moves, and no name is added or changed. |
+| H-19 Code the tool does not see | **Cannot arise, or limitation.** TypeScript has no conditional compilation, so a file has no excluded regions, and no other file can see a comment. The compiler's errors are compared only in the given project; other build configurations are a [limitation](https://github.com/RiktigRefactor/riktigrefactor.spec/blob/main/limitations.md#other-build-configurations). |
+| H-20 Where code runs, seen from inside | **Limitation.** Line numbers and a function's `toString()` can change (see [limitations](limitations.md)). TypeScript has no caller information taken from the source text. |
+| H-21 Comments that something reads | **Refused.** The old and the new comment must not be [one that the language reads](change-comment.md#comments-that-the-language-reads) (`remove-comment/refusals/ts-ignore`, `remove-comment/refusals/pure-annotation`, `change-comment/refusals/new-ts-expect-error`), and the others must stay and apply to the same code (`change-comment/refusals/block-comment-between-ts-expect-error-and-its-line`, `remove-comment/refusals/between-internal-and-its-declaration`). The compiler must report the same errors (`remove-comment/refusals/import-that-only-a-link-uses`). A new text that ends early, hides code or joins another comment is refused (`change-comment/refusals/new-text-that-ends-early`, `change-comment/refusals/line-comment-before-code`). A comment that another tool reads gives the warning `tool-may-read-comment`. |

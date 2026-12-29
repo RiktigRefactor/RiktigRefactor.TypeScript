@@ -1,0 +1,12 @@
+{
+  "options": {
+    "newText": "/* in\n   cents */"
+  },
+  "refuse": "code-would-change",
+  "naiveShouldFail": true,
+  "spec": [
+    "ECMAScript §12.4 Comments",
+    "ECMAScript §12.10 Automatic Semicolon Insertion"
+  ],
+  "notes": "A block comment on several lines counts as a line break, which ends the statement."
+}

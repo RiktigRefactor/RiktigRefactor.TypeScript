@@ -62,6 +62,11 @@ A new code is listed in the release notes.
 | `not-inlinable` | Inline Variable: the symbol is not a `const` with one declarator, an initializer and no type annotation, or a use can't be replaced by the value, or the variable has no use. |
 | `initializer-not-stable` | Inline Variable: the initializer has effects or might change, and is not used exactly once in the statement right after its declaration. |
 | `comment-would-be-lost` | The change would delete a comment that is a directive to the compiler or a bundler, such as `// @ts-ignore` or `/// <reference>`. Other comments are dropped with the warning `comment-lost`. |
+| `not-one-whole-comment` | Change Comment, Remove Comment: the range is not exactly one whole comment. All line comments on consecutive lines that start in the same column are one, unless a tool reads one of them. |
+| `new-text-not-one-comment` | Change Comment: the new text is empty, or would not be one whole comment in the file. |
+| `comment-unchanged` | Change Comment: the comment already has the new text. |
+| `comment-read-by-language` | Change Comment, Remove Comment: the compiler, a bundler or a runtime reads the old or the new comment, such as `// @ts-ignore` or `/* @__PURE__ */`, or the edit would make another such comment apply to other code. |
+| `code-would-change` | Change Comment, Remove Comment: the compiler would read or write other code, for example because a block comment on several lines ends the statement after `return`. |
 | `binding-is-used` | Remove Unused Import: the name the import binds is used. |
 | `not-an-import` | Remove Unused Import: the cursor is not on a name that an import declaration binds, or the import has attributes. |
 | `import-has-side-effects` | Remove Unused Import: the import may be kept at run time (JavaScript, compiler options that keep imports as written, or a file that Node.js can run itself), so removing one would stop its module from running. |
@@ -103,6 +108,7 @@ A new code is listed in the release notes.
 | --- | --- |
 | `commit-failed` | `--commit` applied the change, but git did not commit it. |
 | `comment-lost` | A comment is dropped. |
+| `tool-may-read-comment` | Change Comment, Remove Comment: the old or the new comment is one that a linter, a formatter, a test runner or another tool reads, such as `// eslint-disable-next-line`. |
 | `visible-outside-workspace` | Code outside the workspace could be using a declaration that was renamed, removed, moved, or given another signature. |
 | `string-mentions-name` | Rename: a string equals the old name. |
 | `dynamic-access-possible` | Rename with `allowDynamicAccess`: code may reach the renamed member by its spelling, through `any`, `unknown` or `eval`. |

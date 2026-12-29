@@ -1,0 +1,8 @@
+{
+  "naiveShouldFail": true,
+  "spec": [
+    "ECMAScript §12.4 Comments",
+    "ECMAScript §12.9.3 Numeric Literals"
+  ],
+  "notes": "`4.toFixed` is not a number and a member."
+}

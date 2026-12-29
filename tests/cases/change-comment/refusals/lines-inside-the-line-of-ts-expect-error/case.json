@@ -1,0 +1,11 @@
+{
+  "options": {
+    "newText": "/* the type\n   is wrong */"
+  },
+  "refuse": "comment-read-by-language",
+  "naiveShouldFail": true,
+  "spec": [
+    "ECMAScript §12.4 Comments",
+    "TypeScript feature: @ts-expect-error"
+  ]
+}
