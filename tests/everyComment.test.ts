@@ -85,7 +85,7 @@ function refusalsOfEveryEdit(file: string, { oneEditEach = false } = {}): string
                 refusals.push(result.reasons[0].code);
                 continue;
             }
-            const after = applyProtocolEdits(workspace, result.edits).get(`/project/${fileName}`)!;
+            const after = applyProtocolEdits(workspace, result.edits).get(workspace.absolutePath(fileName))!;
             const where = `${file}:${range.start.line} to ${newText ?? "nothing"}`;
             assert.equal(codeOf(fileName, after), code, where);
             assert.equal(emittedCodeOf(fileName, after), emitted, where);
