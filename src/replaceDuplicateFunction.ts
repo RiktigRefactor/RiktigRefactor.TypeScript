@@ -216,7 +216,7 @@ export function replaceDuplicateFunction(workspace: Workspace, request: ReplaceD
             workspace,
             edits,
             commitMessage(
-                `Replace \`${qualifiedName(duplicate)}\` with \`${qualifiedName(kept)}\``,
+                `Replace Duplicate \`${qualifiedName(duplicate)}\` with \`${qualifiedName(kept)}\``,
                 "Replace Duplicate Method with Call",
                 commitTrailer(workspace, "replace-duplicate-method", request),
             ),

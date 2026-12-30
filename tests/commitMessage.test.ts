@@ -403,7 +403,7 @@ test("Replace Duplicate Method with Call", () => {
 
     const result = replaceDuplicateFunction(workspace, { file, position, keep: "total" });
 
-    assert.equal(subjectOf(result), ". r Replace `sum` with `total`");
+    assert.equal(subjectOf(result), ". r Replace Duplicate `sum` with `total`");
     assert.equal(commitOf(result).body, "Behavior-preserving Replace Duplicate Method with Call.");
 });
 
